@@ -62,4 +62,584 @@
             </div>
 
             <!-- כפתור מעבר בין מצב בהיר לכהה -->
-            <button id="theme
+            <button id="themeToggleBtn" type="button" aria-label="החלף מצב תצוגה"
+                class="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-lg transition cursor-pointer">
+                <span id="themeIcon">🌙</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- תוכן ראשי -->
+    <main class="max-w-3xl mx-auto px-4 py-6 space-y-8">
+
+        <!-- באנר מידע על תנאי משלוח ומינימום הזמנה -->
+        <section class="bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800/60 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-start gap-3">
+                <span class="text-2xl shrink-0 mt-0.5">🛵</span>
+                <div class="space-y-1.5 text-sm text-orange-950 dark:text-orange-100">
+                    <h2 class="font-bold text-base">תנאי משלוח ומינימום הזמנה</h2>
+                    <ul class="space-y-1 text-xs sm:text-sm font-medium opacity-90">
+                        <li>🏃 <strong>איסוף עצמי (קנטינה קומה 3):</strong> ללא מינימום הזמנה</li>
+                        <li>🏠 <strong>משלוח בפנימייה:</strong> מינימום הזמנה <strong>10 ₪</strong></li>
+                        <li>🏫 <strong>משלוח למתחם הישיבה (עד למכללה):</strong> מינימום הזמנה <strong>20 ₪</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- אזור התפריט -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                    <span>📋</span>
+                    <span>התפריט שלנו</span>
+                </h2>
+                <button id="clearCartBtn" type="button"
+                    class="hidden text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline px-2 py-1 rounded-lg cursor-pointer">
+                    נקה עגלה
+                </button>
+            </div>
+
+            <!-- רשת המוצרים (נוצרת דינמית מ-JS) -->
+            <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- טופס פרטי מזמין ואופן קבלה -->
+        <section id="checkoutSection" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <span>📝</span>
+                <span>פרטי ההזמנה ואופן קבלה</span>
+            </h2>
+
+            <form id="orderForm" class="space-y-5">
+                <!-- בחירת אופן קבלת ההזמנה -->
+                <div>
+                    <label class="block text-sm font-bold mb-2.5">אופן קבלת ההזמנה <span class="text-rose-500">*</span></label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="deliveryOptionsGroup">
+                        <!-- איסוף עצמי -->
+                        <label class="delivery-card relative flex flex-col p-3.5 rounded-xl border-2 cursor-pointer transition bg-slate-50 dark:bg-slate-800/70 border-orange-500 ring-2 ring-orange-500/20">
+                            <input type="radio" name="deliveryOption" value="pickup" class="sr-only" checked>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xl">🏃</span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">ללא מינימום</span>
+                            </div>
+                            <span class="font-bold text-sm">איסוף עצמי</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">קנטינה קומה 3</span>
+                        </label>
+
+                        <!-- משלוח בפנימייה -->
+                        <label class="delivery-card relative flex flex-col p-3.5 rounded-xl border-2 cursor-pointer transition bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-orange-300">
+                            <input type="radio" name="deliveryOption" value="dorm" class="sr-only">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xl">🏠</span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">מינימום 10 ₪</span>
+                            </div>
+                            <span class="font-bold text-sm">משלוח בפנימייה</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">עד פתח החדר</span>
+                        </label>
+
+                        <!-- מתחם הישיבה -->
+                        <label class="delivery-card relative flex flex-col p-3.5 rounded-xl border-2 cursor-pointer transition bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-orange-300">
+                            <input type="radio" name="deliveryOption" value="yeshiva" class="sr-only">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xl">🏫</span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">מינימום 20 ₪</span>
+                            </div>
+                            <span class="font-bold text-sm">מתחם הישיבה</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">עד למכללה</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- שם המזמין -->
+                <div>
+                    <label for="customerName" class="block text-sm font-bold mb-1.5">שם מלא <span class="text-rose-500">*</span></label>
+                    <input type="text" id="customerName" required placeholder="למשל: ישראל ישראלי"
+                        class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
+                </div>
+
+                <!-- חדר / קומה / מיקום -->
+                <div>
+                    <label for="customerLocation" class="block text-sm font-bold mb-1.5">חדר / מיקום / טלפון <span class="text-rose-500">*</span></label>
+                    <input type="text" id="customerLocation" required placeholder="למשל: חדר 204 קומה 2 או 050-0000000"
+                        class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
+                </div>
+
+                <!-- הערות -->
+                <div>
+                    <label for="customerNotes" class="block text-sm font-bold mb-1.5">הערות להזמנה (אופציונלי)</label>
+                    <textarea id="customerNotes" rows="2" placeholder="למשל: בלי לצלצל חזק, עודף מ-50 וכו'..."
+                        class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 transition resize-none"></textarea>
+                </div>
+
+                <!-- תיבת סיכום פריטים בטופס -->
+                <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-4 space-y-2">
+                    <div class="flex items-center justify-between text-sm font-bold">
+                        <span>סיכום פריטים שנבחרו</span>
+                        <span id="formTotalPrice" class="text-orange-600 dark:text-orange-400 text-base">0 ₪</span>
+                    </div>
+                    <p id="formItemsPreview" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        עדיין לא נבחרו פריטים מהתפריט.
+                    </p>
+                </div>
+
+                <!-- התראת מינימום הזמנה -->
+                <div id="minOrderWarning" class="hidden rounded-xl p-3.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-semibold flex items-center gap-2">
+                    <span class="text-base shrink-0">⚠️</span>
+                    <span id="minOrderWarningText"></span>
+                </div>
+
+                <!-- כפתור שליחה -->
+                <button id="submitOrderBtn" type="submit"
+                    class="w-full rounded-xl bg-gradient-to-l from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 disabled:from-slate-300 disabled:to-slate-300 dark:disabled:from-slate-700 dark:disabled:to-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-extrabold py-3.5 px-6 shadow-lg shadow-orange-500/25 disabled:shadow-none transition flex items-center justify-center gap-2 cursor-pointer text-base">
+                    <span>המשך לשליחת ההזמנה</span>
+                    <span>←</span>
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <!-- סרגל עגלה קבוע בתחתית המסך -->
+    <div class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="relative bg-orange-100 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 w-11 h-11 rounded-xl flex items-center justify-center text-xl">
+                    🛒
+                    <span id="cartCountBadge"
+                        class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-orange-600 text-white text-[11px] font-bold flex items-center justify-center shadow">
+                        0
+                    </span>
+                </div>
+                <div>
+                    <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">סה״כ לתשלום</p>
+                    <p id="barTotalPrice" class="text-lg font-extrabold text-slate-900 dark:text-white leading-tight">0 ₪</p>
+                </div>
+            </div>
+            <button id="scrollToCheckoutBtn" type="button"
+                class="rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm px-5 py-2.5 hover:opacity-90 transition cursor-pointer shrink-0">
+                לסיום הזמנה
+            </button>
+        </div>
+    </div>
+
+    <!-- חלון סיכום ושליחת הזמנה (Modal) -->
+    <div id="orderModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="animate-modal w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">✅</span>
+                    <h3 class="text-lg font-extrabold">ההזמנה מוכנה לשליחה!</h3>
+                </div>
+                <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-lg cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 overflow-y-auto">
+                <p id="autoSendStatus" class="hidden text-xs font-semibold rounded-xl p-3 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"></p>
+
+                <div>
+                    <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">פירוט ההזמנה שלך:</p>
+                    <pre id="modalOrderSummary" class="whitespace-pre-wrap font-sans text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 text-slate-800 dark:text-slate-100 leading-relaxed"></pre>
+                </div>
+
+                <!-- כפתורי פעולה: וואטסאפ, מייל, העתקה -->
+                <div class="space-y-2.5">
+                    <a id="whatsappLink" href="#" target="_blank" rel="noopener noreferrer"
+                        class="w-full rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-4 flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20 transition text-sm">
+                        <span>💬</span>
+                        <span>שלח עכשיו בוואטסאפ (054-5869993)</span>
+                    </a>
+
+                    <a id="mailtoLink" href="#"
+                        class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 flex items-center justify-center gap-2 shadow-md shadow-blue-600/20 transition text-sm">
+                        <span>📧</span>
+                        <span>שלח במייל (Yanivriani@gmail.com)</span>
+                    </a>
+
+                    <button id="copyOrderBtn" type="button"
+                        class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold py-3 px-4 flex items-center justify-center gap-2 transition cursor-pointer text-sm">
+                        <span>📋</span>
+                        <span>העתק פרטי הזמנה ללוח</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- הודעת Toast צפה -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+    <script>
+        // ============================================================
+        // הגדרות שליחה אוטומטית ברקע (אופציונלי)
+        // אם תרצה שההזמנה תישלח אוטומטית למייל בלי ללחוץ על כפתור,
+        // הדבק כאן את הקישור מ-Formspree או את המפתח מ-Web3Forms.
+        // ============================================================
+        const FORMSPREE_ENDPOINT = ""; // לדוגמה: "https://formspree.io/f/xxxxxxx"
+        const WEB3FORMS_ACCESS_KEY = ""; // לדוגמה: "your-access-key-here"
+        const TARGET_EMAIL = "Yanivriani@gmail.com";
+        const WHATSAPP_PHONE = "972545869993"; // 0545869993 בפורמט בינלאומי
+
+        // רשימת 13 הפריטים והמחירים המדויקים
+        const MENU_ITEMS = [
+            { id: 1, name: "פרינגלס", price: 10, emoji: "🥔" },
+            { id: 2, name: "קולה", price: 5.5, emoji: "🥤" },
+            { id: 3, name: "קליק כחול", price: 6.5, emoji: "🍫" },
+            { id: 4, name: "קינדר בואנו", price: 6.5, emoji: "🍬" },
+            { id: 5, name: "במבה נוגט", price: 5, emoji: "🥜" },
+            { id: 6, name: "ביסלי גריל", price: 5, emoji: "🥨" },
+            { id: 7, name: "דוריטוס ירוק", price: 5, emoji: "🔺" },
+            { id: 8, name: "במבה חלווה", price: 5, emoji: "🍯" },
+            { id: 9, name: "אוראו", price: 3, emoji: "🍪" },
+            { id: 10, name: "עוגה אישית", price: 2.5, emoji: "🧁" },
+            { id: 11, name: "בלו", price: 5, emoji: "⚡" },
+            { id: 12, name: "קליק ירוק", price: 6.5, emoji: "🍫" },
+            { id: 13, name: "קליק אדום", price: 6.5, emoji: "🍫" }
+        ];
+
+        // אפשרויות קבלה ומינימום הזמנה
+        const DELIVERY_OPTIONS = {
+            pickup: { id: "pickup", label: "איסוף עצמי (קנטינה קומה 3)", minOrder: 0 },
+            dorm: { id: "dorm", label: "משלוח בפנימייה", minOrder: 10 },
+            yeshiva: { id: "yeshiva", label: "משלוח למתחם הישיבה (עד למכללה)", minOrder: 20 }
+        };
+
+        let selectedDeliveryKey = "pickup";
+        const cart = {};
+        MENU_ITEMS.forEach(item => cart[item.id] = 0);
+
+        // הפניות לאלמנטים בדף
+        const menuGrid = document.getElementById("menuGrid");
+        const cartCountBadge = document.getElementById("cartCountBadge");
+        const barTotalPrice = document.getElementById("barTotalPrice");
+        const formTotalPrice = document.getElementById("formTotalPrice");
+        const formItemsPreview = document.getElementById("formItemsPreview");
+        const clearCartBtn = document.getElementById("clearCartBtn");
+        const deliveryOptionsGroup = document.getElementById("deliveryOptionsGroup");
+        const minOrderWarning = document.getElementById("minOrderWarning");
+        const minOrderWarningText = document.getElementById("minOrderWarningText");
+        const submitOrderBtn = document.getElementById("submitOrderBtn");
+        const orderForm = document.getElementById("orderForm");
+        const scrollToCheckoutBtn = document.getElementById("scrollToCheckoutBtn");
+        const orderModal = document.getElementById("orderModal");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+        const modalOrderSummary = document.getElementById("modalOrderSummary");
+        const whatsappLink = document.getElementById("whatsappLink");
+        const mailtoLink = document.getElementById("mailtoLink");
+        const copyOrderBtn = document.getElementById("copyOrderBtn");
+        const autoSendStatus = document.getElementById("autoSendStatus");
+        const themeToggleBtn = document.getElementById("themeToggleBtn");
+        const themeIcon = document.getElementById("themeIcon");
+        const toastEl = document.getElementById("toast");
+
+        // פורמט מחיר נקי (למשל 5.5 או 10)
+        function formatPrice(num) {
+            return Number.isInteger(num) ? num : Number(num.toFixed(2));
+        }
+
+        // הצגת הודעת Toast
+        let toastTimer = null;
+        function showToast(message) {
+            toastEl.textContent = message;
+            toastEl.classList.remove("opacity-0");
+            toastEl.classList.add("opacity-100");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove("opacity-100");
+                toastEl.classList.add("opacity-0");
+            }, 2500);
+        }
+
+        // ניהול מצב כהה/בהיר
+        function initTheme() {
+            const saved = localStorage.getItem("cantina_theme");
+            if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+                document.documentElement.classList.add("dark");
+                themeIcon.textContent = "☀️";
+            } else {
+                document.documentElement.classList.remove("dark");
+                themeIcon.textContent = "🌙";
+            }
+        }
+
+        themeToggleBtn.addEventListener("click", () => {
+            const isDark = document.documentElement.classList.toggle("dark");
+            localStorage.setItem("cantina_theme", isDark ? "dark" : "light");
+            themeIcon.textContent = isDark ? "☀️" : "🌙";
+        });
+
+        // רינדור כרטיסי המוצרים בתפריט
+        function renderMenu() {
+            menuGrid.innerHTML = MENU_ITEMS.map(item => {
+                const qty = cart[item.id] || 0;
+                const activeClass = qty > 0
+                    ? "border-orange-500 ring-1 ring-orange-500/30 bg-orange-50/40 dark:bg-orange-950/20"
+                    : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900";
+
+                return `
+                    <div class="rounded-2xl border ${activeClass} p-3.5 flex items-center justify-between gap-3 transition shadow-sm">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-2xl shrink-0">
+                                ${item.emoji}
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white truncate">${item.name}</h3>
+                                <p class="text-sm font-extrabold text-orange-600 dark:text-orange-400">${formatPrice(item.price)} ₪</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" data-action="dec" data-id="${item.id}" aria-label="הסר ${item.name}"
+                                class="w-9 h-9 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-extrabold text-lg flex items-center justify-center transition cursor-pointer ${qty === 0 ? 'opacity-40 cursor-not-allowed' : ''}">
+                                −
+                            </button>
+                            <span class="w-6 text-center font-extrabold text-sm">${qty}</span>
+                            <button type="button" data-action="inc" data-id="${item.id}" aria-label="הוסף ${item.name}"
+                                class="w-9 h-9 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-lg flex items-center justify-center shadow-sm transition cursor-pointer">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // האזנה ללחיצות + / - בתפריט
+        menuGrid.addEventListener("click", (e) => {
+            const btn = e.target.closest("button[data-action]");
+            if (!btn) return;
+            const id = Number(btn.dataset.id);
+            const action = btn.dataset.action;
+
+            if (action === "inc") {
+                cart[id] = (cart[id] || 0) + 1;
+            } else if (action === "dec" && cart[id] > 0) {
+                cart[id] -= 1;
+            }
+            updateCartUI();
+        });
+
+        // חישוב סיכום העגלה
+        function getCartSummary() {
+            let totalQty = 0;
+            let totalPrice = 0;
+            const selected = [];
+
+            MENU_ITEMS.forEach(item => {
+                const qty = cart[item.id] || 0;
+                if (qty > 0) {
+                    const subtotal = formatPrice(item.price * qty);
+                    totalQty += qty;
+                    totalPrice += subtotal;
+                    selected.push({ ...item, qty, subtotal });
+                }
+            });
+
+            return {
+                totalQty,
+                totalPrice: formatPrice(totalPrice),
+                selected
+            };
+        }
+
+        // עדכון התצוגה של העגלה ושל בדיקת המינימום
+        function updateCartUI() {
+            const { totalQty, totalPrice, selected } = getCartSummary();
+            const currentDelivery = DELIVERY_OPTIONS[selectedDeliveryKey] || DELIVERY_OPTIONS.pickup;
+            const minRequired = currentDelivery.minOrder;
+            const missingAmount = formatPrice(minRequired - totalPrice);
+
+            renderMenu();
+            cartCountBadge.textContent = totalQty;
+            barTotalPrice.textContent = `${totalPrice} ₪`;
+            formTotalPrice.textContent = `${totalPrice} ₪`;
+
+            if (totalQty > 0) {
+                clearCartBtn.classList.remove("hidden");
+                formItemsPreview.innerHTML = selected
+                    .map(i => `• ${i.name} × ${i.qty} = <strong>${i.subtotal} ₪</strong>`)
+                    .join("<br>");
+            } else {
+                clearCartBtn.classList.add("hidden");
+                formItemsPreview.textContent = "עדיין לא נבחרו פריטים מהתפריט.";
+            }
+
+            // הצגת התראת מינימום חיה
+            if (totalQty > 0 && missingAmount > 0) {
+                minOrderWarning.classList.remove("hidden");
+                minOrderWarningText.textContent = `חסרים עוד ${missingAmount} ₪ להשלמת מינימום ל${currentDelivery.label} (${minRequired} ₪).`;
+                submitOrderBtn.disabled = true;
+            } else {
+                minOrderWarning.classList.add("hidden");
+                submitOrderBtn.disabled = false;
+            }
+        }
+
+        // ניקוי עגלה
+        clearCartBtn.addEventListener("click", () => {
+            MENU_ITEMS.forEach(item => cart[item.id] = 0);
+            updateCartUI();
+            showToast("העגלה נוקתה");
+        });
+
+        // עדכון עיצוב כרטיסי בחירת משלוח/איסוף
+        function updateDeliveryCardsUI() {
+            deliveryOptionsGroup.querySelectorAll(".delivery-card").forEach(card => {
+                const input = card.querySelector("input[name='deliveryOption']");
+                if (input.value === selectedDeliveryKey) {
+                    input.checked = true;
+                    card.classList.add("border-orange-500", "ring-2", "ring-orange-500/20");
+                    card.classList.remove("border-slate-200", "dark:border-slate-700");
+                } else {
+                    card.classList.remove("border-orange-500", "ring-2", "ring-orange-500/20");
+                    card.classList.add("border-slate-200", "dark:border-slate-700");
+                }
+            });
+        }
+
+        deliveryOptionsGroup.addEventListener("change", (e) => {
+            if (e.target.name === "deliveryOption") {
+                selectedDeliveryKey = e.target.value;
+                updateDeliveryCardsUI();
+                updateCartUI();
+            }
+        });
+
+        // גלילה חלקה לטופס ההזמנה
+        scrollToCheckoutBtn.addEventListener("click", () => {
+            document.getElementById("checkoutSection").scrollIntoView({ behavior: "smooth" });
+        });
+
+        // בניית טקסט מסודר של ההזמנה
+        function buildOrderMessage(name, location, notes, summary) {
+            const currentDelivery = DELIVERY_OPTIONS[selectedDeliveryKey] || DELIVERY_OPTIONS.pickup;
+            const itemsLines = summary.selected
+                .map(i => `- ${i.name} × ${i.qty} = ${i.subtotal} ₪`)
+                .join("\n");
+
+            return `הזמנה חדשה - קנטינה קומה 3\n` +
+                `-------------------------\n` +
+                `אופן קבלה: ${currentDelivery.label}\n` +
+                `שם מלא: ${name}\n` +
+                `חדר / מיקום / טלפון: ${location}\n` +
+                `הערות: ${notes || "אין"}\n\n` +
+                `פירוט הזמנה:\n${itemsLines}\n\n` +
+                `סה״כ לתשלום: ${summary.totalPrice} ₪`;
+        }
+
+        // שליחה אוטומטית ברקע (אם הוגדר Formspree או Web3Forms)
+        async function tryBackgroundEmailSend(name, message, totalPrice) {
+            if (!FORMSPREE_ENDPOINT && !WEB3FORMS_ACCESS_KEY) return;
+
+            try {
+                if (FORMSPREE_ENDPOINT) {
+                    const res = await fetch(FORMSPREE_ENDPOINT, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                        body: JSON.stringify({
+                            subject: `הזמנה חדשה - ${name} (${totalPrice} ₪)`,
+                            message
+                        })
+                    });
+                    if (res.ok) {
+                        autoSendStatus.textContent = "ההזמנה נשלחה אוטומטית למייל בהצלחה!";
+                        autoSendStatus.classList.remove("hidden");
+                    }
+                } else if (WEB3FORMS_ACCESS_KEY) {
+                    const res = await fetch("https://api.web3forms.com/submit", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                        body: JSON.stringify({
+                            access_key: WEB3FORMS_ACCESS_KEY,
+                            subject: `הזמנה חדשה - ${name} (${totalPrice} ₪)`,
+                            from_name: "קנטינה קומה 3",
+                            message
+                        })
+                    });
+                    if (res.ok) {
+                        autoSendStatus.textContent = "ההזמנה נשלחה אוטומטית למייל בהצלחה!";
+                        autoSendStatus.classList.remove("hidden");
+                    }
+                }
+            } catch (err) {
+                console.warn("Background email send failed:", err);
+            }
+        }
+
+        // שליחת הטופס ופתיחת חלון הסיכום
+        orderForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const summary = getCartSummary();
+
+            if (summary.totalQty === 0) {
+                showToast("בחר לפחות פריט אחד מהתפריט");
+                return;
+            }
+
+            const currentDelivery = DELIVERY_OPTIONS[selectedDeliveryKey] || DELIVERY_OPTIONS.pickup;
+            if (summary.totalPrice < currentDelivery.minOrder) {
+                const missing = formatPrice(currentDelivery.minOrder - summary.totalPrice);
+                showToast(`חסרים עוד ${missing} ₪ למינימום הזמנה`);
+                return;
+            }
+
+            const name = document.getElementById("customerName").value.trim();
+            const location = document.getElementById("customerLocation").value.trim();
+            const notes = document.getElementById("customerNotes").value.trim();
+
+            if (!name || !location) {
+                showToast("נא למלא שם מלא וחדר / מיקום / טלפון");
+                return;
+            }
+
+            const orderText = buildOrderMessage(name, location, notes, summary);
+            modalOrderSummary.textContent = orderText;
+
+            // עדכון קישורי וואטסאפ ומייל
+            const encodedText = encodeURIComponent(orderText);
+            whatsappLink.href = `https://wa.me/${WHATSAPP_PHONE}?text=${encodedText}`;
+
+            const emailSubject = encodeURIComponent(`הזמנה חדשה - קנטינה קומה 3 (${name} - ${summary.totalPrice} ₪)`);
+            mailtoLink.href = `mailto:${TARGET_EMAIL}?subject=${emailSubject}&body=${encodedText}`;
+
+            autoSendStatus.classList.add("hidden");
+            orderModal.classList.remove("hidden");
+
+            // ניסיון שליחה אוטומטית ברקע במידה והוגדר endpoint/key
+            await tryBackgroundEmailSend(name, orderText, summary.totalPrice);
+        });
+
+        // סגירת חלון הסיכום
+        function closeModal() {
+            orderModal.classList.add("hidden");
+        }
+        closeModalBtn.addEventListener("click", closeModal);
+        orderModal.addEventListener("click", (e) => {
+            if (e.target === orderModal) closeModal();
+        });
+
+        // העתקת פרטי ההזמנה ללוח (תואם ל-iFrame ומובייל)
+        copyOrderBtn.addEventListener("click", () => {
+            const text = modalOrderSummary.textContent;
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand("copy");
+                showToast("פרטי ההזמנה הועתקו ללוח!");
+            } catch (err) {
+                showToast("לא ניתן להעתיק אוטומטית, נסה לבחור ידנית");
+            }
+            document.body.removeChild(textarea);
+        });
+
+        // אתחול האפליקציה
+        initTheme();
+        updateDeliveryCardsUI();
+        updateCartUI();
+    </script>
+</body>
+</html>
