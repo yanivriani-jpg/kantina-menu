@@ -579,9 +579,10 @@
 
     function renderMenu() {
       const container = document.getElementById("menuContainer");
-      const filtered = activeCategory === "הכל"
-        ? products
-        : products.filter(p => p.category === activeCategory);
+      const filtered = (activeCategory === "הכל"
+        ? [...products]
+        : products.filter(p => p.category === activeCategory))
+        .sort((a, b) => Number(b.inStock) - Number(a.inStock));
 
       if (filtered.length === 0) {
         container.className = "status-box";
