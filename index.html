@@ -411,7 +411,7 @@
     <div class="header-inner">
       <div>
         <h1>קנטינה קומה 3</h1>
-        <p class="subtitle">תפריט מעודכן אוטומטית מהגיליון • מינימום 10 ₪ בפנימייה / 20 ₪ במתחם</p>
+        <p class="subtitle">איסוף עצמי ללא מינימום • משלוח: 10 ₪ בפנימייה / 20 ₪ במתחם</p>
       </div>
       <div style="display:flex; gap:6px;">
         <button class="icon-btn" id="refreshBtn" title="רענן מלאי">↻</button>
@@ -427,6 +427,7 @@
     <div class="delivery-box">
       <label for="locationSelect">לאן להביא / מאיפה ההזמנה?</label>
       <select id="locationSelect">
+        <option value="pickup" data-min="0">הגעה לקנטינה / איסוף עצמי (בלי משלוח, ללא מינימום)</option>
         <option value="dorm" data-min="10">פנימייה / קומה 3 (מינימום 10 ₪)</option>
         <option value="campus" data-min="20">מתחם הישיבה עד המכללה (מינימום 20 ₪)</option>
       </select>
@@ -446,7 +447,7 @@
       </div>
 
       <label for="customerName">שם וחדר / מיקום מדויק:</label>
-      <input type="text" id="customerName" placeholder="לדוגמה: דניאל, חדר 304" />
+      <input type="text" id="customerName" placeholder="לדוגמה: דניאל, חדר 304 (או: מגיע לקנטינה)" />
 
       <label for="notes">הערות להזמנה (אופציונלי):</label>
       <textarea id="notes" rows="2" placeholder="למשל: להביא קר, צירפתי צילום ביט"></textarea>
@@ -457,7 +458,7 @@
     <div class="cart-inner">
       <div class="cart-top">
         <span>סה"כ: <span id="totalPrice">0</span> ₪ (<span id="totalCount">0</span> פריטים)</span>
-        <span id="minStatus" class="min-warning">מינימום 10 ₪</span>
+        <span id="minStatus" class="min-warning">בחר מוצר להזמנה</span>
       </div>
       <div class="cart-actions">
         <button class="btn-wa" id="whatsappBtn" disabled>שלח הזמנה בוואטסאפ</button>
@@ -661,16 +662,20 @@
       const status = document.getElementById("minStatus");
       const waBtn = document.getElementById("whatsappBtn");
 
-      if (total >= min && count > 0) {
+      if (count > 0 && total >= min) {
         status.className = "min-ok";
-        status.textContent = "עומד במינימום הזמנה ✓";
+        status.textContent = min === 0 ? "ללא מינימום הזמנה ✓" : "עומד במינימום הזמנה ✓";
         waBtn.disabled = false;
       } else {
         const diff = Math.round((min - total) * 100) / 100;
         status.className = "min-warning";
-        status.textContent = total === 0
-          ? `מינימום ${min} ₪`
-          : `חסרים עוד ${diff} ₪ למינימום`;
+        if (min === 0) {
+          status.textContent = "בחר מוצר להזמנה";
+        } else {
+          status.textContent = total === 0
+            ? `מינימום ${min} ₪`
+            : `חסרים עוד ${diff} ₪ למינימום`;
+        }
         waBtn.disabled = true;
       }
     }
