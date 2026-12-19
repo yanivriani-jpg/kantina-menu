@@ -28,11 +28,11 @@
       --muted: #94a3b8;
       --primary: #3b82f6;
       --accent: #22c55e;
-      --bit: #38bdf8;
+      --bit: #7dd3fc;
       --warn: #fbbf24;
       --danger: #f87171;
-      --border: rgba(248, 250, 252, 0.1);
-      --shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --border: rgba(248, 250, 252, 0.12);
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     }
 
     * {
@@ -204,15 +204,19 @@
 
     .reorder-pill {
       display: none;
-      border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
       border-radius: 999px;
       padding: 6px 12px;
-      background: color-mix(in srgb, var(--primary) 10%, transparent);
-      color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: #93c5fd;
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    body:not(.dark) .reorder-pill {
+      color: var(--primary);
     }
 
     .reorder-pill.visible {
@@ -370,8 +374,12 @@
     }
 
     .seg-btn.active {
-      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      background: color-mix(in srgb, var(--primary) 18%, transparent);
       border-color: var(--primary);
+      color: #93c5fd;
+    }
+
+    body:not(.dark) .seg-btn.active {
       color: var(--primary);
     }
 
@@ -381,14 +389,25 @@
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      padding: 9px 12px;
+      padding: 10px 12px;
       border-radius: 11px;
       background: color-mix(in srgb, var(--bit) 11%, transparent);
-      font-size: 0.84rem;
+      border: 1px solid color-mix(in srgb, var(--bit) 25%, transparent);
+      font-size: 0.86rem;
     }
 
     .bit-line.visible {
       display: flex;
+    }
+
+    body.dark .bit-line {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #e0f2fe;
+    }
+
+    body.dark .bit-line strong {
+      color: #ffffff;
     }
 
     .cash-line {
@@ -424,7 +443,11 @@
 
     .cash-pill.active {
       border-color: var(--primary);
-      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      background: color-mix(in srgb, var(--primary) 18%, transparent);
+      color: #93c5fd;
+    }
+
+    body:not(.dark) .cash-pill.active {
       color: var(--primary);
     }
 
@@ -444,13 +467,19 @@
     }
 
     .mini-btn.bit {
-      background: var(--bit);
-      color: #fff;
+      background: #0ea5e9;
+      color: #ffffff;
     }
 
     .mini-btn.ghost {
       background: var(--surface-2);
       color: var(--text);
+    }
+
+    body.dark .mini-btn.ghost {
+      background: #273549;
+      color: #f8fafc;
+      border: 1px solid rgba(248, 250, 252, 0.14);
     }
 
     .status-box {
@@ -553,7 +582,7 @@
     }
   </style>
 </head>
-<body>
+<body class="dark">
   <header>
     <div class="header-inner">
       <div>
@@ -563,7 +592,7 @@
       </div>
       <div style="display:flex; gap:6px;">
         <button class="icon-btn" id="refreshBtn" title="רענן">↻</button>
-        <button class="icon-btn" id="themeBtn" title="מצב תצוגה">🌙</button>
+        <button class="icon-btn" id="themeBtn" title="מצב תצוגה">☀️</button>
       </div>
     </div>
   </header>
@@ -647,6 +676,8 @@
     const BIT_PHONE_RAW = "0545869993";
     const STORAGE_KEY = "kantina_q3_state_v3";
     const LAST_ORDER_KEY = "kantina_q3_last_order_v1";
+    const STOCK_LOCKS_KEY = "kantina_q3_stock_locks_v1";
+    const THEME_KEY = "kantina_q3_theme_v1";
     const AUTO_REFRESH_MS = 60000;
     const STOCK_LOCK_MS = 3 * 60 * 1000;
 
@@ -661,7 +692,39 @@
     let isLoading = false;
     let pendingStockLocks = {};
 
+    function loadStockLocks() {
+      try {
+        const raw = localStorage.getItem(STOCK_LOCKS_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        const now = Date.now();
+        Object.keys(parsed).forEach(id => {
+          if (parsed[id] && parsed[id].until > now) {
+            pendingStockLocks[id] = parsed[id];
+          }
+        });
+      } catch (e) {}
+    }
+
+    function saveStockLocks() {
+      try {
+        localStorage.setItem(STOCK_LOCKS_KEY, JSON.stringify(pendingStockLocks));
+      } catch (e) {}
+    }
+
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark", isDark);
+      document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
+    }
+
     function loadSavedState() {
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        applyTheme(savedTheme === null ? true : savedTheme === "dark");
+      } catch (e) {
+        applyTheme(true);
+      }
+
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -808,6 +871,7 @@
         }
       });
 
+      saveStockLocks();
       renderMenu();
       updateCartUI();
 
@@ -902,20 +966,24 @@
         }).filter(p => p.name !== "");
 
         const now = Date.now();
+        let locksChanged = false;
         products.forEach(p => {
           const lock = pendingStockLocks[p.id];
           if (!lock) return;
           if (now > lock.until) {
             delete pendingStockLocks[p.id];
+            locksChanged = true;
             return;
           }
           if (p.stockQty !== null && p.stockQty <= lock.qty) {
             delete pendingStockLocks[p.id];
+            locksChanged = true;
           } else {
             p.stockQty = lock.qty;
             if (lock.qty === 0) p.inStock = false;
           }
         });
+        if (locksChanged) saveStockLocks();
 
         syncCartWithProducts();
         renderCategories();
@@ -1241,12 +1309,15 @@
     }, AUTO_REFRESH_MS);
 
     document.getElementById("themeBtn").addEventListener("click", () => {
-      document.body.classList.toggle("dark");
-      document.getElementById("themeBtn").textContent =
-        document.body.classList.contains("dark") ? "☀️" : "🌙";
+      const nextDark = !document.body.classList.contains("dark");
+      applyTheme(nextDark);
+      try {
+        localStorage.setItem(THEME_KEY, nextDark ? "dark" : "light");
+      } catch (e) {}
     });
 
     loadSavedState();
+    loadStockLocks();
     loadMenu();
   </script>
 </body>
