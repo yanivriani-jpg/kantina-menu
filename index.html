@@ -648,6 +648,7 @@
     const STORAGE_KEY = "kantina_q3_state_v3";
     const LAST_ORDER_KEY = "kantina_q3_last_order_v1";
     const AUTO_REFRESH_MS = 60000;
+    const STOCK_LOCK_MS = 3 * 60 * 1000;
 
     let products = [];
     let cart = {};
@@ -658,6 +659,7 @@
     let isStoreClosed = false;
     let lastOrderCart = null;
     let isLoading = false;
+    let pendingStockLocks = {};
 
     function loadSavedState() {
       try {
@@ -795,14 +797,19 @@
 
       if (orderedItems.length === 0) return;
 
-      // עדכון מיידי בתצוגה המקומית
+      const now = Date.now();
       orderedItems.forEach(item => {
         const p = products.find(x => x.id === item.id);
         if (p && p.stockQty !== null) {
-          p.stockQty = Math.max(0, p.stockQty - item.qty);
-          if (p.stockQty === 0) p.inStock = false;
+          const nextQty = Math.max(0, p.stockQty - item.qty);
+          p.stockQty = nextQty;
+          if (nextQty === 0) p.inStock = false;
+          pendingStockLocks[item.id] = { qty: nextQty, until: now + STOCK_LOCK_MS };
         }
       });
+
+      renderMenu();
+      updateCartUI();
 
       try {
         await fetch(APPS_SCRIPT_URL, {
@@ -811,7 +818,7 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ items: orderedItems })
         });
-        setTimeout(loadMenu, 2500);
+        setTimeout(loadMenu, 5000);
       } catch (err) {
         console.error("Inventory update failed:", err);
       }
@@ -893,6 +900,22 @@
             emoji: (r[idxEmoji] || "🛒").trim()
           };
         }).filter(p => p.name !== "");
+
+        const now = Date.now();
+        products.forEach(p => {
+          const lock = pendingStockLocks[p.id];
+          if (!lock) return;
+          if (now > lock.until) {
+            delete pendingStockLocks[p.id];
+            return;
+          }
+          if (p.stockQty !== null && p.stockQty <= lock.qty) {
+            delete pendingStockLocks[p.id];
+          } else {
+            p.stockQty = lock.qty;
+            if (lock.qty === 0) p.inStock = false;
+          }
+        });
 
         syncCartWithProducts();
         renderCategories();
