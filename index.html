@@ -3,483 +3,1195 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>הקנטינה של קומה 3</title>
+  <title>קנטינה קומה 3</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #1a202c;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #f1f3f6;
+      --text: #111827;
+      --muted: #6b7280;
       --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --whatsapp: #16a34a;
-      --whatsapp-hover: #15803d;
+      --accent: #15803d;
+      --bit: #0284c7;
+      --warn: #d97706;
       --danger: #dc2626;
-      --warning: #d97706;
-      --badge-bg: #fef3c7;
-      --badge-text: #92400e;
+      --border: rgba(17, 24, 39, 0.08);
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
 
-    [data-theme="dark"] {
-      --bg: #0f172a;
-      --card: #1e293b;
+    body.dark {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1e293b;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: #334155;
       --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --badge-bg: #451a03;
-      --badge-text: #fcd34d;
+      --accent: #22c55e;
+      --bit: #38bdf8;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --border: rgba(248, 250, 252, 0.1);
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     }
 
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
-      padding-bottom: 120px;
+      padding-bottom: 148px;
       transition: background 0.2s, color 0.2s;
     }
 
-    .container { max-width: 680px; margin: 0 auto; }
-
     header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 16px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      justify-content: space-between;
+      gap: 12px;
     }
-    h1 { margin: 0; font-size: 1.5rem; }
-    .subtitle { margin: 4px 0 0; font-size: 0.9rem; color: var(--muted); }
 
-    .header-actions { display: flex; gap: 8px; }
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .sync-tag {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
     .icon-btn {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
-      padding: 8px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
       cursor: pointer;
-      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .card {
-      background: var(--card);
+    .icon-btn.spinning {
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 16px 0;
+    }
+
+    .closed-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--warn) 14%, transparent);
+      border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .closed-banner.visible {
+      display: block;
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      box-shadow: var(--shadow);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-clear {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: none;
+      padding: 2px 6px;
+    }
+
+    .search-clear.visible {
+      display: block;
+    }
+
+    .strip-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .strip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      background: var(--text);
+      color: var(--surface);
+    }
+
+    .reorder-pill {
+      display: none;
+      border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+      border-radius: 999px;
+      padding: 6px 12px;
+      background: color-mix(in srgb, var(--primary) 10%, transparent);
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .reorder-pill.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 540px) {
+      .menu-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .item-card {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .item-row {
+      padding: 11px 13px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
+      justify-content: space-between;
       gap: 10px;
+      box-shadow: var(--shadow);
     }
-    .item-row:last-child { border-bottom: none; }
 
-    .item-info { flex: 1; }
-    .item-name { font-weight: 600; font-size: 1rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .item-price { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .item-card.out-of-stock {
+      opacity: 0.5;
+    }
 
-    .badge {
+    .item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .emoji {
+      font-size: 1.55rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge-out {
+      color: var(--danger);
       font-size: 0.72rem;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-weight: 600;
+      font-weight: 700;
     }
-    .badge-last { background: var(--badge-bg); color: var(--badge-text); }
-    .badge-out { background: #fee2e2; color: #991b1b; }
+
+    .badge-low {
+      color: var(--warn);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
 
     .qty-controls {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
-    .qty-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 1.2rem;
-      font-weight: bold;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .qty-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    .qty-val { min-width: 24px; text-align: center; font-weight: 600; }
 
-    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; margin-top: 10px; }
-    input, select, textarea {
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qty-btn.minus {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .qty-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .qty-val {
+      min-width: 18px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .checkout {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .checkout select,
+    .checkout input {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--surface-2);
       color: var(--text);
-      font-size: 0.95rem;
-    }
-
-    .status-msg {
       font-size: 0.9rem;
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      display: none;
+      outline: none;
     }
-    .status-error { display: block; background: #fee2e2; color: #991b1b; }
-    .status-ok { display: block; background: #dcfce7; color: #166534; }
 
-    .summary-bar {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: var(--card);
-      border-top: 1px solid var(--border);
-      padding: 12px 16px;
-      box-shadow: 0 -4px 16px rgba(0,0,0,0.08);
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
-    .summary-inner {
-      max-width: 680px;
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .bit-line {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--bit) 11%, transparent);
+      font-size: 0.84rem;
+    }
+
+    .bit-line.visible {
+      display: flex;
+    }
+
+    .cash-line {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      font-size: 0.84rem;
+    }
+
+    .cash-line.visible {
+      display: flex;
+    }
+
+    .cash-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cash-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cash-pill.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--primary);
+    }
+
+    .bit-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .mini-btn.bit {
+      background: var(--bit);
+      color: #fff;
+    }
+
+    .mini-btn.ghost {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .status-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--surface) 95%, transparent);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 8px 16px 12px;
+    }
+
+    .cart-inner {
+      max-width: 720px;
       margin: 0 auto;
     }
-    .total-row {
+
+    .progress-track {
+      height: 3px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--danger);
+      transition: width 0.2s, background 0.2s;
+    }
+
+    .progress-fill.ok {
+      background: var(--accent);
+    }
+
+    .cart-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 1.15rem;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
       font-weight: 700;
-      margin-bottom: 10px;
     }
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+
+    .min-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    .min-label.ok {
+      color: var(--accent);
+    }
+
+    .cart-actions {
+      display: flex;
       gap: 8px;
     }
-    .btn {
-      padding: 10px 8px;
+
+    .btn-wa {
+      flex: 1;
       border: none;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
+      border-radius: 12px;
+      padding: 11px;
+      background: var(--accent);
       color: #fff;
-      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
     }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-wa { background: var(--whatsapp); }
-    .btn-wa:hover:not(:disabled) { background: var(--whatsapp-hover); }
-    .btn-mail { background: var(--primary); }
-    .btn-mail:hover:not(:disabled) { background: var(--primary-hover); }
-    .btn-copy { background: #475569; }
-    .btn-copy:hover:not(:disabled) { background: #334155; }
+
+    .btn-wa:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-sec {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
+  <header>
+    <div class="header-inner">
       <div>
-        <h1>הקנטינה של קומה 3</h1>
-        <p class="subtitle">הזמנה מהירה • תשלום בביט או מזומן</p>
+        <h1>קנטינה קומה 3</h1>
+        <p class="subtitle">איסוף ללא מינימום · פנימייה 10 ₪ · מתחם 20 ₪</p>
+        <div class="sync-tag" id="syncTag">מסנכרן מלאי...</div>
       </div>
-      <div class="header-actions">
-        <button class="icon-btn" id="refreshBtn" title="רענן מלאי">↻</button>
-        <button class="icon-btn" id="themeBtn" title="החלף מצב תצוגה">🌙</button>
+      <div style="display:flex; gap:6px;">
+        <button class="icon-btn" id="refreshBtn" title="רענן">↻</button>
+        <button class="icon-btn" id="themeBtn" title="מצב תצוגה">🌙</button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <div class="card" id="menuContainer">
-      <!-- נטען אוטומטית -->
+  <main class="container">
+    <div class="closed-banner" id="closedBanner">
+      הקנטינה סגורה כרגע · אפשר לשריין הזמנה מראש בוואטסאפ
     </div>
 
-    <div class="card">
-      <label for="customerName">שם / חדר:</label>
-      <input type="text" id="customerName" placeholder="לדוגמה: יוסי, חדר 304" />
-
-      <label for="deliveryArea">אזור משלוח:</label>
-      <select id="deliveryArea">
-        <option value="dorm">פנימייה (מינימום 10 ₪)</option>
-        <option value="college">מתחם הישיבה עד המכללה (מינימום 20 ₪)</option>
-        <option value="pickup">איסוף עצמי מקומה 3 (ללא מינימום)</option>
-      </select>
-
-      <label for="paymentMethod">אמצעי תשלום:</label>
-      <select id="paymentMethod">
-        <option value="Bit">ביט (Bit)</option>
-        <option value="Cash">מזומן</option>
-      </select>
-
-      <label for="notes">הערות (אופציונלי):</label>
-      <textarea id="notes" rows="2" placeholder="משהו חשוב להזמנה?"></textarea>
-
-      <div id="minStatus" class="status-msg"></div>
+    <div class="search-wrap">
+      <input type="search" id="searchInput" class="search-input" placeholder="חיפוש מוצר..." />
+      <button type="button" class="search-clear" id="searchClear" aria-label="נקה חיפוש">×</button>
     </div>
-  </div>
 
-  <div class="summary-bar">
-    <div class="summary-inner">
-      <div class="total-row">
-        <span>סה״כ לתשלום:</span>
-        <span id="totalPrice">0 ₪</span>
+    <div class="strip-row" id="stripRow">
+      <button type="button" class="reorder-pill" id="reorderBtn">↻ הזמן שוב</button>
+      <div id="categoriesBar" style="display:contents;"></div>
+    </div>
+
+    <div id="menuContainer" class="status-box">טוען תפריט...</div>
+
+    <section class="checkout">
+      <select id="locationSelect">
+        <option value="pickup" data-min="0">הגעה לקנטינה (ללא מינימום)</option>
+        <option value="dorm" data-min="10">פנימייה / קומה 3 (מינימום 10 ₪)</option>
+        <option value="campus" data-min="20">מתחם הישיבה עד המכללה (מינימום 20 ₪)</option>
+      </select>
+
+      <div class="row-2">
+        <button type="button" class="seg-btn active" data-payment="ביט">ביט</button>
+        <button type="button" class="seg-btn" data-payment="מזומן">מזומן</button>
       </div>
-      <div class="actions">
-        <button class="btn btn-wa" id="waBtn">שלח בוואטסאפ</button>
-        <button class="btn btn-mail" id="mailBtn">שלח במייל</button>
-        <button class="btn btn-copy" id="copyBtn">העתק סיכום</button>
+
+      <div class="bit-line visible" id="bitBox">
+        <span>ביט: <strong dir="ltr">054-5869993</strong> · <strong id="bitAmount">0</strong> ₪</span>
+        <div class="bit-actions">
+          <a class="mini-btn bit" id="bitOpenLink" href="bit://">פתח Bit</a>
+          <button type="button" class="mini-btn ghost" id="bitCopyPhone">העתק מספר</button>
+        </div>
+      </div>
+
+      <div class="cash-line" id="cashBox">
+        <span>צריך עודף?</span>
+        <div class="cash-pills">
+          <button type="button" class="cash-pill active" data-change="מדויק">מדויק</button>
+          <button type="button" class="cash-pill" data-change="עודף מ-20 ₪">מ-20 ₪</button>
+          <button type="button" class="cash-pill" data-change="עודף מ-50 ₪">מ-50 ₪</button>
+          <button type="button" class="cash-pill" data-change="עודף מ-100 ₪">מ-100 ₪</button>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <input type="text" id="customerName" placeholder="שם וחדר" />
+        <input type="text" id="notes" placeholder="הערות (אופציונלי)" />
+      </div>
+    </section>
+  </main>
+
+  <div class="cart-bar">
+    <div class="cart-inner">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="cart-meta">
+        <span><span id="totalPrice">0</span> ₪ · <span id="totalCount">0</span> פריטים</span>
+        <span id="minStatus" class="min-label">בחר מוצר</span>
+      </div>
+      <div class="cart-actions">
+        <button class="btn-wa" id="whatsappBtn" disabled>שלח בוואטסאפ</button>
+        <button class="btn-sec" id="copyBtn">העתק</button>
+        <button class="btn-sec" id="clearBtn">נקה</button>
       </div>
     </div>
   </div>
 
   <script>
-    // כתובת ה-Web App של Apps Script (כבר מחוברת!)
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKt5ES69uwoy2IVbqiYg3Lk3CKqEEBvnXXFkprbhEovUE2Q_aNAMqoiu-erhXpJF0i/exec";
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY1UHLfw3bhrr-WEqDAbKrr_0zPbU66ZBy13rUnf0svZQLEp2ywmC7eifiA4wbQ01GL3hvBz3NRwZR/pub?gid=0&single=true&output=csv";
+    const WHATSAPP_PHONE = "972545869993";
+    const BIT_PHONE_DISPLAY = "054-5869993";
+    const BIT_PHONE_RAW = "0545869993";
+    const STORAGE_KEY = "kantina_q3_state_v3";
+    const LAST_ORDER_KEY = "kantina_q3_last_order_v1";
+    const AUTO_REFRESH_MS = 60000;
 
-    // אופציונלי: אם תרצה לסנכרן מלאי גם מ-CSV פומבי של הגיליון, הדבק את הקישור כאן
-    const SHEET_CSV_URL = "";
+    let products = [];
+    let cart = {};
+    let activeCategory = "הכל";
+    let searchQuery = "";
+    let paymentMethod = "ביט";
+    let cashChange = "מדויק";
+    let isStoreClosed = false;
+    let lastOrderCart = null;
+    let isLoading = false;
 
-    // אופציונלי: מספר וואטסאפ (למשל "972501234567") ומייל לקבלת הזמנות
-    const WHATSAPP_NUMBER = "";
-    const ORDER_EMAIL = "yanivriani@gmail.com";
-
-    // תפריט הבסיס
-    let items = [
-      { id: "pringles", name: "פרינגלס", price: 10, in_stock: true, stock_qty: null },
-      { id: "cola", name: "קולה", price: 5.5, in_stock: true, stock_qty: null },
-      { id: "click_blue", name: "קליק כחול", price: 6.5, in_stock: true, stock_qty: null },
-      { id: "click_green", name: "קליק ירוק", price: 6.5, in_stock: true, stock_qty: null },
-      { id: "click_red", name: "קליק אדום", price: 6.5, in_stock: true, stock_qty: null },
-      { id: "kinder_bueno", name: "קינדר בואנו", price: 6.5, in_stock: true, stock_qty: null },
-      { id: "bamba_nougat", name: "במבה נוגט", price: 5, in_stock: true, stock_qty: null },
-      { id: "bamba_halva", name: "במבה חלבה", price: 5, in_stock: true, stock_qty: null },
-      { id: "bisli_grill", name: "ביסלי גריל", price: 5, in_stock: true, stock_qty: null },
-      { id: "doritos_green", name: "דוריטוס ירוק", price: 5, in_stock: true, stock_qty: null },
-      { id: "oreo", name: "אוראו", price: 3, in_stock: true, stock_qty: null },
-      { id: "personal_cake", name: "עוגה אישית", price: 2.5, in_stock: true, stock_qty: null },
-      { id: "blu", name: "בלו", price: 5, in_stock: true, stock_qty: null }
-    ];
-
-    const cart = {};
-
-    function formatPrice(n) {
-      return Number.isInteger(n) ? `${n} ₪` : `${n.toFixed(1)} ₪`;
-    }
-
-    // שליחת בקשת הורדת מלאי ל-Google Sheets דרך Apps Script
-    async function deductInventoryInSheet(orderedItems, orderId) {
-      if (!APPS_SCRIPT_URL) return;
+    function loadSavedState() {
       try {
-        await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ orderId, items: orderedItems })
-        });
-      } catch (err) {
-        console.error("שגיאה בעדכון מלאי:", err);
-      }
-    }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const state = JSON.parse(raw);
+          if (state.cart && typeof state.cart === "object") cart = state.cart;
+          if (state.location) document.getElementById("locationSelect").value = state.location;
+          if (state.paymentMethod) {
+            paymentMethod = state.paymentMethod;
+            document.querySelectorAll(".seg-btn").forEach(b => {
+              b.classList.toggle("active", b.dataset.payment === paymentMethod);
+            });
+            document.getElementById("bitBox").classList.toggle("visible", paymentMethod === "ביט");
+            document.getElementById("cashBox").classList.toggle("visible", paymentMethod === "מזומן");
+          }
+          if (state.cashChange) {
+            cashChange = state.cashChange;
+            document.querySelectorAll(".cash-pill").forEach(b => {
+              b.classList.toggle("active", b.dataset.change === cashChange);
+            });
+          }
+          if (state.customerName) document.getElementById("customerName").value = state.customerName;
+          if (state.notes) document.getElementById("notes").value = state.notes;
+        }
+      } catch (e) {}
 
-    // משיכת מלאי מ-CSV אם הוגדר SHEET_CSV_URL
-    async function loadStockFromCSV() {
-      if (!SHEET_CSV_URL) return;
       try {
-        const res = await fetch(SHEET_CSV_URL + (SHEET_CSV_URL.includes("?") ? "&" : "?") + "t=" + Date.now());
-        if (!res.ok) return;
-        const text = await res.text();
-        const rows = text.trim().split(/\r?\n/).map(r => r.split(",").map(c => c.replace(/^"|"$/g, "").trim()));
-        if (rows.length < 2) return;
-        const headers = rows[0].map(h => h.toLowerCase());
-        const idIdx = headers.indexOf("id");
-        const nameIdx = headers.indexOf("name");
-        const stockIdx = headers.indexOf("in_stock");
-        const qtyIdx = headers.indexOf("stock_qty");
-
-        for (let i = 1; i < rows.length; i++) {
-          const r = rows[i];
-          const rowId = idIdx >= 0 ? r[idIdx] : "";
-          const rowName = nameIdx >= 0 ? r[nameIdx] : "";
-          const target = items.find(it => (rowId && it.id === rowId) || (rowName && it.name === rowName));
-          if (target) {
-            if (stockIdx >= 0 && r[stockIdx] !== undefined) {
-              target.in_stock = String(r[stockIdx]).toUpperCase() !== "FALSE" && r[stockIdx] !== "0";
-            }
-            if (qtyIdx >= 0 && r[qtyIdx] !== "" && r[qtyIdx] !== undefined) {
-              const q = parseInt(r[qtyIdx], 10);
-              if (!isNaN(q)) {
-                target.stock_qty = q;
-                if (q <= 0) target.in_stock = false;
-              }
-            }
-            if (!target.in_stock) cart[target.id] = 0;
+        const rawLast = localStorage.getItem(LAST_ORDER_KEY);
+        if (rawLast) {
+          const parsed = JSON.parse(rawLast);
+          if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) {
+            lastOrderCart = parsed;
           }
         }
-      } catch (err) {
-        console.error("לא ניתן למשוך מלאי מ-CSV:", err);
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          cart,
+          location: document.getElementById("locationSelect").value,
+          paymentMethod,
+          cashChange,
+          customerName: document.getElementById("customerName").value,
+          notes: document.getElementById("notes").value
+        }));
+      } catch (e) {}
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let current = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') {
+          current += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          row.push(current.trim());
+          current = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
+          row.push(current.trim());
+          if (row.some(cell => cell !== "")) rows.push(row);
+          row = [];
+          current = "";
+        } else {
+          current += ch;
+        }
       }
-      renderMenu();
-      updateSummary();
+      if (current !== "" || row.length > 0) {
+        row.push(current.trim());
+        if (row.some(cell => cell !== "")) rows.push(row);
+      }
+      return rows;
+    }
+
+    function syncCartWithProducts() {
+      const map = new Map(products.map(p => [p.id, p]));
+      let changed = false;
+      Object.keys(cart).forEach(id => {
+        const p = map.get(id);
+        if (!p || !p.inStock || !(cart[id] > 0)) {
+          delete cart[id];
+          changed = true;
+        } else if (p.stockQty !== null && cart[id] > p.stockQty) {
+          cart[id] = p.stockQty;
+          changed = true;
+        }
+      });
+      if (changed) saveState();
+      renderReorderBtn();
+    }
+
+    function renderReorderBtn() {
+      const btn = document.getElementById("reorderBtn");
+      if (!lastOrderCart) {
+        btn.classList.remove("visible");
+        return;
+      }
+      const available = products.filter(p => p.inStock && lastOrderCart[p.id] > 0);
+      if (available.length === 0) {
+        btn.classList.remove("visible");
+        return;
+      }
+      const count = available.reduce((s, p) => {
+        const desired = lastOrderCart[p.id];
+        return s + (p.stockQty !== null ? Math.min(desired, p.stockQty) : desired);
+      }, 0);
+      btn.textContent = `↻ הזמן שוב (${count})`;
+      btn.classList.add("visible");
+    }
+
+    function formatTimeNow() {
+      return new Date().toLocaleTimeString("he-IL", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+
+    async function loadMenu() {
+      if (isLoading) return;
+      isLoading = true;
+
+      const container = document.getElementById("menuContainer");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const syncTag = document.getElementById("syncTag");
+
+      refreshBtn.classList.add("spinning");
+      if (products.length === 0) {
+        container.className = "status-box";
+        container.textContent = "טוען תפריט...";
+      }
+
+      try {
+        const sep = SHEET_CSV_URL.includes("?") ? "&" : "?";
+        const url = `${SHEET_CSV_URL}${sep}_cb=${Date.now()}&rand=${Math.random().toString(36).slice(2)}`;
+        const res = await fetch(url, {
+          cache: "no-store",
+          headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
+        });
+        if (!res.ok) throw new Error("Network error");
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+
+        if (rows.length < 2) {
+          container.className = "status-box";
+          container.textContent = "אין מוצרים בגיליון.";
+          return;
+        }
+
+        const headers = rows[0].map(h => h.toLowerCase().trim());
+        const idxId = headers.indexOf("id");
+        const idxName = headers.indexOf("name");
+        const idxPrice = headers.indexOf("price");
+        const idxCat = headers.indexOf("category");
+        const idxStock = headers.indexOf("in_stock");
+        const idxEmoji = headers.indexOf("emoji");
+        const idxQty = headers.indexOf("stock_qty");
+        const idxStatus = headers.indexOf("status");
+
+        isStoreClosed = false;
+        if (idxStatus !== -1 && rows[1]) {
+          const st = String(rows[1][idxStatus] || "").trim().toUpperCase();
+          isStoreClosed = st === "CLOSED" || st === "FALSE" || st === "סגור";
+        }
+        document.getElementById("closedBanner").classList.toggle("visible", isStoreClosed);
+
+        products = rows.slice(1).map((r, i) => {
+          const name = (r[idxName] || "").trim();
+          const price = parseFloat(String(r[idxPrice] || "0").replace(/[^\d.]/g, ""));
+          const stockRaw = String(r[idxStock] ?? "TRUE").trim().toUpperCase();
+          let inStock = stockRaw === "TRUE" || stockRaw === "1" || stockRaw === "כן";
+
+          let stockQty = null;
+          if (idxQty !== -1) {
+            const qtyRaw = String(r[idxQty] ?? "").trim();
+            if (qtyRaw !== "") {
+              const parsedQty = parseInt(qtyRaw, 10);
+              if (!isNaN(parsedQty)) {
+                stockQty = Math.max(0, parsedQty);
+                if (stockQty === 0) inStock = false;
+              }
+            }
+          }
+
+          return {
+            id: (r[idxId] || String(i + 1)).trim(),
+            name,
+            price: isNaN(price) ? 0 : price,
+            category: (r[idxCat] || "כללי").trim(),
+            inStock,
+            stockQty,
+            emoji: (r[idxEmoji] || "🛒").trim()
+          };
+        }).filter(p => p.name !== "");
+
+        syncCartWithProducts();
+        renderCategories();
+        renderMenu();
+        updateCartUI();
+        syncTag.textContent = `עודכן ${formatTimeNow()}`;
+      } catch (err) {
+        if (products.length === 0) {
+          container.className = "status-box";
+          container.textContent = "שגיאה בטעינה. לחץ על ↻ לניסיון נוסף.";
+        }
+        syncTag.textContent = `שגיאת סנכרון · ${formatTimeNow()}`;
+      } finally {
+        isLoading = false;
+        refreshBtn.classList.remove("spinning");
+      }
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("categoriesBar");
+      const cats = ["הכל", ...new Set(products.map(p => p.category))];
+      bar.innerHTML = "";
+      cats.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (activeCategory === cat ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          activeCategory = cat;
+          renderCategories();
+          renderMenu();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function getLowStockLabel(p) {
+      if (!p.inStock || p.stockQty === null || p.stockQty > 3) return "";
+      if (p.stockQty === 1) return "יחידה אחרונה";
+      return `נשארו ${p.stockQty} אחרונים`;
     }
 
     function renderMenu() {
       const container = document.getElementById("menuContainer");
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = products
+        .filter(p => activeCategory === "הכל" || p.category === activeCategory)
+        .filter(p => !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
+        .sort((a, b) => Number(b.inStock) - Number(a.inStock));
+
+      if (filtered.length === 0) {
+        container.className = "status-box";
+        container.textContent = "לא נמצאו מוצרים.";
+        return;
+      }
+
+      container.className = "menu-grid";
       container.innerHTML = "";
-      items.forEach(item => {
-        const qty = cart[item.id] || 0;
-        const isOut = !item.in_stock || (item.stock_qty !== null && item.stock_qty <= 0);
-        const isLast = !isOut && item.stock_qty === 1;
-        const maxReached = item.stock_qty !== null && qty >= item.stock_qty;
 
-        const row = document.createElement("div");
-        row.className = "item-row";
+      filtered.forEach(p => {
+        const qty = cart[p.id] || 0;
+        const lowLabel = getLowStockLabel(p);
+        const atMax = p.stockQty !== null && qty >= p.stockQty;
+        const card = document.createElement("div");
+        card.className = "item-card" + (!p.inStock ? " out-of-stock" : "");
 
-        let badgeHtml = "";
-        if (isOut) badgeHtml = `<span class="badge badge-out">אזל</span>`;
-        else if (isLast) badgeHtml = `<span class="badge badge-last">יחידה אחרונה</span>`;
-
-        row.innerHTML = `
+        card.innerHTML = `
           <div class="item-info">
-            <div class="item-name">${item.name} ${badgeHtml}</div>
-            <div class="item-price">${formatPrice(item.price)}</div>
+            <div class="emoji">${p.emoji}</div>
+            <div>
+              <div class="item-name">${p.name}</div>
+              <div class="item-meta">
+                <span>${p.price} ₪</span>
+                ${!p.inStock ? '<span class="badge-out">אזל</span>' : ""}
+                ${lowLabel ? `<span class="badge-low">${lowLabel}</span>` : ""}
+              </div>
+            </div>
           </div>
           <div class="qty-controls">
-            <button class="qty-btn" data-id="${item.id}" data-delta="-1" ${qty <= 0 ? "disabled" : ""}>-</button>
+            <button class="qty-btn minus" ${qty === 0 ? "disabled" : ""} data-id="${p.id}" data-action="minus">−</button>
             <span class="qty-val">${qty}</span>
-            <button class="qty-btn" data-id="${item.id}" data-delta="1" ${(isOut || maxReached) ? "disabled" : ""}>+</button>
+            <button class="qty-btn" ${(!p.inStock || atMax) ? "disabled" : ""} data-id="${p.id}" data-action="plus">+</button>
           </div>
         `;
-        container.appendChild(row);
+        container.appendChild(card);
       });
 
       container.querySelectorAll(".qty-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           const id = btn.dataset.id;
-          const delta = parseInt(btn.dataset.delta, 10);
-          const item = items.find(i => i.id === id);
-          if (!item) return;
-          const current = cart[id] || 0;
-          const next = Math.max(0, current + delta);
-          if (item.stock_qty !== null && next > item.stock_qty) return;
-          cart[id] = next;
+          const action = btn.dataset.action;
+          const prod = products.find(x => x.id === id);
+          if (!prod || !prod.inStock) return;
+          if (action === "plus") {
+            const next = (cart[id] || 0) + 1;
+            if (prod.stockQty !== null && next > prod.stockQty) return;
+            cart[id] = next;
+          }
+          if (action === "minus" && cart[id] > 0) cart[id] -= 1;
+          if (cart[id] === 0) delete cart[id];
+          saveState();
           renderMenu();
-          updateSummary();
+          updateCartUI();
         });
       });
     }
 
-    function getCartItems() {
-      return items
-        .filter(i => (cart[i.id] || 0) > 0)
-        .map(i => ({ id: i.id, name: i.name, price: i.price, qty: cart[i.id] }));
-    }
+    function getOrderSummary() {
+      let total = 0;
+      let count = 0;
+      const lines = [];
 
-    function getTotal() {
-      return getCartItems().reduce((sum, i) => sum + i.price * i.qty, 0);
-    }
-
-    function getMinOrder() {
-      const area = document.getElementById("deliveryArea").value;
-      if (area === "dorm") return 10;
-      if (area === "college") return 20;
-      return 0;
-    }
-
-    function updateSummary() {
-      const total = getTotal();
-      const min = getMinOrder();
-      const selected = getCartItems();
-      document.getElementById("totalPrice").textContent = formatPrice(total);
-
-      const statusEl = document.getElementById("minStatus");
-      const canOrder = selected.length > 0 && total >= min;
-
-      if (selected.length === 0) {
-        statusEl.className = "status-msg";
-        statusEl.textContent = "";
-      } else if (total < min) {
-        statusEl.className = "status-msg status-error";
-        statusEl.textContent = `חסרים עוד ${formatPrice(min - total)} כדי להגיע למינימום המשלוח (${formatPrice(min)}).`;
-      } else {
-        statusEl.className = "status-msg status-ok";
-        statusEl.textContent = "ההזמנה עומדת בדרישת המינימום ומוכנה לשליחה!";
-      }
-
-      ["waBtn", "mailBtn", "copyBtn"].forEach(id => {
-        document.getElementById(id).disabled = !canOrder;
+      products.forEach(p => {
+        const q = cart[p.id] || 0;
+        if (q > 0 && p.inStock) {
+          const sub = p.price * q;
+          total += sub;
+          count += q;
+          lines.push(`• ${p.name} x${q} = ${sub} ₪`);
+        }
       });
+
+      return { total: Math.round(total * 100) / 100, count, lines };
     }
 
-    function buildOrderSummaryText(orderId) {
-      const name = document.getElementById("customerName").value.trim() || "לא צוין";
-      const areaSelect = document.getElementById("deliveryArea");
-      const areaText = areaSelect.options[areaSelect.selectedIndex].text;
-      const payment = document.getElementById("paymentMethod").value;
-      const notes = document.getElementById("notes").value.trim();
-      const lines = getCartItems().map(i => `• ${i.name} × ${i.qty} = ${formatPrice(i.price * i.qty)}`);
-      const total = getTotal();
+    function updateCartUI() {
+      const { total, count } = getOrderSummary();
+      const select = document.getElementById("locationSelect");
+      const min = parseFloat(select.options[select.selectedIndex].dataset.min);
 
-      return [
-        `🛒 *הזמנה חדשה - הקנטינה של קומה 3* (#${orderId})`,
-        `👤 שם / חדר: ${name}`,
-        `📍 אזור: ${areaText}`,
-        `💳 תשלום: ${payment === "Bit" ? "ביט" : "מזומן"}`,
-        ``,
-        ...lines,
-        ``,
-        `💰 *סה״כ: ${formatPrice(total)}*`,
-        notes ? `📝 הערות: ${notes}` : ""
-      ].filter(Boolean).join("\n");
-    }
+      document.getElementById("totalPrice").textContent = total;
+      document.getElementById("totalCount").textContent = count;
+      document.getElementById("bitAmount").textContent = total;
 
-    async function handleOrderAction(type) {
-      const selected = getCartItems();
-      if (selected.length === 0) return;
+      const status = document.getElementById("minStatus");
+      const waBtn = document.getElementById("whatsappBtn");
+      const fill = document.getElementById("progressFill");
 
-      const orderId = Date.now().toString().slice(-6);
-      const summary = buildOrderSummaryText(orderId);
+      if (count === 0) {
+        fill.style.width = "0%";
+        fill.classList.remove("ok");
+        status.className = "min-label";
+        status.textContent = min === 0 ? "איסוף עצמי" : `מינימום ${min} ₪`;
+        waBtn.disabled = true;
+        return;
+      }
 
-      // הורדת מלאי בגיליון ברקע
-      deductInventoryInSheet(selected.map(i => ({ id: i.id, name: i.name, qty: i.qty })), orderId);
-
-      if (type === "wa") {
-        const encoded = encodeURIComponent(summary);
-        const url = WHATSAPP_NUMBER
-          ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encoded}`
-          : `https://wa.me/?text=${encoded}`;
-        window.open(url, "_blank");
-      } else if (type === "mail") {
-        const subject = encodeURIComponent(`הזמנה #${orderId} - הקנטינה של קומה 3`);
-        const body = encodeURIComponent(summary);
-        window.location.href = `mailto:${ORDER_EMAIL}?subject=${subject}&body=${body}`;
-      } else if (type === "copy") {
-        await navigator.clipboard.writeText(summary);
-        alert("סיכום ההזמנה הועתק והמלאי עודכן!");
+      if (min === 0 || total >= min) {
+        fill.style.width = "100%";
+        fill.classList.add("ok");
+        status.className = "min-label ok";
+        status.textContent = min === 0 ? "מוכן לאיסוף ✓" : "עומד במינימום ✓";
+        waBtn.disabled = false;
+      } else {
+        const pct = Math.max(8, Math.min(100, (total / min) * 100));
+        fill.style.width = `${pct}%`;
+        fill.classList.remove("ok");
+        const diff = Math.round((min - total) * 100) / 100;
+        status.className = "min-label";
+        status.textContent = `חסרים ${diff} ₪`;
+        waBtn.disabled = true;
       }
     }
 
-    // אירועים
-    document.getElementById("deliveryArea").addEventListener("change", updateSummary);
-    document.getElementById("waBtn").addEventListener("click", () => handleOrderAction("wa"));
-    document.getElementById("mailBtn").addEventListener("click", () => handleOrderAction("mail"));
-    document.getElementById("copyBtn").addEventListener("click", () => handleOrderAction("copy"));
-    document.getElementById("refreshBtn").addEventListener("click", loadStockFromCSV);
+    function buildMessage() {
+      const { total, lines } = getOrderSummary();
+      const select = document.getElementById("locationSelect");
+      const locationText = select.options[select.selectedIndex].text;
+      const name = document.getElementById("customerName").value.trim() || "לא צוין";
+      const notes = document.getElementById("notes").value.trim();
 
-    document.getElementById("themeBtn").addEventListener("click", () => {
-      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-      document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
-      document.getElementById("themeBtn").textContent = isDark ? "🌙" : "☀️";
+      let msg = `הזמנה חדשה - קנטינה קומה 3:\n${lines.join("\n")}\n\n`;
+      msg += `סה"כ: ${total} ₪\n`;
+      msg += `תשלום: ${paymentMethod}`;
+      if (paymentMethod === "מזומן") msg += ` (${cashChange})`;
+      msg += `\nמסלול: ${locationText}\n`;
+      msg += `שם וחדר: ${name}`;
+      if (isStoreClosed) msg += `\n(שריון מראש - הקנטינה סגורה כרגע)`;
+      if (notes) msg += `\nהערות: ${notes}`;
+      return msg;
+    }
+
+    async function copyBitPhone() {
+      try {
+        await navigator.clipboard.writeText(BIT_PHONE_RAW);
+        const btn = document.getElementById("bitCopyPhone");
+        btn.textContent = "הועתק!";
+        setTimeout(() => (btn.textContent = "העתק מספר"), 1500);
+      } catch (e) {
+        alert(`מספר הביט: ${BIT_PHONE_DISPLAY}`);
+      }
+    }
+
+    function saveLastOrder() {
+      const snapshot = {};
+      products.forEach(p => {
+        if (cart[p.id] > 0 && p.inStock) snapshot[p.id] = cart[p.id];
+      });
+      if (Object.keys(snapshot).length > 0) {
+        lastOrderCart = snapshot;
+        try {
+          localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(snapshot));
+        } catch (e) {}
+        renderReorderBtn();
+      }
+    }
+
+    function clearCart() {
+      cart = {};
+      saveState();
+      renderMenu();
+      updateCartUI();
+    }
+
+    document.getElementById("clearBtn").addEventListener("click", clearCart);
+
+    document.getElementById("reorderBtn").addEventListener("click", () => {
+      if (!lastOrderCart) return;
+      const nextCart = {};
+      products.forEach(p => {
+        if (p.inStock && lastOrderCart[p.id] > 0) {
+          nextCart[p.id] = p.stockQty !== null
+            ? Math.min(lastOrderCart[p.id], p.stockQty)
+            : lastOrderCart[p.id];
+        }
+      });
+      cart = nextCart;
+      saveState();
+      renderMenu();
+      updateCartUI();
     });
 
-    renderMenu();
-    updateSummary();
-    loadStockFromCSV();
+    const searchInput = document.getElementById("searchInput");
+    const searchClear = document.getElementById("searchClear");
+
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value;
+      searchClear.classList.toggle("visible", searchQuery.length > 0);
+      renderMenu();
+    });
+
+    searchClear.addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      searchClear.classList.remove("visible");
+      renderMenu();
+    });
+
+    document.querySelectorAll(".seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        paymentMethod = btn.dataset.payment;
+        document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("bitBox").classList.toggle("visible", paymentMethod === "ביט");
+        document.getElementById("cashBox").classList.toggle("visible", paymentMethod === "מזומן");
+        saveState();
+      });
+    });
+
+    document.querySelectorAll(".cash-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        cashChange = btn.dataset.change;
+        document.querySelectorAll(".cash-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        saveState();
+      });
+    });
+
+    document.getElementById("bitCopyPhone").addEventListener("click", copyBitPhone);
+
+    document.getElementById("bitOpenLink").addEventListener("click", async (e) => {
+      e.preventDefault();
+      await copyBitPhone();
+      window.location.href = "bit://";
+    });
+
+    document.getElementById("locationSelect").addEventListener("change", () => {
+      saveState();
+      updateCartUI();
+    });
+
+    document.getElementById("customerName").addEventListener("input", saveState);
+    document.getElementById("notes").addEventListener("input", saveState);
+
+    document.getElementById("whatsappBtn").addEventListener("click", async () => {
+      const msg = buildMessage();
+      saveLastOrder();
+      const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
+      clearCart();
+      if (paymentMethod === "ביט") {
+        await copyBitPhone();
+        window.open(waUrl, "_blank");
+        setTimeout(() => {
+          window.location.href = "bit://";
+        }, 400);
+      } else {
+        window.open(waUrl, "_blank");
+      }
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const { count } = getOrderSummary();
+      if (count === 0) return;
+      saveLastOrder();
+      try {
+        await navigator.clipboard.writeText(buildMessage());
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "הועתק!";
+        setTimeout(() => (btn.textContent = "העתק"), 1500);
+      } catch (e) {}
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadMenu);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") loadMenu();
+    });
+
+    setInterval(() => {
+      if (document.visibilityState === "visible") loadMenu();
+    }, AUTO_REFRESH_MS);
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      document.getElementById("themeBtn").textContent =
+        document.body.classList.contains("dark") ? "☀️" : "🌙";
+    });
+
+    loadSavedState();
+    loadMenu();
   </script>
 </body>
 </html>
