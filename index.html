@@ -641,6 +641,7 @@
 
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY1UHLfw3bhrr-WEqDAbKrr_0zPbU66ZBy13rUnf0svZQLEp2ywmC7eifiA4wbQ01GL3hvBz3NRwZR/pub?gid=0&single=true&output=csv";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKt5ES69uwoy2IVbqiYg3Lk3CKqEEBvnXXFkprbhEovUE2Q_aNAMqoiu-erhXpJF0i/exec";
     const WHATSAPP_PHONE = "972545869993";
     const BIT_PHONE_DISPLAY = "054-5869993";
     const BIT_PHONE_RAW = "0545869993";
@@ -784,6 +785,36 @@
         minute: "2-digit",
         second: "2-digit"
       });
+    }
+
+    async function deductInventoryInSheet() {
+      if (!APPS_SCRIPT_URL) return;
+      const orderedItems = products
+        .filter(p => p.inStock && cart[p.id] > 0)
+        .map(p => ({ id: p.id, name: p.name, qty: cart[p.id] }));
+
+      if (orderedItems.length === 0) return;
+
+      // עדכון מיידי בתצוגה המקומית
+      orderedItems.forEach(item => {
+        const p = products.find(x => x.id === item.id);
+        if (p && p.stockQty !== null) {
+          p.stockQty = Math.max(0, p.stockQty - item.qty);
+          if (p.stockQty === 0) p.inStock = false;
+        }
+      });
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ items: orderedItems })
+        });
+        setTimeout(loadMenu, 2500);
+      } catch (err) {
+        console.error("Inventory update failed:", err);
+      }
     }
 
     async function loadMenu() {
@@ -1149,6 +1180,7 @@
     document.getElementById("whatsappBtn").addEventListener("click", async () => {
       const msg = buildMessage();
       saveLastOrder();
+      deductInventoryInSheet();
       const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
       clearCart();
       if (paymentMethod === "ביט") {
@@ -1166,6 +1198,7 @@
       const { count } = getOrderSummary();
       if (count === 0) return;
       saveLastOrder();
+      deductInventoryInSheet();
       try {
         await navigator.clipboard.writeText(buildMessage());
         const btn = document.getElementById("copyBtn");
