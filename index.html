@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="format-detection" content="telephone=no" />
   <title>קנטינה קומה 3</title>
   <style>
     :root {
@@ -410,6 +411,23 @@
       color: #ffffff;
     }
 
+    .bit-line,
+    .bit-line strong,
+    .bit-line a,
+    body.dark .bit-line,
+    body.dark .bit-line strong,
+    body.dark .bit-line a {
+      color: #f0f9ff !important;
+      -webkit-text-fill-color: #f0f9ff !important;
+      text-decoration: none !important;
+    }
+
+    .bit-line strong[dir="ltr"],
+    body.dark .bit-line strong[dir="ltr"] {
+      color: #7dd3fc !important;
+      -webkit-text-fill-color: #7dd3fc !important;
+    }
+
     .cash-line {
       display: none;
       flex-direction: column;
@@ -468,7 +486,8 @@
 
     .mini-btn.bit {
       background: #0ea5e9;
-      color: #ffffff;
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
     }
 
     .mini-btn.ghost {
@@ -478,7 +497,8 @@
 
     body.dark .mini-btn.ghost {
       background: #273549;
-      color: #f8fafc;
+      color: #f8fafc !important;
+      -webkit-text-fill-color: #f8fafc !important;
       border: 1px solid rgba(248, 250, 252, 0.14);
     }
 
