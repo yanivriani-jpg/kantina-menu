@@ -14,6 +14,7 @@
       --primary: #2563eb;
       --accent: #15803d;
       --bit: #0284c7;
+      --warn: #d97706;
       --danger: #dc2626;
       --border: rgba(17, 24, 39, 0.08);
       --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
@@ -28,6 +29,7 @@
       --primary: #3b82f6;
       --accent: #22c55e;
       --bit: #38bdf8;
+      --warn: #fbbf24;
       --danger: #f87171;
       --border: rgba(248, 250, 252, 0.1);
       --shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
@@ -97,6 +99,23 @@
       max-width: 720px;
       margin: 0 auto;
       padding: 14px 16px 0;
+    }
+
+    .closed-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--warn) 14%, transparent);
+      border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .closed-banner.visible {
+      display: block;
     }
 
     .search-wrap {
@@ -244,10 +263,17 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .badge-out {
       color: var(--danger);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge-low {
+      color: var(--warn);
       font-size: 0.72rem;
       font-weight: 700;
     }
@@ -349,6 +375,43 @@
 
     .bit-line.visible {
       display: flex;
+    }
+
+    .cash-line {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      font-size: 0.84rem;
+    }
+
+    .cash-line.visible {
+      display: flex;
+    }
+
+    .cash-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cash-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cash-pill.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--primary);
     }
 
     .bit-actions {
@@ -491,6 +554,10 @@
   </header>
 
   <main class="container">
+    <div class="closed-banner" id="closedBanner">
+      הקנטינה סגורה כרגע · אפשר לשריין הזמנה מראש בוואטסאפ
+    </div>
+
     <div class="search-wrap">
       <input type="search" id="searchInput" class="search-input" placeholder="חיפוש מוצר..." />
       <button type="button" class="search-clear" id="searchClear" aria-label="נקה חיפוש">×</button>
@@ -523,6 +590,16 @@
         </div>
       </div>
 
+      <div class="cash-line" id="cashBox">
+        <span>צריך עודף?</span>
+        <div class="cash-pills">
+          <button type="button" class="cash-pill active" data-change="מדויק">מדויק</button>
+          <button type="button" class="cash-pill" data-change="עודף מ-20 ₪">מ-20 ₪</button>
+          <button type="button" class="cash-pill" data-change="עודף מ-50 ₪">מ-50 ₪</button>
+          <button type="button" class="cash-pill" data-change="עודף מ-100 ₪">מ-100 ₪</button>
+        </div>
+      </div>
+
       <div class="row-2">
         <input type="text" id="customerName" placeholder="שם וחדר" />
         <input type="text" id="notes" placeholder="הערות (אופציונלי)" />
@@ -552,7 +629,7 @@
     const WHATSAPP_PHONE = "972545869993";
     const BIT_PHONE_DISPLAY = "054-5869993";
     const BIT_PHONE_RAW = "0545869993";
-    const STORAGE_KEY = "kantina_q3_state_v2";
+    const STORAGE_KEY = "kantina_q3_state_v3";
     const LAST_ORDER_KEY = "kantina_q3_last_order_v1";
 
     let products = [];
@@ -560,6 +637,8 @@
     let activeCategory = "הכל";
     let searchQuery = "";
     let paymentMethod = "ביט";
+    let cashChange = "מדויק";
+    let isStoreClosed = false;
     let lastOrderCart = null;
 
     function loadSavedState() {
@@ -575,6 +654,13 @@
               b.classList.toggle("active", b.dataset.payment === paymentMethod);
             });
             document.getElementById("bitBox").classList.toggle("visible", paymentMethod === "ביט");
+            document.getElementById("cashBox").classList.toggle("visible", paymentMethod === "מזומן");
+          }
+          if (state.cashChange) {
+            cashChange = state.cashChange;
+            document.querySelectorAll(".cash-pill").forEach(b => {
+              b.classList.toggle("active", b.dataset.change === cashChange);
+            });
           }
           if (state.customerName) document.getElementById("customerName").value = state.customerName;
           if (state.notes) document.getElementById("notes").value = state.notes;
@@ -598,6 +684,7 @@
           cart,
           location: document.getElementById("locationSelect").value,
           paymentMethod,
+          cashChange,
           customerName: document.getElementById("customerName").value,
           notes: document.getElementById("notes").value
         }));
@@ -639,11 +726,15 @@
     }
 
     function syncCartWithProducts() {
-      const validIds = new Set(products.filter(p => p.inStock).map(p => p.id));
+      const map = new Map(products.map(p => [p.id, p]));
       let changed = false;
       Object.keys(cart).forEach(id => {
-        if (!validIds.has(id) || !(cart[id] > 0)) {
+        const p = map.get(id);
+        if (!p || !p.inStock || !(cart[id] > 0)) {
           delete cart[id];
+          changed = true;
+        } else if (p.stockQty !== null && cart[id] > p.stockQty) {
+          cart[id] = p.stockQty;
           changed = true;
         }
       });
@@ -662,7 +753,10 @@
         btn.classList.remove("visible");
         return;
       }
-      const count = available.reduce((s, p) => s + lastOrderCart[p.id], 0);
+      const count = available.reduce((s, p) => {
+        const desired = lastOrderCart[p.id];
+        return s + (p.stockQty !== null ? Math.min(desired, p.stockQty) : desired);
+      }, 0);
       btn.textContent = `↻ הזמן שוב (${count})`;
       btn.classList.add("visible");
     }
@@ -690,18 +784,41 @@
         const idxCat = headers.indexOf("category");
         const idxStock = headers.indexOf("in_stock");
         const idxEmoji = headers.indexOf("emoji");
+        const idxQty = headers.indexOf("stock_qty");
+        const idxStatus = headers.indexOf("status");
+
+        isStoreClosed = false;
+        if (idxStatus !== -1 && rows[1]) {
+          const st = String(rows[1][idxStatus] || "").trim().toUpperCase();
+          isStoreClosed = st === "CLOSED" || st === "FALSE" || st === "סגור";
+        }
+        document.getElementById("closedBanner").classList.toggle("visible", isStoreClosed);
 
         products = rows.slice(1).map((r, i) => {
           const name = (r[idxName] || "").trim();
           const price = parseFloat(String(r[idxPrice] || "0").replace(/[^\d.]/g, ""));
           const stockRaw = String(r[idxStock] ?? "TRUE").trim().toUpperCase();
-          const inStock = stockRaw === "TRUE" || stockRaw === "1" || stockRaw === "כן";
+          let inStock = stockRaw === "TRUE" || stockRaw === "1" || stockRaw === "כן";
+
+          let stockQty = null;
+          if (idxQty !== -1) {
+            const qtyRaw = String(r[idxQty] ?? "").trim();
+            if (qtyRaw !== "") {
+              const parsedQty = parseInt(qtyRaw, 10);
+              if (!isNaN(parsedQty)) {
+                stockQty = Math.max(0, parsedQty);
+                if (stockQty === 0) inStock = false;
+              }
+            }
+          }
+
           return {
             id: (r[idxId] || String(i + 1)).trim(),
             name,
             price: isNaN(price) ? 0 : price,
             category: (r[idxCat] || "כללי").trim(),
             inStock,
+            stockQty,
             emoji: (r[idxEmoji] || "🛒").trim()
           };
         }).filter(p => p.name !== "");
@@ -732,6 +849,12 @@
       });
     }
 
+    function getLowStockLabel(p) {
+      if (!p.inStock || p.stockQty === null || p.stockQty > 3) return "";
+      if (p.stockQty === 1) return "יחידה אחרונה";
+      return `נשארו ${p.stockQty} אחרונים`;
+    }
+
     function renderMenu() {
       const container = document.getElementById("menuContainer");
       const q = searchQuery.trim().toLowerCase();
@@ -752,6 +875,8 @@
 
       filtered.forEach(p => {
         const qty = cart[p.id] || 0;
+        const lowLabel = getLowStockLabel(p);
+        const atMax = p.stockQty !== null && qty >= p.stockQty;
         const card = document.createElement("div");
         card.className = "item-card" + (!p.inStock ? " out-of-stock" : "");
 
@@ -763,13 +888,14 @@
               <div class="item-meta">
                 <span>${p.price} ₪</span>
                 ${!p.inStock ? '<span class="badge-out">אזל</span>' : ""}
+                ${lowLabel ? `<span class="badge-low">${lowLabel}</span>` : ""}
               </div>
             </div>
           </div>
           <div class="qty-controls">
             <button class="qty-btn minus" ${qty === 0 ? "disabled" : ""} data-id="${p.id}" data-action="minus">−</button>
             <span class="qty-val">${qty}</span>
-            <button class="qty-btn" ${!p.inStock ? "disabled" : ""} data-id="${p.id}" data-action="plus">+</button>
+            <button class="qty-btn" ${(!p.inStock || atMax) ? "disabled" : ""} data-id="${p.id}" data-action="plus">+</button>
           </div>
         `;
         container.appendChild(card);
@@ -781,7 +907,11 @@
           const action = btn.dataset.action;
           const prod = products.find(x => x.id === id);
           if (!prod || !prod.inStock) return;
-          if (action === "plus") cart[id] = (cart[id] || 0) + 1;
+          if (action === "plus") {
+            const next = (cart[id] || 0) + 1;
+            if (prod.stockQty !== null && next > prod.stockQty) return;
+            cart[id] = next;
+          }
           if (action === "minus" && cart[id] > 0) cart[id] -= 1;
           if (cart[id] === 0) delete cart[id];
           saveState();
@@ -857,9 +987,11 @@
 
       let msg = `הזמנה חדשה - קנטינה קומה 3:\n${lines.join("\n")}\n\n`;
       msg += `סה"כ: ${total} ₪\n`;
-      msg += `תשלום: ${paymentMethod}\n`;
-      msg += `מסלול: ${locationText}\n`;
+      msg += `תשלום: ${paymentMethod}`;
+      if (paymentMethod === "מזומן") msg += ` (${cashChange})`;
+      msg += `\nמסלול: ${locationText}\n`;
       msg += `שם וחדר: ${name}`;
+      if (isStoreClosed) msg += `\n(שריון מראש - הקנטינה סגורה כרגע)`;
       if (notes) msg += `\nהערות: ${notes}`;
       return msg;
     }
@@ -902,7 +1034,11 @@
       if (!lastOrderCart) return;
       const nextCart = {};
       products.forEach(p => {
-        if (p.inStock && lastOrderCart[p.id] > 0) nextCart[p.id] = lastOrderCart[p.id];
+        if (p.inStock && lastOrderCart[p.id] > 0) {
+          nextCart[p.id] = p.stockQty !== null
+            ? Math.min(lastOrderCart[p.id], p.stockQty)
+            : lastOrderCart[p.id];
+        }
       });
       cart = nextCart;
       saveState();
@@ -932,6 +1068,16 @@
         document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById("bitBox").classList.toggle("visible", paymentMethod === "ביט");
+        document.getElementById("cashBox").classList.toggle("visible", paymentMethod === "מזומן");
+        saveState();
+      });
+    });
+
+    document.querySelectorAll(".cash-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        cashChange = btn.dataset.change;
+        document.querySelectorAll(".cash-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
         saveState();
       });
     });
