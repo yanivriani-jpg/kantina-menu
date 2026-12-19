@@ -1,3 +1,9 @@
+הוספתי את כל ארבעת הפיצ'רים לתוך index.html בצורה נקייה וקומפקטית — בלי להוסיף כרטיסים כבדים או להעמיס על המסך:
+ * שורת חיפוש מהירה בשורה אחת עם כפתור ניקוי (×), שפועלת יחד עם סינון הקטגוריות.
+ * שמירת עגלה ופרטים ב-localStorage: שומרת אוטומטית את העגלה, שם/חדר, הערות, אמצעי תשלום ומיקום — ומסננת פריטים שאזלו מהמלאי או שירדו מהגיליון.
+ * „הזמן שוב”: באנר קטן אחד שמופיע רק אם קיימת הזמנה אחרונה שמורה (עם כפתור שחזור בלחיצה אחת).
+ * אינדיקטור מינימום משולב: פס התקדמות דק וטקסט קצר בתוך סרגל העגלה התחתון (איסוף עצמי ללא מינימום, חסרים עוד X ₪, או עומד במינימום).
+קוד index.html המלא לעדכון ב-GitHub
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -11,7 +17,6 @@
       --text: #1a1f2c;
       --muted: #64748b;
       --primary: #2563eb;
-      --primary-hover: #1d4ed8;
       --accent: #16a34a;
       --bit: #00b4d8;
       --danger: #dc2626;
@@ -28,7 +33,6 @@
       --text: #f1f5f9;
       --muted: #94a3b8;
       --primary: #3b82f6;
-      --primary-hover: #2563eb;
       --accent: #22c55e;
       --bit: #06b6d4;
       --danger: #ef4444;
@@ -48,14 +52,14 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 145px;
+      padding-bottom: 155px;
       transition: background 0.2s, color 0.2s;
     }
 
     header {
       background: var(--card);
       border-bottom: 1px solid var(--border);
-      padding: 16px;
+      padding: 14px 16px;
       position: sticky;
       top: 0;
       z-index: 20;
@@ -73,12 +77,12 @@
 
     h1 {
       margin: 0;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
     }
 
     .subtitle {
-      margin: 4px 0 0;
-      font-size: 0.85rem;
+      margin: 3px 0 0;
+      font-size: 0.82rem;
       color: var(--muted);
     }
 
@@ -87,7 +91,7 @@
       color: var(--text);
       border: none;
       border-radius: 10px;
-      padding: 8px 12px;
+      padding: 8px 11px;
       cursor: pointer;
       font-size: 0.9rem;
       font-weight: 600;
@@ -95,16 +99,55 @@
 
     .container {
       max-width: 720px;
-      margin: 16px auto;
+      margin: 14px auto;
       padding: 0 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 34px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.92rem;
+      box-shadow: var(--shadow);
+    }
+
+    .search-clear {
+      position: absolute;
+      left: 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: block;
     }
 
     .categories {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
+      padding-bottom: 4px;
     }
 
     .chip {
@@ -112,8 +155,8 @@
       color: var(--text);
       border: none;
       border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 0.9rem;
+      padding: 6px 13px;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -122,6 +165,36 @@
     .chip.active {
       background: var(--chip-active);
       color: var(--chip-active-text);
+    }
+
+    .reorder-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+      box-shadow: var(--shadow);
+    }
+
+    .reorder-strip.visible {
+      display: flex;
+    }
+
+    .reorder-btn {
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--primary);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .status-box {
@@ -342,7 +415,7 @@
       right: 0;
       background: var(--card);
       border-top: 1px solid var(--border);
-      padding: 12px 14px;
+      padding: 10px 14px 12px;
       box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.1);
       z-index: 30;
     }
@@ -352,24 +425,46 @@
       margin: 0 auto;
     }
 
+    .progress-track {
+      height: 4px;
+      background: var(--chip-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--danger);
+      transition: width 0.2s, background 0.2s;
+    }
+
+    .progress-fill.ok {
+      background: var(--accent);
+    }
+
     .cart-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
       font-weight: 700;
+      gap: 8px;
     }
 
     .min-warning {
       font-size: 0.8rem;
       color: var(--danger);
       font-weight: 600;
+      text-align: left;
     }
 
     .min-ok {
       font-size: 0.8rem;
       color: var(--accent);
       font-weight: 600;
+      text-align: left;
     }
 
     .cart-actions {
@@ -421,7 +516,19 @@
   </header>
 
   <main class="container">
-    <div class="categories" id="categoriesBar"></div>
+    <div class="reorder-strip" id="reorderStrip">
+      <span id="reorderText">הזמנה אחרונה שמורה</span>
+      <button type="button" class="reorder-btn" id="reorderBtn">הזמן שוב</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <input type="search" id="searchInput" class="search-input" placeholder="חיפוש מוצר (למשל: קולה, קליק, פרינגלס)..." />
+        <button type="button" class="search-clear" id="searchClear" aria-label="נקה חיפוש">×</button>
+      </div>
+      <div class="categories" id="categoriesBar"></div>
+    </div>
+
     <div id="menuContainer" class="status-box">טוען תפריט ומלאי מהגיליון...</div>
 
     <div class="delivery-box">
@@ -456,6 +563,9 @@
 
   <div class="cart-bar">
     <div class="cart-inner">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
       <div class="cart-top">
         <span>סה"כ: <span id="totalPrice">0</span> ₪ (<span id="totalCount">0</span> פריטים)</span>
         <span id="minStatus" class="min-warning">בחר מוצר להזמנה</span>
@@ -472,11 +582,57 @@
     const WHATSAPP_PHONE = "972545869993";
     const BIT_PHONE_DISPLAY = "054-5869993";
     const BIT_PHONE_RAW = "0545869993";
+    const STORAGE_KEY = "kantina_q3_state_v1";
+    const LAST_ORDER_KEY = "kantina_q3_last_order_v1";
 
     let products = [];
     let cart = {};
     let activeCategory = "הכל";
+    let searchQuery = "";
     let paymentMethod = "ביט";
+    let lastOrderCart = null;
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const state = JSON.parse(raw);
+          if (state.cart && typeof state.cart === "object") cart = state.cart;
+          if (state.location) document.getElementById("locationSelect").value = state.location;
+          if (state.paymentMethod) {
+            paymentMethod = state.paymentMethod;
+            document.querySelectorAll(".payment-btn").forEach(b => {
+              b.classList.toggle("active", b.dataset.payment === paymentMethod);
+            });
+            document.getElementById("bitBox").classList.toggle("visible", paymentMethod === "ביט");
+          }
+          if (state.customerName) document.getElementById("customerName").value = state.customerName;
+          if (state.notes) document.getElementById("notes").value = state.notes;
+        }
+      } catch (e) {}
+
+      try {
+        const rawLast = localStorage.getItem(LAST_ORDER_KEY);
+        if (rawLast) {
+          const parsed = JSON.parse(rawLast);
+          if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) {
+            lastOrderCart = parsed;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          cart,
+          location: document.getElementById("locationSelect").value,
+          paymentMethod,
+          customerName: document.getElementById("customerName").value,
+          notes: document.getElementById("notes").value
+        }));
+      } catch (e) {}
+    }
 
     function parseCSV(text) {
       const rows = [];
@@ -511,6 +667,35 @@
         if (row.some(cell => cell !== "")) rows.push(row);
       }
       return rows;
+    }
+
+    function syncCartWithProducts() {
+      const validInStockIds = new Set(products.filter(p => p.inStock).map(p => p.id));
+      let changed = false;
+      Object.keys(cart).forEach(id => {
+        if (!validInStockIds.has(id) || !(cart[id] > 0)) {
+          delete cart[id];
+          changed = true;
+        }
+      });
+      if (changed) saveState();
+      renderReorderStrip();
+    }
+
+    function renderReorderStrip() {
+      const strip = document.getElementById("reorderStrip");
+      if (!lastOrderCart) {
+        strip.classList.remove("visible");
+        return;
+      }
+      const availableItems = products.filter(p => p.inStock && lastOrderCart[p.id] > 0);
+      if (availableItems.length === 0) {
+        strip.classList.remove("visible");
+        return;
+      }
+      const count = availableItems.reduce((sum, p) => sum + lastOrderCart[p.id], 0);
+      document.getElementById("reorderText").textContent = `הזמנה אחרונה שלך (${count} פריטים)`;
+      strip.classList.add("visible");
     }
 
     async function loadMenu() {
@@ -552,6 +737,7 @@
           };
         }).filter(p => p.name !== "");
 
+        syncCartWithProducts();
         renderCategories();
         renderMenu();
         updateCartUI();
@@ -579,14 +765,16 @@
 
     function renderMenu() {
       const container = document.getElementById("menuContainer");
-      const filtered = (activeCategory === "הכל"
-        ? [...products]
-        : products.filter(p => p.category === activeCategory))
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = products
+        .filter(p => activeCategory === "הכל" || p.category === activeCategory)
+        .filter(p => !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
         .sort((a, b) => Number(b.inStock) - Number(a.inStock));
 
       if (filtered.length === 0) {
         container.className = "status-box";
-        container.textContent = "אין מוצרים בקטגוריה זו.";
+        container.textContent = q ? `לא נמצאו תוצאות עבור "${searchQuery}".` : "אין מוצרים בקטגוריה זו.";
         return;
       }
 
@@ -627,6 +815,7 @@
           if (action === "plus") cart[id] = (cart[id] || 0) + 1;
           if (action === "minus" && cart[id] > 0) cart[id] -= 1;
           if (cart[id] === 0) delete cart[id];
+          saveState();
           renderMenu();
           updateCartUI();
         });
@@ -662,21 +851,30 @@
 
       const status = document.getElementById("minStatus");
       const waBtn = document.getElementById("whatsappBtn");
+      const fill = document.getElementById("progressFill");
 
-      if (count > 0 && total >= min) {
+      if (count === 0) {
+        fill.style.width = "0%";
+        fill.classList.remove("ok");
+        status.className = "min-warning";
+        status.textContent = min === 0 ? "איסוף עצמי • בחר מוצר" : `מינימום ${min} ₪`;
+        waBtn.disabled = true;
+        return;
+      }
+
+      if (min === 0 || total >= min) {
+        fill.style.width = "100%";
+        fill.classList.add("ok");
         status.className = "min-ok";
-        status.textContent = min === 0 ? "ללא מינימום הזמנה ✓" : "עומד במינימום הזמנה ✓";
+        status.textContent = min === 0 ? "איסוף עצמי • מוכן להזמנה ✓" : "עומד במינימום ✓";
         waBtn.disabled = false;
       } else {
+        const pct = Math.max(8, Math.min(100, (total / min) * 100));
+        fill.style.width = `${pct}%`;
+        fill.classList.remove("ok");
         const diff = Math.round((min - total) * 100) / 100;
         status.className = "min-warning";
-        if (min === 0) {
-          status.textContent = "בחר מוצר להזמנה";
-        } else {
-          status.textContent = total === 0
-            ? `מינימום ${min} ₪`
-            : `חסרים עוד ${diff} ₪ למינימום`;
-        }
+        status.textContent = `חסרים עוד ${diff} ₪ למינימום`;
         waBtn.disabled = true;
       }
     }
@@ -708,12 +906,55 @@
       }
     }
 
+    function saveLastOrder() {
+      const snapshot = {};
+      products.forEach(p => {
+        if (cart[p.id] > 0 && p.inStock) snapshot[p.id] = cart[p.id];
+      });
+      if (Object.keys(snapshot).length > 0) {
+        lastOrderCart = snapshot;
+        try {
+          localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(snapshot));
+        } catch (e) {}
+        renderReorderStrip();
+      }
+    }
+
+    document.getElementById("reorderBtn").addEventListener("click", () => {
+      if (!lastOrderCart) return;
+      const nextCart = {};
+      products.forEach(p => {
+        if (p.inStock && lastOrderCart[p.id] > 0) nextCart[p.id] = lastOrderCart[p.id];
+      });
+      cart = nextCart;
+      saveState();
+      renderMenu();
+      updateCartUI();
+    });
+
+    const searchInput = document.getElementById("searchInput");
+    const searchClear = document.getElementById("searchClear");
+
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value;
+      searchClear.classList.toggle("visible", searchQuery.length > 0);
+      renderMenu();
+    });
+
+    searchClear.addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      searchClear.classList.remove("visible");
+      renderMenu();
+    });
+
     document.querySelectorAll(".payment-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         paymentMethod = btn.dataset.payment;
         document.querySelectorAll(".payment-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById("bitBox").classList.toggle("visible", paymentMethod === "ביט");
+        saveState();
       });
     });
 
@@ -725,9 +966,16 @@
       window.location.href = "bit://";
     });
 
-    document.getElementById("locationSelect").addEventListener("change", updateCartUI);
+    document.getElementById("locationSelect").addEventListener("change", () => {
+      saveState();
+      updateCartUI();
+    });
+
+    document.getElementById("customerName").addEventListener("input", saveState);
+    document.getElementById("notes").addEventListener("input", saveState);
 
     document.getElementById("whatsappBtn").addEventListener("click", async () => {
+      saveLastOrder();
       const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(buildMessage())}`;
       if (paymentMethod === "ביט") {
         await copyBitPhone();
@@ -743,6 +991,7 @@
     document.getElementById("copyBtn").addEventListener("click", async () => {
       const { count } = getOrderSummary();
       if (count === 0) return;
+      saveLastOrder();
       try {
         await navigator.clipboard.writeText(buildMessage());
         const btn = document.getElementById("copyBtn");
@@ -761,7 +1010,9 @@
         document.body.classList.contains("dark") ? "☀️" : "🌙";
     });
 
+    loadSavedState();
     loadMenu();
   </script>
 </body>
 </html>
+
