@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#fbf4ea" />
 
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13,36 +13,41 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
 
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
   <title>קנטינה קומה 3</title>
   <style>
     :root {
-      --bg: #f4f6fa;
-      --surface: #ffffff;
-      --surface-2: #e9edf5;
-      --text: #0f172a;
-      --muted: #475569;
-      --primary: #1d4ed8;
-      --accent: #15803d;
+      --bg: #fbf4ea;
+      --surface: #fffaf3;
+      --surface-2: #f4e8d7;
+      --text: #3b2a1e;
+      --muted: #8a6f5a;
+      --primary: #c2562b;
+      --accent: #4d8a43;
       --bit: #0369a1;
       --warn: #b45309;
       --danger: #b91c1c;
-      --border: rgba(15, 23, 42, 0.14);
-      --shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      --border: rgba(110, 70, 35, 0.16);
+      --shadow: 0 3px 10px rgba(110, 70, 35, 0.10);
+      --radius: 20px;
     }
 
     body.dark {
-      --bg: #0b1120;
-      --surface: #131c31;
-      --surface-2: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --accent: #22c55e;
+      --bg: #1f1712;
+      --surface: #2a2019;
+      --surface-2: #382b21;
+      --text: #fbefe0;
+      --muted: #c9ad92;
+      --primary: #ec8a58;
+      --accent: #8bc47a;
       --bit: #7dd3fc;
       --warn: #fbbf24;
       --danger: #f87171;
-      --border: rgba(248, 250, 252, 0.14);
-      --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --border: rgba(251, 239, 224, 0.14);
+      --shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
     }
 
     body.snacks {
@@ -62,7 +67,7 @@
 
     * {
       box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-family: "Rubik", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -76,7 +81,17 @@
       overflow-x: hidden;
     }
 
-    /* רקע קישוטים נפרד - פעיל רק במצב snacks */
+    body:not(.snacks)::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(236, 138, 88, 0.16), transparent 40%),
+        radial-gradient(circle at 100% 60%, rgba(240, 190, 110, 0.14), transparent 45%);
+    }
+
     .snack-bg {
       display: none;
       position: fixed;
@@ -111,6 +126,7 @@
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       box-shadow: var(--shadow);
+      border-radius: 0 0 22px 22px;
     }
 
     .header-inner {
@@ -131,18 +147,18 @@
     }
 
     .header-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
       object-fit: cover;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-      border: 1px solid var(--border);
+      box-shadow: 0 3px 8px rgba(110, 70, 35, 0.22);
+      border: 2px solid var(--surface);
       flex-shrink: 0;
     }
 
     h1 {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 1.2rem;
       font-weight: 800;
       letter-spacing: -0.01em;
       color: var(--text);
@@ -150,28 +166,29 @@
 
     .subtitle {
       margin: 2px 0 0;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
+      line-height: 1.35;
     }
 
     .sync-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-top: 2px;
+      margin-top: 3px;
       flex-wrap: wrap;
     }
 
     .sync-tag {
       font-size: 0.72rem;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .store-pill {
       font-size: 0.7rem;
-      font-weight: 800;
-      padding: 2px 8px;
+      font-weight: 700;
+      padding: 2px 9px;
       border-radius: 999px;
       background: #dcfce7;
       color: #14532d;
@@ -212,9 +229,9 @@
     }
 
     .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
@@ -240,14 +257,68 @@
       padding: 14px 16px 0;
     }
 
+    .welcome {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, #f9d9b5 0%, #f6bf93 100%);
+      color: #4a2a14;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(110, 70, 35, 0.12);
+    }
+
+    body.dark .welcome {
+      background: linear-gradient(135deg, #4a2f1f 0%, #3a2519 100%);
+      color: #fbefe0;
+    }
+
+    body.snacks .welcome {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(56, 189, 248, 0.16));
+      color: #f8fafc;
+    }
+
+    .welcome-emoji {
+      font-size: 2.1rem;
+      line-height: 1;
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    body.dark .welcome-emoji,
+    body.snacks .welcome-emoji {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .welcome-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .welcome-sub {
+      font-size: 0.84rem;
+      font-weight: 500;
+      opacity: 0.85;
+      line-height: 1.4;
+    }
+
     .pwa-banner {
       display: none;
       margin-bottom: 10px;
       padding: 10px 12px;
-      border-radius: 12px;
-      background: #dbeafe;
-      border: 1px solid #93c5fd;
-      color: #0f172a;
+      border-radius: 16px;
+      background: #fde8cf;
+      border: 1px solid #f1b982;
+      color: #3b2a1e;
       font-size: 0.82rem;
       line-height: 1.4;
       align-items: center;
@@ -257,9 +328,9 @@
 
     body.dark .pwa-banner,
     body.snacks .pwa-banner {
-      background: #172554;
-      border-color: #3b82f6;
-      color: #eff6ff;
+      background: #3d2a1c;
+      border-color: #ec8a58;
+      color: #fbefe0;
     }
 
     .pwa-banner.visible { display: flex; }
@@ -280,7 +351,7 @@
     .pwa-install-btn {
       display: none;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 6px 10px;
       background: var(--primary);
       color: #fff;
@@ -306,7 +377,7 @@
       display: none;
       margin-bottom: 10px;
       padding: 10px 13px;
-      border-radius: 12px;
+      border-radius: 16px;
       background: #dcfce7;
       border: 1px solid #86efac;
       color: #14532d;
@@ -328,7 +399,7 @@
 
     .update-btn {
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 6px 11px;
       background: var(--accent);
       color: #fff;
@@ -343,9 +414,9 @@
       display: none;
       margin-bottom: 10px;
       padding: 10px 13px;
-      border-radius: 12px;
+      border-radius: 16px;
       font-size: 0.85rem;
-      font-weight: 700;
+      font-weight: 600;
       text-align: center;
     }
 
@@ -385,12 +456,12 @@
 
     .search-input {
       width: 100%;
-      padding: 10px 14px 10px 36px;
-      border-radius: 12px;
+      padding: 12px 16px 12px 38px;
+      border-radius: 16px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       box-shadow: var(--shadow);
       outline: none;
     }
@@ -429,13 +500,13 @@
     .combos-row::-webkit-scrollbar { display: none; }
 
     .combo-btn {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 7px 12px;
+      border: 1px dashed var(--primary);
+      border-radius: 16px;
+      padding: 8px 13px;
       background: var(--surface);
       color: var(--text);
       font-size: 0.82rem;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       display: inline-flex;
@@ -458,19 +529,20 @@
     .chip {
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 7px 14px;
+      padding: 8px 15px;
       background: var(--surface);
       color: var(--text);
       font-size: 0.86rem;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
     }
 
     .chip.active {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 8px rgba(194, 86, 43, 0.3);
     }
 
     .chip.avail {
@@ -525,19 +597,19 @@
       display: none;
       border: 1px solid var(--primary);
       border-radius: 999px;
-      padding: 6px 12px;
-      background: #dbeafe;
-      color: #1e3a8a;
+      padding: 7px 13px;
+      background: #fde1d3;
+      color: #8a3512;
       font-size: 0.82rem;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
     }
 
     body.dark .reorder-pill,
     body.snacks .reorder-pill {
-      background: rgba(59, 130, 246, 0.2);
-      color: #93c5fd;
+      background: rgba(236, 138, 88, 0.2);
+      color: #f8c3a3;
     }
 
     .reorder-pill.visible {
@@ -549,7 +621,7 @@
     .menu-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 8px;
+      gap: 10px;
     }
 
     @media (min-width: 540px) {
@@ -559,28 +631,43 @@
     .item-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px 13px;
+      border-radius: var(--radius);
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       box-shadow: var(--shadow);
+      transition: transform 0.12s;
     }
 
-    .item-card.out-of-stock { opacity: 0.72; }
+    .item-card:active { transform: scale(0.985); }
+
+    .item-card.in-cart {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary), var(--shadow);
+    }
+
+    .item-card.out-of-stock { opacity: 0.65; }
 
     .item-info {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
     }
 
     .emoji {
-      font-size: 1.55rem;
+      font-size: 1.6rem;
       line-height: 1;
       flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .item-name-row {
@@ -591,8 +678,8 @@
     }
 
     .item-name {
-      font-weight: 700;
-      font-size: 0.95rem;
+      font-weight: 600;
+      font-size: 0.96rem;
       color: var(--text);
       white-space: nowrap;
       overflow: hidden;
@@ -601,7 +688,7 @@
 
     .tag-pill {
       font-size: 0.68rem;
-      font-weight: 800;
+      font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
       white-space: nowrap;
@@ -648,20 +735,25 @@
     }
 
     .item-meta {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 3px;
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      font-weight: 600;
+      font-weight: 500;
+    }
+
+    .item-meta .price {
+      color: var(--primary);
+      font-weight: 700;
     }
 
     .badge-out {
       color: #b91c1c;
       font-size: 0.74rem;
-      font-weight: 800;
+      font-weight: 700;
     }
 
     body.dark .badge-out,
@@ -670,7 +762,7 @@
     .badge-low {
       color: #b45309;
       font-size: 0.74rem;
-      font-weight: 800;
+      font-weight: 700;
     }
 
     body.dark .badge-low,
@@ -681,8 +773,8 @@
       background: #dcfce7;
       color: #14532d;
       font-size: 0.72rem;
-      font-weight: 800;
-      padding: 2px 7px;
+      font-weight: 700;
+      padding: 2px 8px;
       border-radius: 999px;
       cursor: pointer;
     }
@@ -696,25 +788,25 @@
     .badge-left {
       color: var(--primary);
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: 600;
     }
 
     .qty-controls {
       display: flex;
       flex-direction: row-reverse;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       flex-shrink: 0;
     }
 
     .qty-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
       border: none;
       background: var(--primary);
       color: #fff;
-      font-size: 1.05rem;
+      font-size: 1.15rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -726,53 +818,63 @@
     }
 
     .qty-btn:disabled {
-      opacity: 0.45;
+      opacity: 0.4;
       cursor: not-allowed;
     }
 
     .qty-val {
-      min-width: 18px;
+      min-width: 20px;
       text-align: center;
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .section-title {
+      margin: 20px 4px 8px;
+      font-size: 1rem;
+      font-weight: 800;
       color: var(--text);
     }
 
     .checkout {
-      margin-top: 16px;
+      margin-top: 8px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 24px;
+      padding: 16px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
     }
 
     .checkout select,
     .checkout input {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 11px;
+      padding: 12px 14px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.92rem;
+      font-weight: 500;
       outline: none;
     }
 
-    .checkout input::placeholder { color: var(--muted); font-weight: 500; }
+    .checkout select:focus,
+    .checkout input:focus { border-color: var(--primary); }
+
+    .checkout input::placeholder { color: var(--muted); font-weight: 400; }
 
     .zone-hint {
       font-size: 0.82rem;
-      font-weight: 600;
-      padding: 8px 11px;
-      border-radius: 10px;
+      font-weight: 500;
+      padding: 9px 12px;
+      border-radius: 14px;
       background: var(--surface-2);
       color: var(--text);
-      line-height: 1.35;
+      line-height: 1.4;
     }
 
     .zone-hint.warn {
@@ -810,10 +912,10 @@
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      border-radius: 11px;
-      padding: 10px 11px;
+      border-radius: 14px;
+      padding: 12px 12px;
       font-size: 0.82rem;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -847,38 +949,31 @@
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      border-radius: 11px;
-      padding: 9px;
-      font-size: 0.9rem;
+      border-radius: 14px;
+      padding: 11px;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
     }
 
     .seg-btn.active {
-      background: #dbeafe;
+      background: var(--primary);
       border-color: var(--primary);
-      color: #1e3a8a;
-    }
-
-    body.dark .seg-btn.active,
-    body.snacks .seg-btn.active {
-      background: rgba(59, 130, 246, 0.22);
-      color: #93c5fd;
+      color: #fff;
     }
 
     .bit-line {
       display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding: 10px 12px;
-      border-radius: 11px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
       background: #e0f2fe;
-      border: 1px solid #0284c7;
+      border: 1px solid #38a3dc;
       color: #0c4a6e;
       font-size: 0.86rem;
-      font-weight: 700;
+      font-weight: 600;
     }
 
     .bit-line.visible { display: flex; }
@@ -892,7 +987,7 @@
 
     body.dark .bit-line,
     body.snacks .bit-line {
-      background: rgba(14, 165, 233, 0.2);
+      background: rgba(14, 165, 233, 0.18);
       border-color: rgba(125, 211, 252, 0.45);
       color: #f0f9ff;
     }
@@ -906,36 +1001,63 @@
       color: #f0f9ff;
     }
 
-    .bit-badge-pill {
-      display: inline-flex;
+    .bit-top {
+      display: flex;
       align-items: center;
-      gap: 4px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: #dcfce7;
-      color: #14532d;
-      border: 1px solid #86efac;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    body.dark .bit-badge-pill,
-    body.snacks .bit-badge-pill {
-      background: rgba(34, 197, 94, 0.2);
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.4);
+    .bit-phone-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(3, 105, 161, 0.4);
+    }
+
+    .bit-phone-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .checkout .bit-phone-block input {
+      direction: ltr;
+      text-align: right;
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #7cc4ea;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    body.dark .checkout .bit-phone-block input,
+    body.snacks .checkout .bit-phone-block input {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border-color: rgba(125, 211, 252, 0.45);
+    }
+
+    .checkout .bit-phone-block input.invalid { border-color: var(--danger); }
+
+    .bit-request-preview {
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.45;
+      opacity: 0.95;
     }
 
     .cash-line {
       display: none;
       flex-direction: column;
       gap: 6px;
-      padding: 9px 12px;
-      border-radius: 11px;
+      padding: 10px 13px;
+      border-radius: 16px;
       background: var(--surface-2);
       color: var(--text);
       font-size: 0.84rem;
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .cash-line.visible { display: flex; }
@@ -950,23 +1072,17 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      border-radius: 8px;
-      padding: 6px 10px;
+      border-radius: 10px;
+      padding: 7px 11px;
       font-size: 0.8rem;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
     }
 
     .cash-pill.active {
       border-color: var(--primary);
-      background: #dbeafe;
-      color: #1e3a8a;
-    }
-
-    body.dark .cash-pill.active,
-    body.snacks .cash-pill.active {
-      background: rgba(59, 130, 246, 0.22);
-      color: #93c5fd;
+      background: var(--primary);
+      color: #fff;
     }
 
     .bit-actions {
@@ -977,21 +1093,16 @@
 
     .mini-btn {
       border: none;
-      border-radius: 8px;
-      padding: 7px 11px;
+      border-radius: 10px;
+      padding: 8px 12px;
       font-size: 0.8rem;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       text-decoration: none;
     }
 
     .mini-btn.bit {
       background: #0284c7;
-      color: #ffffff;
-    }
-
-    .mini-btn.bit-req {
-      background: #0f766e;
       color: #ffffff;
     }
 
@@ -1003,38 +1114,20 @@
 
     body.dark .mini-btn.ghost,
     body.snacks .mini-btn.ghost {
-      background: #273549;
-      color: #f8fafc;
-      border-color: rgba(248, 250, 252, 0.22);
-    }
-
-    .modal-input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 1rem;
-      font-weight: 700;
-      outline: none;
-    }
-
-    .modal-hint {
-      font-size: 0.78rem;
-      color: var(--muted);
-      line-height: 1.4;
+      background: #3a2d23;
+      color: #fbefe0;
+      border-color: rgba(251, 239, 224, 0.22);
     }
 
     .status-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
+      border-radius: var(--radius);
+      padding: 22px;
       text-align: center;
       color: var(--muted);
       font-size: 0.92rem;
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .cart-bar {
@@ -1045,8 +1138,9 @@
       z-index: 30;
       background: var(--surface);
       border-top: 1px solid var(--border);
-      padding: 8px 16px 12px;
-      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+      border-radius: 24px 24px 0 0;
+      padding: 10px 16px 14px;
+      box-shadow: 0 -4px 16px rgba(110, 70, 35, 0.14);
     }
 
     .cart-inner {
@@ -1055,18 +1149,19 @@
     }
 
     .progress-track {
-      height: 4px;
+      height: 6px;
       background: var(--surface-2);
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 8px;
+      margin-bottom: 9px;
     }
 
     .progress-fill {
       height: 100%;
       width: 0%;
       background: var(--danger);
-      transition: width 0.2s, background 0.2s;
+      border-radius: 999px;
+      transition: width 0.25s, background 0.2s;
     }
 
     .progress-fill.ok { background: var(--accent); }
@@ -1076,24 +1171,24 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 8px;
-      font-size: 0.92rem;
-      font-weight: 800;
+      margin-bottom: 9px;
+      font-size: 0.94rem;
+      font-weight: 700;
       color: var(--text);
     }
 
     .min-label {
       font-size: 0.8rem;
-      font-weight: 700;
+      font-weight: 600;
       color: #b91c1c;
     }
 
     body.dark .min-label,
     body.snacks .min-label { color: #fca5a5; }
 
-    .min-label.ok { color: #15803d; }
+    .min-label.ok { color: #3f7d35; }
     body.dark .min-label.ok,
-    body.snacks .min-label.ok { color: #86efac; }
+    body.snacks .min-label.ok { color: #9be08a; }
 
     .cart-actions {
       display: flex;
@@ -1103,28 +1198,30 @@
     .btn-wa {
       flex: 1;
       border: none;
-      border-radius: 12px;
-      padding: 11px;
-      background: #15803d;
+      border-radius: 16px;
+      padding: 13px;
+      background: #3f8f3a;
       color: #fff;
-      font-size: 0.95rem;
-      font-weight: 800;
+      font-size: 0.97rem;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 3px 10px rgba(63, 143, 58, 0.35);
     }
 
     .btn-wa:disabled {
-      opacity: 0.55;
+      opacity: 0.5;
       cursor: not-allowed;
+      box-shadow: none;
     }
 
     .btn-sec {
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
+      border-radius: 16px;
+      padding: 12px 13px;
       background: var(--surface-2);
       color: var(--text);
       font-size: 0.85rem;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
     }
 
@@ -1133,7 +1230,7 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(2, 6, 23, 0.65);
+      background: rgba(30, 15, 5, 0.6);
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -1147,17 +1244,19 @@
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
       display: flex;
       flex-direction: column;
       gap: 12px;
+      max-height: 92vh;
+      overflow-y: auto;
     }
 
     .confirm-title {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 800;
       color: var(--accent);
     }
@@ -1165,13 +1264,41 @@
     .confirm-summary {
       background: var(--surface-2);
       color: var(--text);
-      border-radius: 12px;
-      padding: 11px 12px;
+      border-radius: 16px;
+      padding: 12px 14px;
       font-size: 0.84rem;
-      line-height: 1.5;
+      line-height: 1.55;
       white-space: pre-line;
       max-height: 220px;
       overflow-y: auto;
+    }
+
+    .bit-request-card {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: #e0f2fe;
+      border: 1px solid #38a3dc;
+      color: #0c4a6e;
+      font-size: 0.86rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .bit-request-card.visible { display: flex; }
+
+    body.dark .bit-request-card,
+    body.snacks .bit-request-card {
+      background: rgba(14, 165, 233, 0.18);
+      border-color: rgba(125, 211, 252, 0.45);
+      color: #f0f9ff;
+    }
+
+    .bit-request-amount {
+      font-size: 1.25rem;
+      font-weight: 800;
     }
 
     .confirm-actions {
@@ -1181,7 +1308,7 @@
     }
   </style>
 </head>
-<body class="dark">
+<body class="light">
   <div class="snack-bg" aria-hidden="true"></div>
 
   <header>
@@ -1206,6 +1333,14 @@
   </header>
 
   <main class="container">
+    <div class="welcome" id="welcomeCard">
+      <div class="welcome-emoji" id="welcomeEmoji">🏡</div>
+      <div>
+        <div class="welcome-title" id="welcomeTitle">ברוכים הבאים הביתה</div>
+        <div class="welcome-sub">מה מתחשק לך היום? נכין, נארוז ונביא עד אליך 🍫🥤</div>
+      </div>
+    </div>
+
     <div class="pwa-banner" id="pwaBanner">
       <div class="pwa-text">
         <strong>📲 הוסף את קנטינה קומה 3 למסך הבית</strong>
@@ -1226,7 +1361,7 @@
     <div class="closed-banner" id="closedBanner"></div>
 
     <div class="search-wrap">
-      <input type="search" id="searchInput" class="search-input" placeholder="חיפוש מוצר..." />
+      <input type="search" id="searchInput" class="search-input" placeholder="🔍 חיפוש מוצר..." />
       <button type="button" class="search-clear" id="searchClear" aria-label="נקה חיפוש">×</button>
     </div>
 
@@ -1241,6 +1376,7 @@
 
     <div id="menuContainer" class="status-box">טוען תפריט...</div>
 
+    <div class="section-title">🧺 סיכום הזמנה</div>
     <section class="checkout">
       <select id="locationSelect">
         <option value="pickup" data-min="0">הגעה לקנטינה (ללא מינימום · עד 01:00)</option>
@@ -1255,14 +1391,18 @@
       </div>
 
       <div class="bit-line visible" id="bitBox">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div class="bit-top">
           <span>ביט: <strong dir="ltr">054-5869993</strong> · <strong id="bitAmount">0</strong> ₪</span>
-          <span class="bit-badge-pill" id="bitRequestBadge" style="display:none;"></span>
+          <div class="bit-actions">
+            <button type="button" class="mini-btn bit" id="bitCopyPhone">העתק מספר ביט</button>
+            <button type="button" class="mini-btn ghost" id="bitCopyLine">העתק שורת ביט</button>
+          </div>
         </div>
-        <div class="bit-actions">
-          <button type="button" class="mini-btn bit-req" id="openBitRequestBtn">בקשת ביט (מספר)</button>
-          <button type="button" class="mini-btn bit" id="bitCopyPhone">העתק מספר ביט</button>
-          <button type="button" class="mini-btn ghost" id="bitCopyLine">העתק שורת ביט</button>
+
+        <div class="bit-phone-block">
+          <label class="bit-phone-label" for="customerPhone">📲 הטלפון שלך לבקשת תשלום בביט</label>
+          <input type="tel" id="customerPhone" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="14" placeholder="050-0000000" />
+          <div class="bit-request-preview" id="bitRequestPreview">נשלח אליך בקשת תשלום בביט לפי סכום ההזמנה.</div>
         </div>
       </div>
 
@@ -1303,30 +1443,15 @@
     </div>
   </div>
 
-  <!-- פופ-אפ בקשת ביט לפי מספר טלפון -->
-  <div class="confirm-backdrop" id="bitRequestModal" role="dialog" aria-modal="true">
-    <div class="confirm-card">
-      <h2 class="confirm-title" style="color:var(--bit);">בקשת תשלום בביט 💸</h2>
-      <div class="modal-hint">
-        הכנס את מספר הטלפון של המשלם. סכום הבקשה יחושב אוטומטית מהעגלה (<strong><span id="bitModalAmount">0</span> ₪</strong>).
-      </div>
-      <input type="tel" id="bitRequesterPhone" class="modal-input" dir="ltr" placeholder="050-0000000" inputmode="tel" />
-      <div class="confirm-summary" id="bitRequestPreview"></div>
-      <div class="modal-hint">
-        הערה: אפליקציית Bit אינה מאפשרת שליחת בקשה אוטומטית ישירות מדפדפן. הלחיצה תעתיק את פרטי הבקשה כדי שתדביק ותשלח ב-Bit או תצרף להזמנה.
-      </div>
-      <div class="confirm-actions">
-        <button type="button" class="mini-btn bit" id="bitRequestCopyBtn" style="flex:1; padding:11px;">העתק בקשת ביט</button>
-        <button type="button" class="btn-wa" id="bitRequestAttachBtn" style="flex:1;">צרף להזמנה ✓</button>
-        <button type="button" class="btn-sec" id="bitRequestCloseBtn">סגור</button>
-      </div>
-    </div>
-  </div>
-
   <div class="confirm-backdrop" id="confirmModal" role="dialog" aria-modal="true">
     <div class="confirm-card">
       <h2 class="confirm-title" id="confirmTitle">ההזמנה מוכנה לשליחה ✓</h2>
       <div class="confirm-summary" id="confirmSummary"></div>
+      <div class="bit-request-card" id="confirmBitRequest">
+        <div>📲 בקשת תשלום בביט</div>
+        <div class="bit-request-amount" id="confirmBitAmount"></div>
+        <div id="confirmBitRequestText"></div>
+      </div>
       <div class="zone-hint warn" id="confirmStockNote" style="display:none;"></div>
       <div class="confirm-actions">
         <a class="btn-wa" id="confirmWaLink" href="#" target="_top" rel="noopener" style="text-align:center;text-decoration:none;">פתח וואטסאפ</a>
@@ -1364,6 +1489,7 @@
     const MY_ROOM_KEY = "kantina_q3_my_room_v1";
     const SAVED_ADDRESSES_KEY = "kantina_q3_addresses_by_zone_v1";
     const PWA_DISMISS_KEY = "kantina_q3_pwa_dismissed_v1";
+    const CUSTOMER_PHONE_KEY = "kantina_q3_customer_phone_v1";
     const AUTO_REFRESH_MS = 60000;
     const CLOCK_TICK_MS = 1000;
     const STOCK_LOCK_MS = 60 * 1000;
@@ -1372,7 +1498,7 @@
     const OPEN_MINUTES = 9 * 60;
     const DELIVERY_CLOSE_MINUTES = 0 * 60 + 15;
     const PICKUP_CLOSE_MINUTES = 1 * 60 + 0;
-    const THEMES = ["dark", "light", "snacks"];
+    const THEMES = ["light", "dark", "snacks"];
 
     let activeCombos = [
       { id: "cola_kinder", label: "קולה + קינדר", matchers: ["קולה", "קינדר"], bundlePrice: null },
@@ -1388,7 +1514,6 @@
     let searchQuery = "";
     let paymentMethod = "ביט";
     let cashChange = "מדויק";
-    let bitRequestPhone = "";
     let storeMode = "OPEN";
     let sheetCampusDeliveryEnabled = true;
     let deliveryHoursOpen = true;
@@ -1404,50 +1529,66 @@
     let savedAddresses = { pickup: "", dorm: "", campus: "" };
     let deferredInstallPrompt = null;
 
-    function normalizePhone(raw) {
-      return String(raw || "").replace(/[^\d+]/g, "").trim();
+    function createClientOrderId() {
+      return `Q3-${Date.now().toString(36).toUpperCase()}`;
     }
 
-    function buildBitRequestText(phone, amount, orderNum) {
-      const cleanPhone = normalizePhone(phone) || "לא הוזן מספר";
-      const ref = orderNum ? ` (הזמנה #${orderNum})` : "";
-      return `בקשת ביט · קנטינה קומה 3${ref}\nלמספר: ${cleanPhone}\nסכום: ${amount} ₪`;
+    /* ---------- טלפון לבקשת תשלום בביט ---------- */
+    function normalizeIlPhone(value) {
+      let d = String(value || "").replace(/\D/g, "");
+      if (d.startsWith("972")) d = "0" + d.slice(3);
+      return d;
     }
 
-    function updateBitRequestBadge() {
-      const badge = document.getElementById("bitRequestBadge");
-      const clean = normalizePhone(bitRequestPhone);
-      if (clean) {
-        badge.textContent = `בקשה ל-${clean}`;
-        badge.style.display = "inline-flex";
+    function isValidIlMobile(value) {
+      return /^05\d{8}$/.test(normalizeIlPhone(value));
+    }
+
+    function formatIlPhone(value) {
+      const d = normalizeIlPhone(value);
+      return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3)}` : d;
+    }
+
+    function getCustomerPhone() {
+      return normalizeIlPhone(document.getElementById("customerPhone").value);
+    }
+
+    function needsBitPhone() {
+      return paymentMethod === "ביט";
+    }
+
+    function updateBitRequestPreview() {
+      const input = document.getElementById("customerPhone");
+      const preview = document.getElementById("bitRequestPreview");
+      const { total } = getOrderSummary();
+      const raw = input.value.trim();
+      const valid = isValidIlMobile(raw);
+      input.classList.toggle("invalid", raw.length > 0 && !valid && normalizeIlPhone(raw).length >= 10);
+
+      if (valid) {
+        preview.textContent = total > 0
+          ? `✓ נשלח בקשת תשלום של ${total} ₪ בביט למספר ${formatIlPhone(raw)}`
+          : `✓ בקשת התשלום תישלח למספר ${formatIlPhone(raw)} לפי סכום ההזמנה`;
       } else {
-        badge.textContent = "";
-        badge.style.display = "none";
+        preview.textContent = "הכנס מספר נייד (05X-XXXXXXX) ונשלח לך בקשת תשלום בביט לפי סכום ההזמנה.";
       }
     }
 
-    function refreshBitModalPreview() {
-      const amount = getOrderSummary().total;
-      const phoneVal = document.getElementById("bitRequesterPhone").value;
-      document.getElementById("bitModalAmount").textContent = amount;
-      document.getElementById("bitRequestPreview").textContent = buildBitRequestText(phoneVal, amount, lastOrderNumber);
+    function saveCustomerPhone() {
+      try { localStorage.setItem(CUSTOMER_PHONE_KEY, getCustomerPhone()); } catch (e) {}
     }
 
-    function openBitRequestModal() {
-      paymentMethod = "ביט";
-      document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.payment === "ביט"));
-      document.getElementById("bitBox").classList.add("visible");
-      document.getElementById("cashBox").classList.remove("visible");
-
-      const input = document.getElementById("bitRequesterPhone");
-      input.value = bitRequestPhone;
-      refreshBitModalPreview();
-      document.getElementById("bitRequestModal").classList.add("visible");
-      setTimeout(() => input.focus(), 50);
-    }
-
-    function createClientOrderId() {
-      return `Q3-${Date.now().toString(36).toUpperCase()}`;
+    /* ---------- ברכה ביתית ---------- */
+    function updateWelcome() {
+      const { h } = getJerusalemTimeParts();
+      let title = "ברוכים הבאים הביתה";
+      let emoji = "🏡";
+      if (h >= 5 && h < 12) { title = "בוקר טוב ☀️ ברוכים הבאים הביתה"; emoji = "☕"; }
+      else if (h >= 12 && h < 17) { title = "צהריים טובים, בא לך משהו טעים?"; emoji = "🥪"; }
+      else if (h >= 17 && h < 22) { title = "ערב טוב, מה מתחשק לך הערב?"; emoji = "🍿"; }
+      else { title = "לילה טוב, עוד נשיכה לפני השינה?"; emoji = "🌙"; }
+      document.getElementById("welcomeTitle").textContent = title;
+      document.getElementById("welcomeEmoji").textContent = emoji;
     }
 
     function isAppInstalled() {
@@ -1536,7 +1677,7 @@
         hour12: false
       }).formatToParts(new Date());
 
-      const h = parseInt(parts.find(p => p.type === "hour")?.value || "0", 10);
+      const h = parseInt(parts.find(p => p.type === "hour")?.value || "0", 10) % 24;
       const m = parseInt(parts.find(p => p.type === "minute")?.value || "0", 10);
       const s = parseInt(parts.find(p => p.type === "second")?.value || "0", 10);
       return { h, m, s, mins: h * 60 + m };
@@ -1610,19 +1751,19 @@
     }
 
     function applyTheme(mode) {
-      const theme = THEMES.includes(mode) ? mode : "dark";
-      document.body.classList.remove("dark", "snacks");
+      const theme = THEMES.includes(mode) ? mode : "light";
+      document.body.classList.remove("dark", "snacks", "light");
       if (theme === "dark") document.body.classList.add("dark");
       if (theme === "snacks") document.body.classList.add("snacks");
 
       const btn = document.getElementById("themeBtn");
-      if (theme === "dark") btn.textContent = "☀️";
-      else if (theme === "light") btn.textContent = "🍿";
-      else btn.textContent = "🌙";
+      if (theme === "light") btn.textContent = "🌙";
+      else if (theme === "dark") btn.textContent = "🍿";
+      else btn.textContent = "☀️";
 
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) {
-        metaTheme.setAttribute("content", theme === "light" ? "#ffffff" : theme === "snacks" ? "#12151f" : "#0b1120");
+        metaTheme.setAttribute("content", theme === "light" ? "#fbf4ea" : theme === "snacks" ? "#12151f" : "#1f1712");
       }
     }
 
@@ -1670,9 +1811,9 @@
     function loadSavedState() {
       try {
         const savedTheme = localStorage.getItem(THEME_KEY);
-        applyTheme(THEMES.includes(savedTheme) ? savedTheme : "dark");
+        applyTheme(THEMES.includes(savedTheme) ? savedTheme : "light");
       } catch (e) {
-        applyTheme("dark");
+        applyTheme("light");
       }
 
       try {
@@ -1696,6 +1837,11 @@
       } catch (e) {}
 
       try {
+        const savedPhone = localStorage.getItem(CUSTOMER_PHONE_KEY);
+        if (savedPhone) document.getElementById("customerPhone").value = formatIlPhone(savedPhone);
+      } catch (e) {}
+
+      try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const state = JSON.parse(raw);
@@ -1711,12 +1857,10 @@
             cashChange = state.cashChange;
             document.querySelectorAll(".cash-pill").forEach(b => b.classList.toggle("active", b.dataset.change === cashChange));
           }
-          if (state.bitRequestPhone) bitRequestPhone = String(state.bitRequestPhone || "").trim();
           if (state.notes) document.getElementById("notes").value = state.notes;
         }
       } catch (e) {}
 
-      updateBitRequestBadge();
       const zone = getCurrentZone();
       document.getElementById("customerName").value = savedAddresses[zone] || "";
       syncRoomButton();
@@ -1737,7 +1881,6 @@
           location: getCurrentZone(),
           paymentMethod,
           cashChange,
-          bitRequestPhone,
           notes: document.getElementById("notes").value
         }));
       } catch (e) {}
@@ -2096,9 +2239,9 @@
         clientOrderId,
         items: orderItemsSnapshot,
         customerName: orderSummarySnapshot.customerName,
+        customerPhone: orderSummarySnapshot.customerPhone || "",
         location: orderSummarySnapshot.locationText,
         paymentMethod: orderSummarySnapshot.paymentLabel,
-        bitRequestPhone: orderSummarySnapshot.bitRequestPhone || "",
         total: orderSummarySnapshot.total,
         notes: orderSummarySnapshot.notes
       });
@@ -2402,7 +2545,7 @@
         const completionHTML = getMinimumCompletionHTML(p, currentTotal, minRequired);
         const atMax = p.stockQty !== null && qty >= p.stockQty;
         const card = document.createElement("div");
-        card.className = "item-card" + (!p.inStock ? " out-of-stock" : "");
+        card.className = "item-card" + (!p.inStock ? " out-of-stock" : "") + (qty > 0 ? " in-cart" : "");
 
         card.innerHTML = `
           <div class="item-info">
@@ -2413,7 +2556,7 @@
                 ${renderTagPill(p.tag)}
               </div>
               <div class="item-meta">
-                <span>${p.price} ₪</span>
+                <span class="price">${p.price} ₪</span>
                 ${!p.inStock ? '<span class="badge-out">אזל</span>' : ""}
                 ${lowLabel ? `<span class="badge-low">${lowLabel}</span>` : ""}
                 ${completionHTML}
@@ -2550,15 +2693,17 @@
       const min = parseFloat(select.options[select.selectedIndex].dataset.min);
       const locVal = getCurrentZone();
       const roomInput = document.getElementById("customerName");
+      const phoneInput = document.getElementById("customerPhone");
       const roomVal = roomInput.value.trim();
       const needsRoom = locVal !== "pickup";
+      const phoneMissing = needsBitPhone() && !isValidIlMobile(phoneInput.value);
 
       roomInput.placeholder = getZonePlaceholder(locVal);
 
       document.getElementById("totalPrice").textContent = discount > 0 ? `${total} (חסכת ${discount} ₪)` : total;
       document.getElementById("totalCount").textContent = count;
       document.getElementById("bitAmount").textContent = total;
-      if (document.getElementById("bitRequestModal").classList.contains("visible")) refreshBitModalPreview();
+      updateBitRequestPreview();
 
       const status = document.getElementById("minStatus");
       const waBtn = document.getElementById("whatsappBtn");
@@ -2592,6 +2737,13 @@
           status.textContent = "נא למלא כתובת/חדר";
           waBtn.disabled = true;
           roomInput.style.borderColor = "var(--danger)";
+        } else if (phoneMissing) {
+          fill.style.width = "100%";
+          fill.classList.remove("ok");
+          status.className = "min-label";
+          status.textContent = "נא למלא טלפון לבקשת ביט";
+          waBtn.disabled = true;
+          roomInput.style.borderColor = "";
         } else {
           fill.style.width = "100%";
           fill.classList.add("ok");
@@ -2629,7 +2781,9 @@
       }
       msg += `סה"כ: ${snapshot.total} ₪\n`;
       msg += `תשלום: ${snapshot.paymentLabel}\n`;
-      if (snapshot.bitRequestPhone) msg += `בקשת ביט למספר: ${snapshot.bitRequestPhone}\n`;
+      if (snapshot.customerPhone) {
+        msg += `📲 בקשת תשלום בביט: ${snapshot.total} ₪ ל-${formatIlPhone(snapshot.customerPhone)}\n`;
+      }
       msg += `מסלול: ${snapshot.locationText}\n`;
       msg += `שם וחדר: ${snapshot.customerName || "לא צוין"}`;
       if (numStr) msg += `\nמספר הזמנה: ${numStr}`;
@@ -2653,6 +2807,16 @@
       } else {
         stockNote.textContent = "";
         stockNote.style.display = "none";
+      }
+
+      const bitReq = document.getElementById("confirmBitRequest");
+      if (lastOrderSnapshot && lastOrderSnapshot.customerPhone) {
+        document.getElementById("confirmBitAmount").textContent = `${lastOrderSnapshot.total} ₪`;
+        document.getElementById("confirmBitRequestText").textContent =
+          `בקשת התשלום בביט תישלח למספר ${formatIlPhone(lastOrderSnapshot.customerPhone)}. אפשר גם לשלם ישירות למספר ${BIT_PHONE_DISPLAY}.`;
+        bitReq.classList.add("visible");
+      } else {
+        bitReq.classList.remove("visible");
       }
 
       const waLink = document.getElementById("confirmWaLink");
@@ -2718,37 +2882,6 @@
       renderMenu();
       updateCartUI();
     }
-
-    // מאזיני פופ-אפ בקשת ביט
-    document.getElementById("openBitRequestBtn").addEventListener("click", openBitRequestModal);
-    document.getElementById("bitRequesterPhone").addEventListener("input", refreshBitModalPreview);
-
-    document.getElementById("bitRequestCopyBtn").addEventListener("click", async (e) => {
-      const phone = normalizePhone(document.getElementById("bitRequesterPhone").value);
-      if (!phone) { document.getElementById("bitRequesterPhone").focus(); return; }
-      bitRequestPhone = phone;
-      updateBitRequestBadge();
-      saveState();
-      const btn = e.currentTarget;
-      const orig = btn.textContent;
-      const text = buildBitRequestText(phone, getOrderSummary().total, lastOrderNumber);
-      try { await navigator.clipboard.writeText(text); btn.textContent = "הועתק ✓"; }
-      catch (err) { alert(text); }
-      setTimeout(() => (btn.textContent = orig), 1500);
-    });
-
-    document.getElementById("bitRequestAttachBtn").addEventListener("click", () => {
-      const phone = normalizePhone(document.getElementById("bitRequesterPhone").value);
-      if (!phone) { document.getElementById("bitRequesterPhone").focus(); return; }
-      bitRequestPhone = phone;
-      updateBitRequestBadge();
-      saveState();
-      document.getElementById("bitRequestModal").classList.remove("visible");
-    });
-
-    document.getElementById("bitRequestCloseBtn").addEventListener("click", () => {
-      document.getElementById("bitRequestModal").classList.remove("visible");
-    });
 
     document.getElementById("shareBtn").addEventListener("click", async () => {
       const { url, text } = getShareData();
@@ -2857,6 +2990,7 @@
         document.getElementById("bitBox").classList.toggle("visible", paymentMethod === "ביט");
         document.getElementById("cashBox").classList.toggle("visible", paymentMethod === "מזומן");
         saveState();
+        updateCartUI();
       });
     });
 
@@ -2866,6 +3000,16 @@
         document.querySelectorAll(".cash-pill").forEach(b => b.classList.toggle("active", b === btn));
         saveState();
       });
+    });
+
+    document.getElementById("customerPhone").addEventListener("input", () => {
+      saveCustomerPhone();
+      updateCartUI();
+    });
+
+    document.getElementById("customerPhone").addEventListener("blur", () => {
+      const input = document.getElementById("customerPhone");
+      if (isValidIlMobile(input.value)) input.value = formatIlPhone(input.value);
     });
 
     document.getElementById("bitCopyPhone").addEventListener("click", (e) => copyBitPhone(e.currentTarget));
@@ -2893,6 +3037,21 @@
     });
     document.getElementById("notes").addEventListener("input", saveState);
 
+    function buildSnapshot(summary, roomVal) {
+      const select = document.getElementById("locationSelect");
+      return {
+        total: summary.total,
+        discount: summary.discount,
+        appliedCombos: summary.appliedCombos,
+        locationText: select.options[select.selectedIndex].text,
+        customerName: roomVal,
+        customerPhone: needsBitPhone() && isValidIlMobile(getCustomerPhone()) ? getCustomerPhone() : "",
+        paymentLabel: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
+        notes: document.getElementById("notes").value.trim(),
+        storeMode
+      };
+    }
+
     document.getElementById("whatsappBtn").addEventListener("click", async () => {
       if (storeMode === "CLOSED" || !isWithinPickupHours()) {
         showAlertBanner(storeMode === "CLOSED" ? "הקנטינה סגורה כרגע." : "הקנטינה סגורה אחרי 01:00. ההזמנות נפתחות ב-09:00.");
@@ -2909,6 +3068,11 @@
         document.getElementById("customerName").focus();
         return;
       }
+      if (needsBitPhone() && !isValidIlMobile(getCustomerPhone())) {
+        showAlertBanner("נא למלא מספר נייד תקין (05X-XXXXXXX) כדי לקבל בקשת תשלום בביט.");
+        document.getElementById("customerPhone").focus();
+        return;
+      }
 
       if (roomVal) {
         savedAddresses[locVal] = roomVal;
@@ -2919,22 +3083,11 @@
       const summary = getOrderSummary();
       if (summary.count === 0) return;
 
-      const select = document.getElementById("locationSelect");
       const orderId = createClientOrderId();
       lastClientOrderId = orderId;
       lastOrderNumber = "";
 
-      const snapshot = {
-        total: summary.total,
-        discount: summary.discount,
-        appliedCombos: summary.appliedCombos,
-        locationText: select.options[select.selectedIndex].text,
-        customerName: roomVal,
-        paymentLabel: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
-        bitRequestPhone: paymentMethod === "ביט" ? bitRequestPhone : "",
-        notes: document.getElementById("notes").value.trim(),
-        storeMode
-      };
+      const snapshot = buildSnapshot(summary, roomVal);
       lastOrderSnapshot = snapshot;
       lastOrderItems = summary.items.slice();
 
@@ -2954,28 +3107,22 @@
 
       const locVal = getCurrentZone();
       const roomVal = document.getElementById("customerName").value.trim();
+      if (needsBitPhone() && !isValidIlMobile(getCustomerPhone())) {
+        showAlertBanner("נא למלא מספר נייד תקין (05X-XXXXXXX) כדי לקבל בקשת תשלום בביט.");
+        document.getElementById("customerPhone").focus();
+        return;
+      }
       if (roomVal) {
         savedAddresses[locVal] = roomVal;
         persistSavedAddresses();
         syncRoomButton();
       }
 
-      const select = document.getElementById("locationSelect");
       const orderId = createClientOrderId();
       lastClientOrderId = orderId;
       lastOrderNumber = "";
 
-      const snapshot = {
-        total: summary.total,
-        discount: summary.discount,
-        appliedCombos: summary.appliedCombos,
-        locationText: select.options[select.selectedIndex].text,
-        customerName: roomVal,
-        paymentLabel: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
-        bitRequestPhone: paymentMethod === "ביט" ? bitRequestPhone : "",
-        notes: document.getElementById("notes").value.trim(),
-        storeMode
-      };
+      const snapshot = buildSnapshot(summary, roomVal);
       lastOrderSnapshot = snapshot;
       lastOrderItems = summary.items.slice();
 
@@ -3064,6 +3211,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
         applyStoreStatusUI();
+        updateWelcome();
         loadMenu();
         fetchCombosFromSheet();
       }
@@ -3072,6 +3220,7 @@
     window.addEventListener("pageshow", () => {
       applyStoreStatusUI();
       updateCartUI();
+      updateWelcome();
       loadMenu();
       fetchCombosFromSheet();
     });
@@ -3080,6 +3229,8 @@
       applyStoreStatusUI();
       updateCartUI();
     }, CLOCK_TICK_MS);
+
+    setInterval(updateWelcome, 60000);
 
     setInterval(() => {
       if (document.visibilityState === "visible") loadMenu();
@@ -3145,7 +3296,9 @@
     initPwaBanner();
     loadSavedState();
     loadStockLocks();
+    updateWelcome();
     applyStoreStatusUI();
+    updateCartUI();
     loadMenu();
     fetchCombosFromSheet();
   </script>
