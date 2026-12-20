@@ -1121,6 +1121,7 @@
     <div class="confirm-card">
       <h2 class="confirm-title" id="confirmTitle">ההזמנה מוכנה לשליחה ✓</h2>
       <div class="confirm-summary" id="confirmSummary"></div>
+      <div class="zone-hint warn" id="confirmStockNote" style="display:none;"></div>
       <div class="confirm-actions">
         <a class="btn-wa" id="confirmWaLink" href="#" target="_top" rel="noopener" style="text-align:center;text-decoration:none;">פתח וואטסאפ</a>
         <button type="button" class="mini-btn bit" id="confirmBitCopyBtn" style="padding:11px 14px;">העתק מספר ביט</button>
@@ -1143,7 +1144,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v7";
+    const APP_VERSION = "v8";
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY1UHLfw3bhrr-WEqDAbKrr_0zPbU66ZBy13rUnf0svZQLEp2ywmC7eifiA4wbQ01GL3hvBz3NRwZR/pub?gid=0&single=true&output=csv";
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKt5ES69uwoy2IVbqiYg3Lk3CKqEEBvnXXFkprbhEovUE2Q_aNAMqoiu-erhXpJF0i/exec";
     const WHATSAPP_PHONE = "972545869993";
@@ -1827,6 +1828,9 @@
             lastOrderNumber = String(data.orderNumber);
             refreshOpenConfirmModalIfNeeded();
           }
+          if (data && data.priceMismatch) {
+            showAlertBanner(`שים לב: המחיר בגיליון התעדכן ל-${data.serverTotal} ₪ (במקום ${data.clientTotal} ₪). ההזמנה נרשמה עם הסכום המעודכן.`);
+          }
           if (data && data.ok) {
             clearLocksForOrder(clientOrderId);
             await loadMenu();
@@ -2285,6 +2289,20 @@
     function openConfirmModal(msg, waUrl, titleText) {
       document.getElementById("confirmTitle").textContent = titleText;
       document.getElementById("confirmSummary").textContent = msg;
+
+      const stockNote = document.getElementById("confirmStockNote");
+      const hasLastUnit = Array.isArray(lastOrderItems) && lastOrderItems.some(it => {
+        const prod = products.find(p => p.id === it.id);
+        return prod && prod.stockQty === 1;
+      });
+      if (hasLastUnit) {
+        stockNote.textContent = "שים לב: יש בהזמנה פריט אחרון במלאי. ההזמנה נסגרת סופית רק ברגע הרישום בשרת.";
+        stockNote.style.display = "block";
+      } else {
+        stockNote.textContent = "";
+        stockNote.style.display = "none";
+      }
+
       const waLink = document.getElementById("confirmWaLink");
       waLink.href = waUrl;
       waLink.setAttribute("target", "_top");
