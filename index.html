@@ -895,8 +895,7 @@
       <div class="bit-line visible" id="bitBox">
         <span>ביט: <strong dir="ltr">054-5869993</strong> · <strong id="bitAmount">0</strong> ₪</span>
         <div class="bit-actions">
-          <a class="mini-btn bit" id="bitOpenLink" href="bit://">פתח Bit</a>
-          <button type="button" class="mini-btn ghost" id="bitCopyPhone">העתק מספר</button>
+          <button type="button" class="mini-btn bit" id="bitCopyPhone">העתק מספר ביט</button>
         </div>
       </div>
 
@@ -943,7 +942,7 @@
       <div class="confirm-summary" id="confirmSummary"></div>
       <div class="confirm-actions">
         <a class="btn-wa" id="confirmWaLink" href="#" target="_top" rel="noopener" style="text-align:center;text-decoration:none;">פתח וואטסאפ</a>
-        <a class="mini-btn bit" id="confirmBitLink" href="bit://" style="padding:11px 14px;display:inline-flex;align-items:center;">פתח Bit</a>
+        <button type="button" class="mini-btn bit" id="confirmBitCopyBtn" style="padding:11px 14px;">העתק מספר ביט</button>
         <button type="button" class="btn-sec" id="confirmCloseBtn">סגור</button>
       </div>
     </div>
@@ -998,6 +997,9 @@
     let isLoading = false;
     let pendingStockLocks = {};
     let lastClientOrderId = "";
+    let lastOrderNumber = "";
+    let lastOrderSnapshot = null;
+    let lastOrderItems = [];
     let savedMyRoom = "";
     let deferredInstallPrompt = null;
 
@@ -1408,6 +1410,15 @@
       });
     }
 
+    function refreshOpenConfirmModalIfNeeded() {
+      const modal = document.getElementById("confirmModal");
+      if (!modal.classList.contains("visible") || !lastOrderSnapshot) return;
+      const msg = buildMessageFromSnapshot(lastOrderSnapshot, lastOrderItems, lastOrderNumber);
+      const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
+      document.getElementById("confirmSummary").textContent = msg;
+      document.getElementById("confirmWaLink").href = waUrl;
+    }
+
     async function verifyOrderAgainstSheet(orderId) {
       if (!APPS_SCRIPT_URL || !orderId) return;
       try {
@@ -1418,6 +1429,11 @@
         if (!res.ok) return;
         const data = await res.json();
         if (!data || !data.ok) return;
+
+        if (data.orderNumber) {
+          lastOrderNumber = String(data.orderNumber);
+          refreshOpenConfirmModalIfNeeded();
+        }
 
         if (data.status === "NEW") {
           clearLocksForOrder(orderId);
@@ -1475,6 +1491,10 @@
         });
         if (res.ok) {
           const data = await res.json();
+          if (data && data.orderNumber) {
+            lastOrderNumber = String(data.orderNumber);
+            refreshOpenConfirmModalIfNeeded();
+          }
           if (data && data.ok) {
             clearLocksForOrder(clientOrderId);
             await loadMenu();
@@ -1501,7 +1521,7 @@
         }
       }
 
-      setTimeout(() => verifyOrderAgainstSheet(clientOrderId), 4000);
+      setTimeout(() => verifyOrderAgainstSheet(clientOrderId), 2500);
       setTimeout(loadMenu, 7000);
     }
 
@@ -1808,23 +1828,23 @@
       }
     }
 
-    function buildMessage(orderId = lastClientOrderId) {
-      const { total, lines } = getOrderSummary();
-      const select = document.getElementById("locationSelect");
-      const locationText = select.options[select.selectedIndex].text;
-      const name = document.getElementById("customerName").value.trim() || "לא צוין";
-      const notes = document.getElementById("notes").value.trim();
-      const orderRef = orderId ? ` (#${orderId})` : "";
+    function buildMessageFromSnapshot(snapshot, items, orderNum) {
+      const lines = items.map(it => {
+        const prod = products.find(p => p.id === it.id);
+        const sub = prod ? prod.price * it.qty : 0;
+        return sub > 0 ? `• ${it.name} x${it.qty} = ${sub} ₪` : `• ${it.name} x${it.qty}`;
+      });
+      const numStr = orderNum ? String(orderNum) : "";
+      const orderRef = numStr ? ` #${numStr}` : "";
 
       let msg = `הזמנה חדשה${orderRef} - קנטינה קומה 3:\n${lines.join("\n")}\n\n`;
-      msg += `סה"כ: ${total} ₪\n`;
-      msg += `תשלום: ${paymentMethod}`;
-      if (paymentMethod === "מזומן") msg += ` (${cashChange})`;
-      msg += `\nמסלול: ${locationText}\n`;
-      msg += `שם וחדר: ${name}`;
-      if (orderId) msg += `\nמזהה הזמנה: ${orderId}`;
-      if (storeMode === "PREORDER") msg += `\n(שריון מראש - הקנטינה סגורה כרגע)`;
-      if (notes) msg += `\nהערות: ${notes}`;
+      msg += `סה"כ: ${snapshot.total} ₪\n`;
+      msg += `תשלום: ${snapshot.paymentLabel}\n`;
+      msg += `מסלול: ${snapshot.locationText}\n`;
+      msg += `שם וחדר: ${snapshot.customerName || "לא צוין"}`;
+      if (numStr) msg += `\nמספר הזמנה: ${numStr}`;
+      if (snapshot.storeMode === "PREORDER") msg += `\n(שריון מראש - הקנטינה סגורה כרגע)`;
+      if (snapshot.notes) msg += `\nהערות: ${snapshot.notes}`;
       return msg;
     }
 
@@ -1835,16 +1855,17 @@
       waLink.href = waUrl;
       waLink.setAttribute("target", "_top");
       waLink.setAttribute("rel", "noopener");
-      document.getElementById("confirmBitLink").style.display = paymentMethod === "ביט" ? "inline-flex" : "none";
+      document.getElementById("confirmBitCopyBtn").style.display = paymentMethod === "ביט" ? "inline-flex" : "none";
       document.getElementById("confirmModal").classList.add("visible");
     }
 
-    async function copyBitPhone() {
+    async function copyBitPhone(btnEl) {
+      const targetBtn = btnEl || document.getElementById("bitCopyPhone");
+      const origText = targetBtn.textContent;
       try {
         await navigator.clipboard.writeText(BIT_PHONE_RAW);
-        const btn = document.getElementById("bitCopyPhone");
-        btn.textContent = "הועתק!";
-        setTimeout(() => (btn.textContent = "העתק מספר"), 1500);
+        targetBtn.textContent = "הועתק ✓";
+        setTimeout(() => (targetBtn.textContent = origText), 1500);
       } catch (e) {
         alert(`מספר הביט: ${BIT_PHONE_DISPLAY}`);
       }
@@ -1979,19 +2000,8 @@
       });
     });
 
-    document.getElementById("bitCopyPhone").addEventListener("click", copyBitPhone);
-
-    document.getElementById("bitOpenLink").addEventListener("click", async (e) => {
-      e.preventDefault();
-      await copyBitPhone();
-      window.location.href = "bit://";
-    });
-
-    document.getElementById("confirmBitLink").addEventListener("click", async (e) => {
-      e.preventDefault();
-      await copyBitPhone();
-      window.location.href = "bit://";
-    });
+    document.getElementById("bitCopyPhone").addEventListener("click", (e) => copyBitPhone(e.currentTarget));
+    document.getElementById("confirmBitCopyBtn").addEventListener("click", (e) => copyBitPhone(e.currentTarget));
 
     document.getElementById("confirmCloseBtn").addEventListener("click", () => {
       document.getElementById("confirmModal").classList.remove("visible");
@@ -2032,21 +2042,27 @@
       const select = document.getElementById("locationSelect");
       const orderId = createClientOrderId();
       lastClientOrderId = orderId;
-      const msg = buildMessage(orderId);
+      lastOrderNumber = "";
+
       const snapshot = {
         total: summary.total,
         locationText: select.options[select.selectedIndex].text,
         customerName: roomVal,
         paymentLabel: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
-        notes: document.getElementById("notes").value.trim()
+        notes: document.getElementById("notes").value.trim(),
+        storeMode
       };
+      lastOrderSnapshot = snapshot;
+      lastOrderItems = summary.items.slice();
+
+      const msg = buildMessageFromSnapshot(snapshot, lastOrderItems, "");
+      const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
 
       saveLastOrder();
-      deductInventoryInSheet(summary.items, snapshot, orderId);
-      const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
       clearCart();
-      if (paymentMethod === "ביט") await copyBitPhone();
+      if (paymentMethod === "ביט") await copyBitPhone(document.getElementById("bitCopyPhone"));
       openConfirmModal(msg, waUrl, "ההזמנה מוכנה לשליחה בוואטסאפ ✓");
+      deductInventoryInSheet(summary.items, snapshot, orderId);
     });
 
     document.getElementById("copyBtn").addEventListener("click", async () => {
@@ -2056,21 +2072,27 @@
       const select = document.getElementById("locationSelect");
       const orderId = createClientOrderId();
       lastClientOrderId = orderId;
-      const msg = buildMessage(orderId);
+      lastOrderNumber = "";
+
       const snapshot = {
         total: summary.total,
         locationText: select.options[select.selectedIndex].text,
         customerName: document.getElementById("customerName").value.trim(),
         paymentLabel: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
-        notes: document.getElementById("notes").value.trim()
+        notes: document.getElementById("notes").value.trim(),
+        storeMode
       };
+      lastOrderSnapshot = snapshot;
+      lastOrderItems = summary.items.slice();
+
+      const msg = buildMessageFromSnapshot(snapshot, lastOrderItems, "");
       const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
 
       saveLastOrder();
-      deductInventoryInSheet(summary.items, snapshot, orderId);
       try { await navigator.clipboard.writeText(msg); } catch (e) {}
       clearCart();
       openConfirmModal(msg, waUrl, "ההזמנה הועתקה ללוח ✓");
+      deductInventoryInSheet(summary.items, snapshot, orderId);
     });
 
     document.getElementById("refreshBtn").addEventListener("click", loadMenu);
