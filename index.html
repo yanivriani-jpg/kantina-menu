@@ -653,7 +653,7 @@
     <div class="header-inner">
       <div>
         <h1>קנטינה קומה 3</h1>
-        <p class="subtitle">איסוף ללא מינימום · פנימייה 10 ₪ · מתחם 20 ₪</p>
+        <p class="subtitle">איסוף ללא מינימום (עד 01:00) · משלוחים עד 00:15: פנימייה 10 ₪ · מתחם 20 ₪</p>
         <div class="sync-row">
           <span class="sync-tag" id="syncTag">מסנכרן מלאי...</span>
           <span class="store-pill" id="storePill">פתוח</span>
@@ -683,7 +683,7 @@
 
     <section class="checkout">
       <select id="locationSelect">
-        <option value="pickup" data-min="0">הגעה לקנטינה (ללא מינימום)</option>
+        <option value="pickup" data-min="0">הגעה לקנטינה (ללא מינימום · עד 01:00)</option>
         <option value="dorm" data-min="10">פנימייה / קומה 3 (מינימום 10 ₪)</option>
         <option value="campus" data-min="20">מתחם הישיבה עד המכללה (מינימום 20 ₪)</option>
       </select>
@@ -751,18 +751,37 @@
     const AUTO_REFRESH_MS = 60000;
     const STOCK_LOCK_MS = 3 * 60 * 1000;
 
+    // שעות משלוחים: פתוח 09:00–00:15 (הגעה לקנטינה עד 01:00)
+    const DELIVERY_OPEN_MINUTES = 9 * 60;          // 09:00
+    const DELIVERY_CLOSE_MINUTES = 0 * 60 + 15;    // 00:15
+    const PICKUP_CLOSE_MINUTES = 1 * 60 + 0;       // 01:00
+
     let products = [];
     let cart = {};
     let activeCategory = "הכל";
     let searchQuery = "";
     let paymentMethod = "ביט";
     let cashChange = "מדויק";
-    let storeMode = "OPEN"; // OPEN | PREORDER | CLOSED
-    let campusDeliveryEnabled = true;
+    let storeMode = "OPEN";
+    let sheetCampusDeliveryEnabled = true;
+    let deliveryHoursOpen = true;
+    let pickupHoursOpen = true;
     let lastOrderCart = null;
     let isLoading = false;
     let pendingStockLocks = {};
     let savedMyRoom = "";
+
+    function isWithinDeliveryHours() {
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      return mins >= DELIVERY_OPEN_MINUTES || mins <= DELIVERY_CLOSE_MINUTES;
+    }
+
+    function isWithinPickupHours() {
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      return mins >= DELIVERY_OPEN_MINUTES || mins <= PICKUP_CLOSE_MINUTES;
+    }
 
     function loadStockLocks() {
       try {
@@ -871,41 +890,71 @@
     }
 
     function applyStoreStatusUI() {
+      deliveryHoursOpen = isWithinDeliveryHours();
+      pickupHoursOpen = isWithinPickupHours();
+
       const pill = document.getElementById("storePill");
       const banner = document.getElementById("closedBanner");
+      const dormOpt = document.querySelector('#locationSelect option[value="dorm"]');
       const campusOpt = document.querySelector('#locationSelect option[value="campus"]');
       const locSelect = document.getElementById("locationSelect");
 
+      if (dormOpt) {
+        dormOpt.disabled = !deliveryHoursOpen;
+        dormOpt.textContent = deliveryHoursOpen
+          ? "פנימייה / קומה 3 (מינימום 10 ₪)"
+          : "פנימייה / קומה 3 (משלוחים סגורים 00:15–09:00)";
+      }
+
+      const campusAllowed = deliveryHoursOpen && sheetCampusDeliveryEnabled;
       if (campusOpt) {
-        campusOpt.disabled = !campusDeliveryEnabled;
-        campusOpt.textContent = campusDeliveryEnabled
-          ? "מתחם הישיבה עד המכללה (מינימום 20 ₪)"
-          : "מתחם הישיבה עד המכללה (מושהה זמנית)";
-        if (!campusDeliveryEnabled && locSelect.value === "campus") {
-          locSelect.value = "pickup";
-          saveState();
+        campusOpt.disabled = !campusAllowed;
+        if (!deliveryHoursOpen) {
+          campusOpt.textContent = "מתחם הישיבה עד המכללה (משלוחים סגורים 00:15–09:00)";
+        } else if (!sheetCampusDeliveryEnabled) {
+          campusOpt.textContent = "מתחם הישיבה עד המכללה (מושהה זמנית)";
+        } else {
+          campusOpt.textContent = "מתחם הישיבה עד המכללה (מינימום 20 ₪)";
         }
+      }
+
+      if (!deliveryHoursOpen && locSelect.value !== "pickup") {
+        locSelect.value = "pickup";
+        saveState();
+      } else if (!sheetCampusDeliveryEnabled && locSelect.value === "campus") {
+        locSelect.value = "pickup";
+        saveState();
       }
 
       pill.classList.remove("closed", "preorder");
       banner.classList.remove("visible");
 
+      const notes = [];
       if (storeMode === "CLOSED") {
         pill.textContent = "סגור";
         pill.classList.add("closed");
-        banner.textContent = "הקנטינה סגורה כרגע · ההזמנות מושעות";
-        banner.classList.add("visible");
+        notes.push("הקנטינה סגורה כרגע · ההזמנות מושעות");
       } else if (storeMode === "PREORDER") {
         pill.textContent = "שריון מראש";
         pill.classList.add("preorder");
-        banner.textContent = "הקנטינה סגורה כרגע · אפשר לשריין הזמנה מראש בוואטסאפ";
-        banner.classList.add("visible");
+        notes.push("הקנטינה סגורה כרגע · אפשר לשריין הזמנה מראש בוואטסאפ");
       } else {
-        pill.textContent = campusDeliveryEnabled ? "פתוח" : "פתוח (ללא מתחם)";
-        if (!campusDeliveryEnabled) {
-          banner.textContent = "משלוחים למתחם הישיבה מושעים זמנית · זמינים איסוף ופנימייה";
-          banner.classList.add("visible");
+        pill.textContent = deliveryHoursOpen ? "פתוח" : (pickupHoursOpen ? "איסוף עד 01:00" : "פתוח · ללא משלוחים");
+      }
+
+      if (!deliveryHoursOpen) {
+        if (pickupHoursOpen) {
+          notes.push("משלוחים סגורים ב-00:15 · הגעה לקנטינה עד 01:00 (ללא מינימום)");
+        } else {
+          notes.push("משלוחים סגורים בין 00:15 ל-09:00 · הגעה לקנטינה פתוחה עד 01:00");
         }
+      } else if (!sheetCampusDeliveryEnabled) {
+        notes.push("משלוחים למתחם הישיבה מושעים זמנית · זמינים איסוף ופנימייה");
+      }
+
+      if (notes.length > 0) {
+        banner.textContent = notes.join(" · ");
+        banner.classList.add("visible");
       }
     }
 
@@ -1074,11 +1123,11 @@
           else if (st === "PREORDER" || st === "FALSE" || st === "שריון") storeMode = "PREORDER";
         }
 
-        campusDeliveryEnabled = true;
+        sheetCampusDeliveryEnabled = true;
         if (idxCampus !== -1 && rows[1]) {
           const cp = String(rows[1][idxCampus] || "TRUE").trim().toUpperCase();
           if (cp === "FALSE" || cp === "OFF" || cp === "0" || cp === "מושהה") {
-            campusDeliveryEnabled = false;
+            sheetCampusDeliveryEnabled = false;
           }
         }
         applyStoreStatusUI();
@@ -1260,6 +1309,12 @@
       const { total, count } = getOrderSummary();
       const select = document.getElementById("locationSelect");
       const min = parseFloat(select.options[select.selectedIndex].dataset.min);
+      const locVal = select.value;
+      const roomInput = document.getElementById("customerName");
+      const roomVal = roomInput.value.trim();
+      const needsRoom = locVal !== "pickup";
+
+      roomInput.placeholder = needsRoom ? "שם וחדר (חובה למשלוח)" : "שם וחדר (אופציונלי)";
 
       document.getElementById("totalPrice").textContent = total;
       document.getElementById("totalCount").textContent = count;
@@ -1270,6 +1325,7 @@
       const fill = document.getElementById("progressFill");
 
       if (storeMode === "CLOSED") {
+        roomInput.style.borderColor = "";
         fill.style.width = "0%";
         fill.classList.remove("ok");
         status.className = "min-label";
@@ -1279,21 +1335,33 @@
       }
 
       if (count === 0) {
+        roomInput.style.borderColor = "";
         fill.style.width = "0%";
         fill.classList.remove("ok");
         status.className = "min-label";
-        status.textContent = min === 0 ? "איסוף עצמי" : `מינימום ${min} ₪`;
+        status.textContent = min === 0 ? "איסוף עצמי (עד 01:00)" : `מינימום ${min} ₪`;
         waBtn.disabled = true;
         return;
       }
 
       if (min === 0 || total >= min) {
-        fill.style.width = "100%";
-        fill.classList.add("ok");
-        status.className = "min-label ok";
-        status.textContent = storeMode === "PREORDER" ? "שריון מראש ✓" : (min === 0 ? "מוכן לאיסוף ✓" : "עומד במינימום ✓");
-        waBtn.disabled = false;
+        if (needsRoom && !roomVal) {
+          fill.style.width = "100%";
+          fill.classList.remove("ok");
+          status.className = "min-label";
+          status.textContent = "נא למלא שם וחדר";
+          waBtn.disabled = true;
+          roomInput.style.borderColor = "var(--danger)";
+        } else {
+          fill.style.width = "100%";
+          fill.classList.add("ok");
+          status.className = "min-label ok";
+          status.textContent = storeMode === "PREORDER" ? "שריון מראש ✓" : (min === 0 ? "מוכן לאיסוף ✓" : "עומד במינימום ✓");
+          waBtn.disabled = false;
+          roomInput.style.borderColor = "";
+        }
       } else {
+        roomInput.style.borderColor = "";
         const pct = Math.max(8, Math.min(100, (total / min) * 100));
         fill.style.width = `${pct}%`;
         fill.classList.remove("ok");
@@ -1365,6 +1433,7 @@
         saveState();
       }
       syncRoomButton();
+      updateCartUI();
     });
 
     document.getElementById("clearBtn").addEventListener("click", clearCart);
@@ -1437,11 +1506,23 @@
     document.getElementById("customerName").addEventListener("input", () => {
       saveState();
       syncRoomButton();
+      updateCartUI();
     });
     document.getElementById("notes").addEventListener("input", saveState);
 
     document.getElementById("whatsappBtn").addEventListener("click", async () => {
       if (storeMode === "CLOSED") return;
+      const locVal = document.getElementById("locationSelect").value;
+      const roomVal = document.getElementById("customerName").value.trim();
+      if (locVal !== "pickup" && !deliveryHoursOpen) {
+        alert("משלוחים סגורים בין 00:15 ל-09:00. הגעה לקנטינה זמינה עד 01:00.");
+        return;
+      }
+      if (locVal !== "pickup" && !roomVal) {
+        alert("נא למלא שם וחדר למשלוח");
+        document.getElementById("customerName").focus();
+        return;
+      }
       const msg = buildMessage();
       saveLastOrder();
       deductInventoryInSheet();
@@ -1478,6 +1559,8 @@
     });
 
     setInterval(() => {
+      applyStoreStatusUI();
+      updateCartUI();
       if (document.visibilityState === "visible") loadMenu();
     }, AUTO_REFRESH_MS);
 
