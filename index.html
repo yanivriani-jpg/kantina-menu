@@ -942,7 +942,7 @@
       <h2 class="confirm-title" id="confirmTitle">ההזמנה מוכנה לשליחה ✓</h2>
       <div class="confirm-summary" id="confirmSummary"></div>
       <div class="confirm-actions">
-        <a class="btn-wa" id="confirmWaLink" href="#" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">פתח וואטסאפ</a>
+        <a class="btn-wa" id="confirmWaLink" href="#" target="_top" rel="noopener" style="text-align:center;text-decoration:none;">פתח וואטסאפ</a>
         <a class="mini-btn bit" id="confirmBitLink" href="bit://" style="padding:11px 14px;display:inline-flex;align-items:center;">פתח Bit</a>
         <button type="button" class="btn-sec" id="confirmCloseBtn">סגור</button>
       </div>
@@ -954,7 +954,7 @@
       <h2 class="confirm-title" style="color:var(--primary);">שתף את קנטינה קומה 3 📤</h2>
       <div class="confirm-summary" id="sharePreview"></div>
       <div class="confirm-actions">
-        <a class="btn-wa" id="shareWaLink" href="#" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">שלח בוואטסאפ</a>
+        <a class="btn-wa" id="shareWaLink" href="#" target="_top" rel="noopener" style="text-align:center;text-decoration:none;">שלח בוואטסאפ</a>
         <button type="button" class="btn-sec" id="shareCopyBtn">העתק קישור</button>
         <button type="button" class="btn-sec" id="shareCloseBtn">סגור</button>
       </div>
@@ -1831,7 +1831,10 @@
     function openConfirmModal(msg, waUrl, titleText) {
       document.getElementById("confirmTitle").textContent = titleText;
       document.getElementById("confirmSummary").textContent = msg;
-      document.getElementById("confirmWaLink").href = waUrl;
+      const waLink = document.getElementById("confirmWaLink");
+      waLink.href = waUrl;
+      waLink.setAttribute("target", "_top");
+      waLink.setAttribute("rel", "noopener");
       document.getElementById("confirmBitLink").style.display = paymentMethod === "ביט" ? "inline-flex" : "none";
       document.getElementById("confirmModal").classList.add("visible");
     }
@@ -2043,8 +2046,7 @@
       const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
       clearCart();
       if (paymentMethod === "ביט") await copyBitPhone();
-      openConfirmModal(msg, waUrl, "ההזמנה נשלחה לוואטסאפ ✓");
-      window.open(waUrl, "_blank");
+      openConfirmModal(msg, waUrl, "ההזמנה מוכנה לשליחה בוואטסאפ ✓");
     });
 
     document.getElementById("copyBtn").addEventListener("click", async () => {
