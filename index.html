@@ -228,6 +228,36 @@
       line-height: 1;
     }
 
+    .update-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      font-size: 0.84rem;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .update-banner.visible {
+      display: flex;
+    }
+
+    .update-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 11px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .closed-banner,
     .alert-banner {
       display: none;
@@ -946,6 +976,11 @@
       </div>
     </div>
 
+    <div class="update-banner" id="updateBanner">
+      <span>✨ גרסה חדשה של קנטינה קומה 3 מוכנה</span>
+      <button type="button" class="update-btn" id="updateReloadBtn">רענן לגרסה החדשה</button>
+    </div>
+
     <div class="alert-banner" id="alertBanner"></div>
     <div class="closed-banner" id="closedBanner"></div>
 
@@ -1068,7 +1103,6 @@
     const DELIVERY_CLOSE_MINUTES = 0 * 60 + 15;
     const PICKUP_CLOSE_MINUTES = 1 * 60 + 0;
 
-    // שילובים מהירים — התאמה לפי שם המוצר בגיליון (נבדק מול המלאי החי לפני הוספה)
     const QUICK_COMBOS = [
       { id: "cola_kinder", label: "קולה + קינדר", matchers: ["קולה", "קינדר"] },
       { id: "bamba_cola", label: "במבה + קולה", matchers: ["במבה", "קולה"] },
@@ -2341,8 +2375,48 @@
     });
 
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      let swRegistration = null;
+      let refreshingForUpdate = false;
+
+      const updateBanner = document.getElementById("updateBanner");
+      const updateReloadBtn = document.getElementById("updateReloadBtn");
+
+      const showUpdateBanner = (reg) => {
+        swRegistration = reg;
+        if (updateBanner) updateBanner.classList.add("visible");
+      };
+
+      updateReloadBtn?.addEventListener("click", () => {
+        const waiting = swRegistration?.waiting;
+        if (waiting) {
+          waiting.postMessage({ type: "SKIP_WAITING" });
+        } else {
+          window.location.reload();
+        }
+      });
+
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshingForUpdate) return;
+        refreshingForUpdate = true;
+        window.location.reload();
+      });
+
+      window.addEventListener("load", async () => {
+        try {
+          const reg = await navigator.serviceWorker.register("./sw.js");
+          if (reg.waiting && navigator.serviceWorker.controller) {
+            showUpdateBanner(reg);
+          }
+          reg.addEventListener("updatefound", () => {
+            const installing = reg.installing;
+            if (!installing) return;
+            installing.addEventListener("statechange", () => {
+              if (installing.state === "installed" && navigator.serviceWorker.controller) {
+                showUpdateBanner(reg);
+              }
+            });
+          });
+        } catch (e) {}
       });
     }
 
