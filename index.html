@@ -83,6 +83,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .header-logo {
@@ -92,6 +93,7 @@
       object-fit: cover;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
       border: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     h1 {
@@ -151,6 +153,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .icon-btn.spinning {
@@ -165,6 +168,65 @@
       max-width: 720px;
       margin: 0 auto;
       padding: 14px 16px 0;
+    }
+
+    /* באנר התקנה ל-PWA */
+    .pwa-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--primary) 13%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      font-size: 0.82rem;
+      line-height: 1.4;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pwa-banner.visible {
+      display: flex;
+    }
+
+    .pwa-text strong {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 2px;
+    }
+
+    .pwa-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pwa-install-btn {
+      display: none;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pwa-install-btn.visible {
+      display: inline-flex;
+    }
+
+    .pwa-close {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.15rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      line-height: 1;
     }
 
     .closed-banner,
@@ -784,6 +846,7 @@
         </div>
       </div>
       <div style="display:flex; gap:6px;">
+        <button class="icon-btn" id="shareBtn" title="שתף קישור לקבוצות">📤</button>
         <button class="icon-btn" id="refreshBtn" title="רענן">↻</button>
         <button class="icon-btn" id="themeBtn" title="מצב תצוגה">☀️</button>
       </div>
@@ -791,6 +854,18 @@
   </header>
 
   <main class="container">
+    <!-- תזכורת התקנה ל-PWA (מופיעה רק למי שעדיין לא התקין) -->
+    <div class="pwa-banner" id="pwaBanner">
+      <div class="pwa-text">
+        <strong>📲 הוסף את קנטינה קומה 3 למסך הבית</strong>
+        <span id="pwaInstructions">גישה מהירה להזמנות בלי לחפש את הקישור כל פעם.</span>
+      </div>
+      <div class="pwa-actions">
+        <button type="button" class="pwa-install-btn" id="pwaInstallBtn">התקן</button>
+        <button type="button" class="pwa-close" id="pwaCloseBtn" aria-label="סגור">×</button>
+      </div>
+    </div>
+
     <div class="alert-banner" id="alertBanner"></div>
     <div class="closed-banner" id="closedBanner"></div>
 
@@ -864,6 +939,7 @@
     </div>
   </div>
 
+  <!-- חלונית אישור הזמנה -->
   <div class="confirm-backdrop" id="confirmModal" role="dialog" aria-modal="true">
     <div class="confirm-card">
       <h2 class="confirm-title" id="confirmTitle">ההזמנה מוכנה לשליחה ✓</h2>
@@ -872,6 +948,19 @@
         <a class="btn-wa" id="confirmWaLink" href="#" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">פתח וואטסאפ</a>
         <a class="mini-btn bit" id="confirmBitLink" href="bit://" style="padding:11px 14px;display:inline-flex;align-items:center;">פתח Bit</a>
         <button type="button" class="btn-sec" id="confirmCloseBtn">סגור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- חלונית שיתוף לקבוצות וואטסאפ -->
+  <div class="confirm-backdrop" id="shareModal" role="dialog" aria-modal="true">
+    <div class="confirm-card">
+      <h2 class="confirm-title" style="color:var(--primary);">שתף את קנטינה קומה 3 📤</h2>
+      <div class="confirm-summary" id="sharePreview"></div>
+      <div class="confirm-actions">
+        <a class="btn-wa" id="shareWaLink" href="#" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">שלח בוואטסאפ</a>
+        <button type="button" class="btn-sec" id="shareCopyBtn">העתק קישור</button>
+        <button type="button" class="btn-sec" id="shareCloseBtn">סגור</button>
       </div>
     </div>
   </div>
@@ -887,6 +976,7 @@
     const STOCK_LOCKS_KEY = "kantina_q3_stock_locks_v1";
     const THEME_KEY = "kantina_q3_theme_v1";
     const MY_ROOM_KEY = "kantina_q3_my_room_v1";
+    const PWA_DISMISS_KEY = "kantina_q3_pwa_dismissed_v1";
     const AUTO_REFRESH_MS = 60000;
     const CLOCK_TICK_MS = 1000;
     const STOCK_LOCK_MS = 60 * 1000;
@@ -913,6 +1003,7 @@
     let isLoading = false;
     let pendingStockLocks = {};
     let savedMyRoom = "";
+    let deferredInstallPrompt = null;
 
     function setupInlineManifest() {
       try {
@@ -942,6 +1033,81 @@
         const link = document.getElementById("dynamicManifest");
         if (link) link.href = URL.createObjectURL(blob);
       } catch (e) {}
+    }
+
+    // זיהוי האם האפליקציה כבר מותקנת במסך הבית + הצגת תזכורת מתאימה ל-iOS/Android
+    function isAppInstalled() {
+      const standaloneMedia = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+      const iosStandalone = window.navigator.standalone === true;
+      return Boolean(standaloneMedia || iosStandalone);
+    }
+
+    function initPwaBanner() {
+      if (isAppInstalled()) return;
+      try {
+        if (localStorage.getItem(PWA_DISMISS_KEY) === "1") return;
+      } catch (e) {}
+
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      const isAndroid = /Android/i.test(ua);
+      const banner = document.getElementById("pwaBanner");
+      const instructions = document.getElementById("pwaInstructions");
+      const installBtn = document.getElementById("pwaInstallBtn");
+
+      if (isIOS) {
+        instructions.textContent = "ב-Safari לחץ על כפתור השיתוף (↑) ואז על 'הוספה למסך הבית'.";
+        banner.classList.add("visible");
+      } else if (isAndroid) {
+        instructions.textContent = "לחץ על ⋮ בתפריט הדפדפן ואז 'הוסף למסך הבית' (או על כפתור ההתקנה).";
+        banner.classList.add("visible");
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!isAppInstalled()) {
+          instructions.textContent = "התקן את קנטינה קומה 3 לגישה מהירה מהטלפון.";
+          installBtn.classList.add("visible");
+          banner.classList.add("visible");
+        }
+      });
+
+      window.addEventListener("appinstalled", () => {
+        banner.classList.remove("visible");
+        deferredInstallPrompt = null;
+      });
+
+      installBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === "accepted") {
+          banner.classList.remove("visible");
+        }
+        deferredInstallPrompt = null;
+      });
+
+      document.getElementById("pwaCloseBtn").addEventListener("click", () => {
+        banner.classList.remove("visible");
+        try {
+          localStorage.setItem(PWA_DISMISS_KEY, "1");
+        } catch (e) {}
+      });
+    }
+
+    function getShareData() {
+      const url = window.location.href.split("#")[0];
+      const text = `הזמנה מהירה מקנטינה קומה 3 🍫🥤\nמלאי מתעדכן בזמן אמת · תשלום בביט או במזומן\n${url}\n\n(מומלץ לפתוח ב-Safari / Chrome ולהוסיף למסך הבית)`;
+      return { url, text };
+    }
+
+    function openShareModal() {
+      const { url, text } = getShareData();
+      document.getElementById("sharePreview").textContent = text;
+      document.getElementById("shareWaLink").href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      document.getElementById("shareCopyBtn").textContent = "העתק קישור";
+      document.getElementById("shareModal").classList.add("visible");
     }
 
     function getJerusalemTimeParts() {
@@ -1299,9 +1465,7 @@
           await loadMenu();
           showAlertBanner("שים לב: חלק מהפריטים אזלו בשרת ברגע האחרון. המלאי עודכן מחדש.");
         }
-      } catch (e) {
-        // במקרה של חסימת CORS ב-GET הנעילה תתנקה ב-loadMenu או תפוג אחרי STOCK_LOCK_MS
-      }
+      } catch (e) {}
     }
 
     async function deductInventoryInSheet() {
@@ -1749,6 +1913,36 @@
       updateCartUI();
     }
 
+    // אירועי שיתוף
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      const { url, text } = getShareData();
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "קנטינה קומה 3", text, url });
+          return;
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
+      }
+      openShareModal();
+    });
+
+    document.getElementById("shareCopyBtn").addEventListener("click", async () => {
+      const { url } = getShareData();
+      const btn = document.getElementById("shareCopyBtn");
+      try {
+        await navigator.clipboard.writeText(url);
+        btn.textContent = "הועתק ✓";
+        setTimeout(() => (btn.textContent = "העתק קישור"), 1800);
+      } catch (e) {
+        alert(url);
+      }
+    });
+
+    document.getElementById("shareCloseBtn").addEventListener("click", () => {
+      document.getElementById("shareModal").classList.remove("visible");
+    });
+
     document.getElementById("availableOnlyBtn").addEventListener("click", () => {
       availableOnly = !availableOnly;
       document.getElementById("availableOnlyBtn").classList.toggle("active", availableOnly);
@@ -1928,6 +2122,7 @@
     });
 
     setupInlineManifest();
+    initPwaBanner();
     loadSavedState();
     loadStockLocks();
     loadMenu();
