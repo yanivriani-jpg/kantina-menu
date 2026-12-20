@@ -5,10 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="theme-color" content="#0b1120" />
+  
+  <!-- הגדרות PWA, אייקון ולוגו למסך הבית -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="קנטינה קומה 3" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <link id="dynamicManifest" rel="manifest" href="" />
+  
   <title>קנטינה קומה 3</title>
   <style>
     :root {
@@ -72,6 +77,21 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+    }
+
+    .logo-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      border: 1px solid var(--border);
     }
 
     h1 {
@@ -752,12 +772,15 @@
 <body class="dark">
   <header>
     <div class="header-inner">
-      <div>
-        <h1>קנטינה קומה 3</h1>
-        <p class="subtitle">איסוף ללא מינימום (עד 01:00) · משלוחים עד 00:15: פנימייה 10 ₪ · מתחם 20 ₪</p>
-        <div class="sync-row">
-          <span class="sync-tag" id="syncTag">מסנכרן מלאי...</span>
-          <span class="store-pill" id="storePill">טוען...</span>
+      <div class="logo-title-group">
+        <img src="icon.png" alt="לוגו קנטינה קומה 3" class="header-logo" onerror="this.style.display='none'" />
+        <div>
+          <h1>קנטינה קומה 3</h1>
+          <p class="subtitle">איסוף ללא מינימום (עד 01:00) · משלוחים עד 00:15: פנימייה 10 ₪ · מתחם 20 ₪</p>
+          <div class="sync-row">
+            <span class="sync-tag" id="syncTag">מסנכרן מלאי...</span>
+            <span class="store-pill" id="storePill">טוען...</span>
+          </div>
         </div>
       </div>
       <div style="display:flex; gap:6px;">
@@ -893,7 +916,6 @@
 
     function setupInlineManifest() {
       try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0b1120"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="96" fill="#3b82f6" font-family="Arial,sans-serif" font-weight="bold">ק3</text></svg>`;
         const manifest = {
           name: "קנטינה קומה 3",
           short_name: "קנטינה ק3",
@@ -903,11 +925,18 @@
           theme_color: "#0b1120",
           dir: "rtl",
           lang: "he",
-          icons: [{
-            src: "data:image/svg+xml," + encodeURIComponent(iconSvg),
-            sizes: "192x192",
-            type: "image/svg+xml"
-          }]
+          icons: [
+            {
+              src: "icon.png",
+              sizes: "192x192",
+              type: "image/png"
+            },
+            {
+              src: "icon.png",
+              sizes: "512x512",
+              type: "image/png"
+            }
+          ]
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
         const link = document.getElementById("dynamicManifest");
