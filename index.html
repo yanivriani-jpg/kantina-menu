@@ -1146,6 +1146,12 @@
 
     async function deductInventoryInSheet() {
       if (!APPS_SCRIPT_URL) return;
+      const { total } = getOrderSummary();
+      const select = document.getElementById("locationSelect");
+      const locationText = select.options[select.selectedIndex].text;
+      const customerName = document.getElementById("customerName").value.trim();
+      const notes = document.getElementById("notes").value.trim();
+
       const orderedItems = products
         .filter(p => p.inStock && cart[p.id] > 0)
         .map(p => ({ id: p.id, name: p.name, qty: cart[p.id] }));
@@ -1172,7 +1178,14 @@
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ items: orderedItems })
+          body: JSON.stringify({
+            items: orderedItems,
+            customerName,
+            location: locationText,
+            paymentMethod: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
+            total,
+            notes
+          })
         });
         setTimeout(loadMenu, 5000);
       } catch (err) {
