@@ -1,4 +1,4 @@
-const CACHE_NAME = "kantina-q3-v1";
+const CACHE_NAME = "kantina-q3-v2";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -10,7 +10,12 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
   );
-  self.skipWaiting();
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("activate", (event) => {
@@ -36,6 +41,21 @@ self.addEventListener("fetch", (event) => {
     url.includes("script.google.com") ||
     url.includes("googleusercontent.com")
   ) {
+    return;
+  }
+
+  if (req.mode === "navigate" || url.endsWith(".html")) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
     return;
   }
 
