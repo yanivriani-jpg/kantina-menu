@@ -229,6 +229,18 @@
       color: var(--surface);
     }
 
+    .chip.avail {
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      color: var(--accent);
+    }
+
+    .chip.avail.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
     .reorder-pill {
       display: none;
       border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
@@ -405,6 +417,25 @@
       border-color: color-mix(in srgb, var(--accent) 45%, transparent);
       background: color-mix(in srgb, var(--accent) 16%, transparent);
       color: var(--accent);
+    }
+
+    .room-clear-btn {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 11px;
+      padding: 10px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .room-clear-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .row-2 {
@@ -646,6 +677,59 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+    .confirm-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .confirm-backdrop.visible {
+      display: flex;
+    }
+
+    .confirm-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .confirm-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .confirm-summary {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      white-space: pre-line;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 <body class="dark">
@@ -676,6 +760,7 @@
 
     <div class="strip-row" id="stripRow">
       <button type="button" class="reorder-pill" id="reorderBtn">↻ הזמן שוב</button>
+      <button type="button" class="chip avail" id="availableOnlyBtn">זמין עכשיו</button>
       <div id="categoriesBar" style="display:contents;"></div>
     </div>
 
@@ -714,6 +799,7 @@
       <div class="room-row">
         <input type="text" id="customerName" placeholder="שם וחדר" />
         <button type="button" class="room-btn" id="myRoomBtn">החדר שלי</button>
+        <button type="button" class="room-clear-btn" id="clearRoomBtn" title="מחק חדר שמור">×</button>
       </div>
 
       <input type="text" id="notes" placeholder="הערות (אופציונלי)" />
@@ -733,6 +819,18 @@
         <button class="btn-wa" id="whatsappBtn" disabled>שלח בוואטסאפ</button>
         <button class="btn-sec" id="copyBtn">העתק</button>
         <button class="btn-sec" id="clearBtn">נקה</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confirm-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="confirm-card">
+      <h2 class="confirm-title" id="confirmTitle">ההזמנה מוכנה לשליחה ✓</h2>
+      <div class="confirm-summary" id="confirmSummary"></div>
+      <div class="confirm-actions">
+        <a class="btn-wa" id="confirmWaLink" href="#" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">פתח וואטסאפ</a>
+        <a class="mini-btn bit" id="confirmBitLink" href="bit://" style="padding:11px 14px;display:inline-flex;align-items:center;">פתח Bit</a>
+        <button type="button" class="btn-sec" id="confirmCloseBtn">סגור</button>
       </div>
     </div>
   </div>
@@ -759,6 +857,7 @@
     let products = [];
     let cart = {};
     let activeCategory = "הכל";
+    let availableOnly = false;
     let searchQuery = "";
     let paymentMethod = "ביט";
     let cashChange = "מדויק";
@@ -811,13 +910,16 @@
 
     function syncRoomButton() {
       const btn = document.getElementById("myRoomBtn");
+      const clearBtn = document.getElementById("clearRoomBtn");
       const current = document.getElementById("customerName").value.trim();
       if (savedMyRoom) {
         btn.classList.add("saved");
         btn.textContent = current === savedMyRoom ? "שמור ✓" : `החדר שלי (${savedMyRoom})`;
+        clearBtn.classList.add("visible");
       } else {
         btn.classList.remove("saved");
         btn.textContent = "שמור חדר";
+        clearBtn.classList.remove("visible");
       }
     }
 
@@ -1234,6 +1336,7 @@
       const q = searchQuery.trim().toLowerCase();
 
       const filtered = products
+        .filter(p => !availableOnly || p.inStock)
         .filter(p => activeCategory === "הכל" || p.category === activeCategory)
         .filter(p => !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
         .sort((a, b) => Number(b.inStock) - Number(a.inStock));
@@ -1398,6 +1501,14 @@
       return msg;
     }
 
+    function openConfirmModal(msg, waUrl, titleText) {
+      document.getElementById("confirmTitle").textContent = titleText;
+      document.getElementById("confirmSummary").textContent = msg;
+      document.getElementById("confirmWaLink").href = waUrl;
+      document.getElementById("confirmBitLink").style.display = paymentMethod === "ביט" ? "inline-flex" : "none";
+      document.getElementById("confirmModal").classList.add("visible");
+    }
+
     async function copyBitPhone() {
       try {
         await navigator.clipboard.writeText(BIT_PHONE_RAW);
@@ -1430,6 +1541,12 @@
       updateCartUI();
     }
 
+    document.getElementById("availableOnlyBtn").addEventListener("click", () => {
+      availableOnly = !availableOnly;
+      document.getElementById("availableOnlyBtn").classList.toggle("active", availableOnly);
+      renderMenu();
+    });
+
     document.getElementById("myRoomBtn").addEventListener("click", () => {
       const input = document.getElementById("customerName");
       const val = input.value.trim();
@@ -1440,6 +1557,15 @@
         input.value = savedMyRoom;
         saveState();
       }
+      syncRoomButton();
+      updateCartUI();
+    });
+
+    document.getElementById("clearRoomBtn").addEventListener("click", () => {
+      savedMyRoom = "";
+      try { localStorage.removeItem(MY_ROOM_KEY); } catch (e) {}
+      document.getElementById("customerName").value = "";
+      saveState();
       syncRoomButton();
       updateCartUI();
     });
@@ -1506,6 +1632,16 @@
       window.location.href = "bit://";
     });
 
+    document.getElementById("confirmBitLink").addEventListener("click", async (e) => {
+      e.preventDefault();
+      await copyBitPhone();
+      window.location.href = "bit://";
+    });
+
+    document.getElementById("confirmCloseBtn").addEventListener("click", () => {
+      document.getElementById("confirmModal").classList.remove("visible");
+    });
+
     document.getElementById("locationSelect").addEventListener("change", () => {
       saveState();
       updateCartUI();
@@ -1541,26 +1677,23 @@
       clearCart();
       if (paymentMethod === "ביט") {
         await copyBitPhone();
-        window.open(waUrl, "_blank");
-        setTimeout(() => {
-          window.location.href = "bit://";
-        }, 400);
-      } else {
-        window.open(waUrl, "_blank");
       }
+      openConfirmModal(msg, waUrl, "ההזמנה נשלחה לוואטסאפ ✓");
+      window.open(waUrl, "_blank");
     });
 
     document.getElementById("copyBtn").addEventListener("click", async () => {
       const { count } = getOrderSummary();
       if (count === 0) return;
+      const msg = buildMessage();
+      const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
       saveLastOrder();
       deductInventoryInSheet();
       try {
-        await navigator.clipboard.writeText(buildMessage());
-        const btn = document.getElementById("copyBtn");
-        btn.textContent = "הועתק!";
-        setTimeout(() => (btn.textContent = "העתק"), 1500);
+        await navigator.clipboard.writeText(msg);
       } catch (e) {}
+      clearCart();
+      openConfirmModal(msg, waUrl, "ההזמנה הועתקה ללוח ✓");
     });
 
     document.getElementById("refreshBtn").addEventListener("click", loadMenu);
