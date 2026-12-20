@@ -1394,6 +1394,7 @@
         <div class="bit-top">
           <span>ביט: <strong dir="ltr">054-5869993</strong> · <strong id="bitAmount">0</strong> ₪</span>
           <div class="bit-actions">
+            <button type="button" class="mini-btn bit" id="openBitBtn">💙 פתח ביט ושלם</button>
             <button type="button" class="mini-btn bit" id="bitCopyPhone">העתק מספר ביט</button>
             <button type="button" class="mini-btn ghost" id="bitCopyLine">העתק שורת ביט</button>
           </div>
@@ -1455,6 +1456,7 @@
       <div class="zone-hint warn" id="confirmStockNote" style="display:none;"></div>
       <div class="confirm-actions">
         <a class="btn-wa" id="confirmWaLink" href="#" target="_top" rel="noopener" style="text-align:center;text-decoration:none;">פתח וואטסאפ</a>
+        <button type="button" class="mini-btn bit" id="confirmOpenBitBtn" style="padding:11px 14px;">💙 פתח ביט ושלם</button>
         <button type="button" class="mini-btn bit" id="confirmBitCopyBtn" style="padding:11px 14px;">העתק מספר ביט</button>
         <button type="button" class="ghost mini-btn" id="confirmBitLineBtn" style="padding:11px 14px;">העתק שורת ביט</button>
         <button type="button" class="btn-sec" id="confirmCloseBtn">סגור</button>
@@ -1475,12 +1477,14 @@
   </div>
 
   <script>
-    const APP_VERSION = "v14";
+    const APP_VERSION = "v15";
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY1UHLfw3bhrr-WEqDAbKrr_0zPbU66ZBy13rUnf0svZQLEp2ywmC7eifiA4wbQ01GL3hvBz3NRwZR/pub?gid=0&single=true&output=csv";
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKt5ES69uwoy2IVbqiYg3Lk3CKqEEBvnXXFkprbhEovUE2Q_aNAMqoiu-erhXpJF0i/exec";
     const WHATSAPP_PHONE = "972545869993";
     const BIT_PHONE_DISPLAY = "054-5869993";
     const BIT_PHONE_RAW = "0545869993";
+    const BIT_ANDROID_PACKAGE = "com.bnhp.payments.paymentsapp";
+    const BIT_IOS_SCHEME = "bit://";
     const CACHE_NAME_ACTIVE = `kantina-q3-${APP_VERSION}`;
     const STORAGE_KEY = "kantina_q3_state_v3";
     const LAST_ORDER_KEY = "kantina_q3_last_order_v1";
@@ -1714,6 +1718,7 @@
       const el = document.getElementById("alertBanner");
       el.textContent = text;
       el.classList.add("visible");
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
     }
 
     function clearAlertBanner() {
@@ -2824,6 +2829,7 @@
       waLink.setAttribute("target", "_top");
       waLink.setAttribute("rel", "noopener");
       const showBit = paymentMethod === "ביט";
+      document.getElementById("confirmOpenBitBtn").style.display = showBit ? "inline-flex" : "none";
       document.getElementById("confirmBitCopyBtn").style.display = showBit ? "inline-flex" : "none";
       document.getElementById("confirmBitLineBtn").style.display = showBit ? "inline-flex" : "none";
       document.getElementById("confirmModal").classList.add("visible");
@@ -2853,6 +2859,32 @@
       } catch (e) {
         alert(line);
       }
+    }
+
+    /* ---------- פתיחת אפליקציית ביט ---------- */
+    async function openBitApp() {
+      try { await navigator.clipboard.writeText(BIT_PHONE_RAW); } catch (e) {}
+      const ua = navigator.userAgent || "";
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPad|iPhone|iPod/.test(ua);
+
+      if (isAndroid) {
+        const store = encodeURIComponent(`https://play.google.com/store/apps/details?id=${BIT_ANDROID_PACKAGE}`);
+        window.location.href = `intent://#Intent;package=${BIT_ANDROID_PACKAGE};S.browser_fallback_url=${store};end`;
+        return;
+      }
+
+      if (isIOS) {
+        window.location.href = BIT_IOS_SCHEME;
+        setTimeout(() => {
+          if (document.visibilityState === "visible") {
+            showAlertBanner(`לא הצלחנו לפתוח את ביט אוטומטית. פתח את האפליקציה ושלם למספר ${BIT_PHONE_DISPLAY} (המספר הועתק).`);
+          }
+        }, 1500);
+        return;
+      }
+
+      showAlertBanner(`פתח את אפליקציית ביט בטלפון ושלם למספר ${BIT_PHONE_DISPLAY} (המספר הועתק).`);
     }
 
     function saveLastOrder() {
@@ -3012,6 +3044,8 @@
       if (isValidIlMobile(input.value)) input.value = formatIlPhone(input.value);
     });
 
+    document.getElementById("openBitBtn").addEventListener("click", openBitApp);
+    document.getElementById("confirmOpenBitBtn").addEventListener("click", openBitApp);
     document.getElementById("bitCopyPhone").addEventListener("click", (e) => copyBitPhone(e.currentTarget));
     document.getElementById("bitCopyLine").addEventListener("click", (e) => copyBitLine(e.currentTarget));
     document.getElementById("confirmBitCopyBtn").addEventListener("click", (e) => copyBitPhone(e.currentTarget));
