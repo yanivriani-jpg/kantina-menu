@@ -582,6 +582,7 @@
 
     .qty-controls {
       display: flex;
+      flex-direction: row-reverse;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
@@ -1142,7 +1143,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v6";
+    const APP_VERSION = "v7";
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY1UHLfw3bhrr-WEqDAbKrr_0zPbU66ZBy13rUnf0svZQLEp2ywmC7eifiA4wbQ01GL3hvBz3NRwZR/pub?gid=0&single=true&output=csv";
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKt5ES69uwoy2IVbqiYg3Lk3CKqEEBvnXXFkprbhEovUE2Q_aNAMqoiu-erhXpJF0i/exec";
     const WHATSAPP_PHONE = "972545869993";
@@ -1256,11 +1257,13 @@
 
     function getShareData() {
       const url = window.location.href.split("#")[0];
-      const modeText = storeMode === "CLOSED" || !pickupHoursOpen
-        ? "סגור כרגע (נפתח ב-09:00)"
-        : deliveryHoursOpen
-          ? "פתוח למשלוחים עד 00:15 ואיסוף עד 01:00"
-          : "איסוף עצמי פתוח עד 01:00 (ללא מינימום)";
+      const modeText = storeMode === "CLOSED"
+        ? "סגור כרגע"
+        : !pickupHoursOpen
+          ? "סגור כרגע (נפתח ב-09:00)"
+          : deliveryHoursOpen
+            ? "פתוח למשלוחים עד 00:15 ואיסוף עד 01:00"
+            : "איסוף עצמי פתוח עד 01:00 (ללא מינימום)";
       const text = `הזמנה מהירה מקנטינה קומה 3 🍫🥤\n${modeText}\n${url}`;
       return { url, text };
     }
@@ -1481,7 +1484,13 @@
       const locVal = getCurrentZone();
       hint.classList.remove("warn", "danger");
 
-      if (storeMode === "CLOSED" || !pickupHoursOpen) {
+      if (storeMode === "CLOSED") {
+        hint.classList.add("danger");
+        hint.textContent = "הקנטינה סגורה כרגע.";
+        return;
+      }
+
+      if (!pickupHoursOpen) {
         const toOpen = formatCountdown(secondsUntilTarget(OPEN_MINUTES));
         hint.classList.add("danger");
         hint.textContent = `הקנטינה סגורה כרגע · נפתח ב-09:00 (בעוד ${toOpen}).`;
@@ -1577,7 +1586,7 @@
         notes.push("משלוחים סגורים (09:00–00:15) · הגעה לקנטינה עד 01:00 (ללא מינימום)");
       }
 
-      if (pickupHoursOpen && deliveryHoursOpen && !sheetCampusDeliveryEnabled) {
+      if (storeMode !== "CLOSED" && pickupHoursOpen && deliveryHoursOpen && !sheetCampusDeliveryEnabled) {
         notes.push("משלוחים למתחם הישיבה מושעים זמנית · זמינים איסוף ופנימייה");
       }
 
@@ -1624,7 +1633,6 @@
 
     function syncCartWithProducts() {
       const map = new Map(products.map(p => [p.id, p]));
-      const itemsMap = (lastOrderCart && lastOrderCart.items) ? lastOrderCart.items : lastOrderCart;
       let changed = false;
       Object.keys(cart).forEach(id => {
         const p = map.get(id);
@@ -1871,7 +1879,7 @@
 
         const syncTag = document.getElementById("syncTag");
         if (syncTag) {
-          const label = storeMode === "CLOSED" ? "סגור (מהגיליון)" : storeMode === "PREORDER" ? "שריון מראש" : "פתוח";
+          const label = storeMode === "CLOSED" ? "סגור" : storeMode === "PREORDER" ? "שריון מראש" : "פתוח";
           syncTag.textContent = `סטטוס: ${label} · ${data.updatedAt || formatTimeNow()}`;
           syncTag.style.color = "";
         }
@@ -2005,7 +2013,7 @@
         renderCombos();
         renderMenu();
         updateCartUI();
-        const modeLabel = storeMode === "CLOSED" ? "סגור (מהגיליון)" : storeMode === "PREORDER" ? "שריון מראש" : "פתוח";
+        const modeLabel = storeMode === "CLOSED" ? "סגור" : storeMode === "PREORDER" ? "שריון מראש" : "פתוח";
         syncTag.textContent = `עודכן (${modeLabel}) · ${formatTimeNow()}`;
         syncTag.style.color = "";
       } catch (err) {
@@ -2486,7 +2494,7 @@
 
     document.getElementById("whatsappBtn").addEventListener("click", async () => {
       if (storeMode === "CLOSED" || !isWithinPickupHours()) {
-        showAlertBanner("הקנטינה סגורה אחרי 01:00. ההזמנות נפתחות ב-09:00.");
+        showAlertBanner(storeMode === "CLOSED" ? "הקנטינה סגורה כרגע." : "הקנטינה סגורה אחרי 01:00. ההזמנות נפתחות ב-09:00.");
         return;
       }
       const locVal = getCurrentZone();
