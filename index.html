@@ -937,7 +937,7 @@
         <img src="icon.png" alt="לוגו קנטינה קומה 3" class="header-logo" onerror="this.style.display='none'" />
         <div>
           <h1>קנטינה קומה 3</h1>
-          <p class="subtitle">איסוף ללא מינימום (עד 01:00) · משלוחים עד 00:15: פנימייה 10 ₪ · מתחם 20 ₪</p>
+          <p class="subtitle">איסוף ללא מינימום (עד 01:00) · משלוחים עד 00:15: פנימייה 15 ₪ · מתחם 25 ₪</p>
           <div class="sync-row">
             <span class="sync-tag" id="syncTag">מסנכרן מלאי...</span>
             <span class="store-pill" id="storePill">טוען...</span>
@@ -991,8 +991,8 @@
     <section class="checkout">
       <select id="locationSelect">
         <option value="pickup" data-min="0">הגעה לקנטינה (ללא מינימום · עד 01:00)</option>
-        <option value="dorm" data-min="10">פנימייה / קומה 3 (מינימום 10 ₪)</option>
-        <option value="campus" data-min="20">מתחם הישיבה עד המכללה (מינימום 20 ₪)</option>
+        <option value="dorm" data-min="15">פנימייה / קומה 3 (מינימום 15 ₪)</option>
+        <option value="campus" data-min="25">מתחם הישיבה עד המכללה (מינימום 25 ₪)</option>
       </select>
       <div class="zone-hint" id="zoneHint">בודק שעות פעילות לפי מסלול...</div>
 
@@ -1446,8 +1446,8 @@
         hint.textContent = "משלוחים למתחם הישיבה מושהים זמנית. זמינים איסוף ופנימייה.";
       } else {
         hint.textContent = locVal === "campus"
-          ? "משלוח למתחם הישיבה עד המכללה פתוח עד 00:15 (מינימום 20 ₪)."
-          : "משלוח לפנימייה / קומה 3 פתוח עד 00:15 (מינימום 10 ₪).";
+          ? "משלוח למתחם הישיבה עד המכללה פתוח עד 00:15 (מינימום 25 ₪)."
+          : "משלוח לפנימייה / קומה 3 פתוח עד 00:15 (מינימום 15 ₪).";
       }
     }
 
@@ -1464,7 +1464,7 @@
       if (dormOpt) {
         dormOpt.disabled = !deliveryHoursOpen;
         dormOpt.textContent = deliveryHoursOpen
-          ? "פנימייה / קומה 3 (מינימום 10 ₪)"
+          ? "פנימייה / קומה 3 (מינימום 15 ₪)"
           : "פנימייה / קומה 3 (משלוחים סגורים 00:15–09:00)";
       }
 
@@ -1473,7 +1473,7 @@
         campusOpt.disabled = !campusAllowed;
         if (!deliveryHoursOpen) campusOpt.textContent = "מתחם הישיבה עד המכללה (משלוחים סגורים 00:15–09:00)";
         else if (!sheetCampusDeliveryEnabled) campusOpt.textContent = "מתחם הישיבה עד המכללה (מושהה זמנית)";
-        else campusOpt.textContent = "מתחם הישיבה עד המכללה (מינימום 20 ₪)";
+        else campusOpt.textContent = "מתחם הישיבה עד המכללה (מינימום 25 ₪)";
       }
 
       if (locSelect.options[locSelect.selectedIndex]?.disabled) {
@@ -2773,5 +2773,4 @@
     fetchCombosFromSheet();
   </script>
 </body>
-</html> 
-
+</html>
