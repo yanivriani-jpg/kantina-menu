@@ -1073,7 +1073,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v10";
+    const APP_VERSION = "v11";
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY1UHLfw3bhrr-WEqDAbKrr_0zPbU66ZBy13rUnf0svZQLEp2ywmC7eifiA4wbQ01GL3hvBz3NRwZR/pub?gid=0&single=true&output=csv";
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKt5ES69uwoy2IVbqiYg3Lk3CKqEEBvnXXFkprbhEovUE2Q_aNAMqoiu-erhXpJF0i/exec";
     const WHATSAPP_PHONE = "972545869993";
@@ -1607,16 +1607,19 @@
 
     function resolveComboProducts(combo) {
       const matched = [];
+      const allocatedById = new Map();
+
       for (const term of combo.matchers) {
-        const found = products.find(p =>
-          p.inStock &&
-          p.name.toLowerCase().includes(term.toLowerCase()) &&
-          !matched.some(m => m.id === p.id)
-        );
+        const t = String(term || "").trim().toLowerCase();
+        const found = products.find(p => {
+          if (!p.inStock || !p.name.toLowerCase().includes(t)) return false;
+          const cartQty = cart[p.id] || 0;
+          const comboAlloc = allocatedById.get(p.id) || 0;
+          return p.stockQty === null || (cartQty + comboAlloc + 1) <= p.stockQty;
+        });
         if (!found) return null;
-        const currentQty = cart[found.id] || 0;
-        if (found.stockQty !== null && currentQty + 1 > found.stockQty) return null;
         matched.push(found);
+        allocatedById.set(found.id, (allocatedById.get(found.id) || 0) + 1);
       }
       return matched;
     }
