@@ -1,2678 +1,2777 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-‏<head>
-‏  <meta charset="UTF-8" />
-‏  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-‏  <meta name="format-detection" content="telephone=no" />
-‏  <meta name="theme-color" content="#0b1120" />
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#0b1120" />
 
-  <!-- הגדרות PWA, אייקון ולוגו למסך הבית -->
-‏  <meta name="apple-mobile-web-app-capable" content="yes" />
-‏  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-‏  <meta name="apple-mobile-web-app-title" content="קנטינה קומה 3" />
-‏  <link rel="icon" type="image/png" href="icon.png" />
-‏  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
-‏  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="קנטינה קומה 3" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
 
-‏  <title>קנטינה קומה 3</title>
-‏  <style>
-‏    :root {
-‏      --bg: #f6f7f9;
-‏      --surface: #ffffff;
-‏      --surface-2: #f1f3f6;
-‏      --text: #111827;
-‏      --muted: #6b7280;
-‏      --primary: #2563eb;
-‏      --accent: #15803d;
-‏      --bit: #0284c7;
-‏      --warn: #d97706;
-‏      --danger: #dc2626;
-‏      --border: rgba(17, 24, 39, 0.08);
-‏      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  <title>קנטינה קומה 3</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #f1f3f6;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --accent: #15803d;
+      --bit: #0284c7;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --border: rgba(17, 24, 39, 0.08);
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
 
-‏    body.dark {
-‏      --bg: #0b1120;
-‏      --surface: #131c31;
-‏      --surface-2: #1e293b;
-‏      --text: #f8fafc;
-‏      --muted: #94a3b8;
-‏      --primary: #3b82f6;
-‏      --accent: #22c55e;
-‏      --bit: #7dd3fc;
-‏      --warn: #fbbf24;
-‏      --danger: #f87171;
-‏      --border: rgba(248, 250, 252, 0.12);
-‏      --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    body.dark {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --accent: #22c55e;
+      --bit: #7dd3fc;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --border: rgba(248, 250, 252, 0.12);
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     }
 
     * {
-‏      box-sizing: border-box;
-‏      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-‏      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
-‏    body {
-‏      margin: 0;
-‏      background: var(--bg);
-‏      color: var(--text);
-‏      padding-bottom: 148px;
-‏      transition: background 0.2s, color 0.2s;
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 148px;
+      transition: background 0.2s, color 0.2s;
     }
 
-‏    header {
-‏      position: sticky;
-‏      top: 0;
-‏      z-index: 20;
-‏      background: color-mix(in srgb, var(--surface) 92%, transparent);
-‏      backdrop-filter: blur(10px);
-‏      border-bottom: 1px solid var(--border);
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
 
-‏    .header-inner {
-‏      max-width: 720px;
-‏      margin: 0 auto;
-‏      padding: 12px 16px;
-‏      display: flex;
-‏      align-items: center;
-‏      justify-content: space-between;
-‏      gap: 12px;
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-‏    .logo-title-group {
-‏      display: flex;
-‏      align-items: center;
-‏      gap: 10px;
-‏      min-width: 0;
+    .logo-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
 
-‏    .header-logo {
-‏      width: 44px;
-‏      height: 44px;
-‏      border-radius: 10px;
-‏      object-fit: cover;
-‏      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-‏      border: 1px solid var(--border);
-‏      flex-shrink: 0;
+    .header-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
-‏    h1 {
-‏      margin: 0;
-‏      font-size: 1.15rem;
-‏      font-weight: 800;
-‏      letter-spacing: -0.01em;
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
     }
 
-‏    .subtitle {
-‏      margin: 2px 0 0;
-‏      font-size: 0.78rem;
-‏      color: var(--muted);
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
     }
 
-‏    .sync-row {
-‏      display: flex;
-‏      align-items: center;
-‏      gap: 8px;
-‏      margin-top: 2px;
-‏      flex-wrap: wrap;
+    .sync-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+      flex-wrap: wrap;
     }
 
-‏    .sync-tag {
-‏      font-size: 0.72rem;
-‏      color: var(--muted);
+    .sync-tag {
+      font-size: 0.72rem;
+      color: var(--muted);
     }
 
-‏    .store-pill {
-‏      font-size: 0.7rem;
-‏      font-weight: 800;
-‏      padding: 2px 8px;
-‏      border-radius: 999px;
-‏      background: color-mix(in srgb, var(--accent) 18%, transparent);
-‏      color: var(--accent);
+    .store-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      color: var(--accent);
     }
 
-‏    .store-pill.closed {
-‏      background: color-mix(in srgb, var(--danger) 18%, transparent);
-‏      color: var(--danger);
+    .store-pill.closed {
+      background: color-mix(in srgb, var(--danger) 18%, transparent);
+      color: var(--danger);
+    }
+
+    .store-pill.preorder {
+      background: color-mix(in srgb, var(--warn) 18%, transparent);
+      color: var(--warn);
     }
 
-‏    .store-pill.preorder {
-‏      background: color-mix(in srgb, var(--warn) 18%, transparent);
-‏      color: var(--warn);
-    }
-
-‏    .icon-btn {
-‏      width: 36px;
-‏      height: 36px;
-‏      border-radius: 10px;
-‏      border: 1px solid var(--border);
-‏      background: var(--surface-2);
-‏      color: var(--text);
-‏      font-size: 0.95rem;
-‏      cursor: pointer;
-‏      display: inline-flex;
-‏      align-items: center;
-‏      justify-content: center;
-‏      flex-shrink: 0;
-    }
-
-‏    .icon-btn.spinning {
-‏      animation: spin 0.7s linear infinite;
-    }
-
-‏    @keyframes spin {
-‏      to { transform: rotate(360deg); }
-    }
-
-‏    .container {
-‏      max-width: 720px;
-‏      margin: 0 auto;
-‏      padding: 14px 16px 0;
-    }
-
-‏    .pwa-banner {
-‏      display: none;
-‏      margin-bottom: 10px;
-‏      padding: 10px 12px;
-‏      border-radius: 12px;
-‏      background: color-mix(in srgb, var(--primary) 13%, var(--surface));
-‏      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
-‏      font-size: 0.82rem;
-‏      line-height: 1.4;
-‏      align-items: center;
-‏      justify-content: space-between;
-‏      gap: 10px;
-    }
-
-‏    .pwa-banner.visible {
-‏      display: flex;
-    }
-
-‏    .pwa-text strong {
-‏      display: block;
-‏      font-size: 0.85rem;
-‏      margin-bottom: 2px;
-    }
-
-‏    .pwa-actions {
-‏      display: flex;
-‏      align-items: center;
-‏      gap: 6px;
-‏      flex-shrink: 0;
-    }
-
-‏    .pwa-install-btn {
-‏      display: none;
-‏      border: none;
-‏      border-radius: 8px;
-‏      padding: 6px 10px;
-‏      background: var(--primary);
-‏      color: #fff;
-‏      font-size: 0.78rem;
-‏      font-weight: 700;
-‏      cursor: pointer;
-‏      white-space: nowrap;
-    }
-
-‏    .pwa-install-btn.visible {
-‏      display: inline-flex;
-    }
-
-‏    .pwa-close {
-‏      border: none;
-‏      background: transparent;
-‏      color: var(--muted);
-‏      font-size: 1.15rem;
-‏      cursor: pointer;
-‏      padding: 2px 6px;
-‏      line-height: 1;
-    }
-
-‏    .update-banner {
-‏      display: none;
-‏      margin-bottom: 10px;
-‏      padding: 10px 13px;
-‏      border-radius: 12px;
-‏      background: color-mix(in srgb, var(--accent) 16%, var(--surface));
-‏      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-‏      font-size: 0.84rem;
-‏      font-weight: 700;
-‏      align-items: center;
-‏      justify-content: space-between;
-‏      gap: 10px;
-    }
-
-‏    .update-banner.visible {
-‏      display: flex;
-    }
-
-‏    .update-btn {
-‏      border: none;
-‏      border-radius: 8px;
-‏      padding: 6px 11px;
-‏      background: var(--accent);
-‏      color: #fff;
-‏      font-size: 0.8rem;
-‏      font-weight: 800;
-‏      cursor: pointer;
-‏      white-space: nowrap;
-    }
-
-‏    .closed-banner,
-‏    .alert-banner {
-‏      display: none;
-‏      margin-bottom: 10px;
-‏      padding: 10px 13px;
-‏      border-radius: 12px;
-‏      font-size: 0.85rem;
-‏      font-weight: 600;
-‏      text-align: center;
-    }
-
-‏    .closed-banner {
-‏      background: color-mix(in srgb, var(--warn) 14%, transparent);
-‏      border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
-‏      color: var(--text);
-    }
-
-‏    .alert-banner {
-‏      background: color-mix(in srgb, var(--danger) 15%, transparent);
-‏      border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
-‏      color: var(--text);
-‏      font-weight: 700;
-    }
-
-‏    .closed-banner.visible,
-‏    .alert-banner.visible {
-‏      display: block;
-    }
-
-‏    .search-wrap {
-‏      position: relative;
-‏      margin-bottom: 10px;
-    }
-
-‏    .search-input {
-‏      width: 100%;
-‏      padding: 10px 14px 10px 36px;
-‏      border-radius: 12px;
-‏      border: 1px solid var(--border);
-‏      background: var(--surface);
-‏      color: var(--text);
-‏      font-size: 0.92rem;
-‏      box-shadow: var(--shadow);
-‏      outline: none;
-    }
-
-‏    .search-input:focus {
-‏      border-color: var(--primary);
-    }
-
-‏    .search-clear {
-‏      position: absolute;
-‏      left: 8px;
-‏      top: 50%;
-‏      transform: translateY(-50%);
-‏      border: none;
-‏      background: transparent;
-‏      color: var(--muted);
-‏      font-size: 1.15rem;
-‏      cursor: pointer;
-‏      display: none;
-‏      padding: 2px 6px;
-    }
-
-‏    .search-clear.visible {
-‏      display: block;
-    }
-
-‏    .strip-row {
-‏      display: flex;
-‏      align-items: center;
-‏      gap: 8px;
-‏      overflow-x: auto;
-‏      padding-bottom: 6px;
-‏      margin-bottom: 10px;
-‏      scrollbar-width: none;
-    }
-
-‏    .strip-row::-webkit-scrollbar {
-‏      display: none;
-    }
-
-‏    .combos-row {
-‏      display: flex;
-‏      align-items: center;
-‏      gap: 8px;
-‏      overflow-x: auto;
-‏      padding-bottom: 6px;
-‏      margin-bottom: 12px;
-‏      scrollbar-width: none;
-    }
-
-‏    .combos-row::-webkit-scrollbar {
-‏      display: none;
-    }
-
-‏    .combo-btn {
-‏      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
-‏      border-radius: 12px;
-‏      padding: 7px 12px;
-‏      background: color-mix(in srgb, var(--primary) 11%, var(--surface));
-‏      color: var(--text);
-‏      font-size: 0.82rem;
-‏      font-weight: 700;
-‏      cursor: pointer;
-‏      white-space: nowrap;
-‏      display: inline-flex;
-‏      align-items: center;
-‏      gap: 6px;
-    }
-
-‏    .combo-btn:disabled {
-‏      opacity: 0.45;
-‏      cursor: not-allowed;
-    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-btn.spinning {
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 16px 0;
+    }
+
+    .pwa-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--primary) 13%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      font-size: 0.82rem;
+      line-height: 1.4;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pwa-banner.visible { display: flex; }
+
+    .pwa-text strong {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 2px;
+    }
+
+    .pwa-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pwa-install-btn {
+      display: none;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pwa-install-btn.visible { display: inline-flex; }
+
+    .pwa-close {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.15rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      line-height: 1;
+    }
+
+    .update-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      font-size: 0.84rem;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .update-banner.visible { display: flex; }
+
+    .update-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 11px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .closed-banner,
+    .alert-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .closed-banner {
+      background: color-mix(in srgb, var(--warn) 14%, transparent);
+      border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+      color: var(--text);
+    }
+
+    .alert-banner {
+      background: color-mix(in srgb, var(--danger) 15%, transparent);
+      border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .closed-banner.visible,
+    .alert-banner.visible { display: block; }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      box-shadow: var(--shadow);
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--primary); }
+
+    .search-clear {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: none;
+      padding: 2px 6px;
+    }
+
+    .search-clear.visible { display: block; }
+
+    .strip-row,
+    .combos-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .strip-row::-webkit-scrollbar,
+    .combos-row::-webkit-scrollbar { display: none; }
+
+    .combo-btn {
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      border-radius: 12px;
+      padding: 7px 12px;
+      background: color-mix(in srgb, var(--primary) 11%, var(--surface));
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .combo-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .combo-price {
+      font-size: 0.76rem;
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .chip {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
 
-‏    .combo-price {
-‏      font-size: 0.76rem;
-‏      color: var(--accent);
-‏      font-weight: 800;
+    .chip.active {
+      background: var(--text);
+      color: var(--surface);
+    }
+
+    .chip.avail {
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      color: var(--accent);
     }
+
+    .chip.avail.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
 
-‏    .chip {
-‏      border: none;
-‏      border-radius: 999px;
-‏      padding: 7px 14px;
-‏      background: var(--surface-2);
-‏      color: var(--text);
-‏      font-size: 0.86rem;
-‏      font-weight: 600;
-‏      cursor: pointer;
-‏      white-space: nowrap;
+    .chip.tagged {
+      display: none;
+      border: 1px solid color-mix(in srgb, var(--warn) 48%, transparent);
+      background: color-mix(in srgb, var(--warn) 14%, transparent);
+      color: var(--warn);
     }
 
-‏    .chip.active {
-‏      background: var(--text);
-‏      color: var(--surface);
+    .chip.tagged.visible {
+      display: inline-flex;
+      align-items: center;
     }
 
-‏    .chip.avail {
-‏      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-‏      background: color-mix(in srgb, var(--accent) 12%, transparent);
-‏      color: var(--accent);
+    .chip.tagged.active {
+      background: var(--warn);
+      color: #111827;
+      border-color: var(--warn);
     }
 
-‏    .chip.avail.active {
-‏      background: var(--accent);
-‏      color: #fff;
-‏      border-color: var(--accent);
+    .reorder-pill {
+      display: none;
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      border-radius: 999px;
+      padding: 6px 12px;
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: #93c5fd;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
-‏    .chip.tagged {
-‏      display: none;
-‏      border: 1px solid color-mix(in srgb, var(--warn) 48%, transparent);
-‏      background: color-mix(in srgb, var(--warn) 14%, transparent);
-‏      color: var(--warn);
+    body:not(.dark) .reorder-pill { color: var(--primary); }
+    .reorder-pill.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
-‏    .chip.tagged.visible {
-‏      display: inline-flex;
-‏      align-items: center;
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
     }
 
-‏    .chip.tagged.active {
-‏      background: var(--warn);
-‏      color: #111827;
-‏      border-color: var(--warn);
+    @media (min-width: 540px) {
+      .menu-grid { grid-template-columns: 1fr 1fr; }
     }
 
-‏    .reorder-pill {
-‏      display: none;
-‏      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
-‏      border-radius: 999px;
-‏      padding: 6px 12px;
-‏      background: color-mix(in srgb, var(--primary) 14%, transparent);
-‏      color: #93c5fd;
-‏      font-size: 0.82rem;
-‏      font-weight: 700;
-‏      cursor: pointer;
-‏      white-space: nowrap;
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
     }
 
-‏    body:not(.dark) .reorder-pill {
-‏      color: var(--primary);
-    }
-
-‏    .reorder-pill.visible {
-‏      display: inline-flex;
-‏      align-items: center;
-‏      gap: 4px;
-    }
-
-‏    .menu-grid {
-‏      display: grid;
-‏      grid-template-columns: 1fr;
-‏      gap: 8px;
-    }
-
-‏    @media (min-width: 540px) {
-‏      .menu-grid {
-‏        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-‏    .item-card {
-‏      background: var(--surface);
-‏      border: 1px solid var(--border);
-‏      border-radius: 14px;
-‏      padding: 11px 13px;
-‏      display: flex;
-‏      align-items: center;
-‏      justify-content: space-between;
-‏      gap: 10px;
-‏      box-shadow: var(--shadow);
-    }
-
-‏    .item-card.out-of-stock {
-‏      opacity: 0.5;
-    }
-
-‏    .item-info {
-‏      display: flex;
-‏      align-items: center;
-‏      gap: 10px;
-‏      min-width: 0;
-    }
-
-‏    .emoji {
-‏      font-size: 1.55rem;
-‏      line-height: 1;
-‏      flex-shrink: 0;
-    }
-
-‏    .item-name-row {
-‏      display: flex;
-‏      align-items: center;
-‏      gap: 6px;
-‏      min-width: 0;
-    }
-
-‏    .item-name {
-‏      font-weight: 700;
-‏      font-size: 0.95rem;
-‏      white-space: nowrap;
-‏      overflow: hidden;
-‏      text-overflow: ellipsis;
-    }
-
-‏    .tag-pill {
-‏      font-size: 0.68rem;
-‏      font-weight: 800;
-‏      padding: 1px 6px;
-‏      border-radius: 999px;
-‏      white-space: nowrap;
-‏      flex-shrink: 0;
-    }
-
-‏    .tag-pill.hot {
-‏      background: color-mix(in srgb, #f97316 20%, transparent);
-‏      color: #fb923c;
-    }
+    .item-card.out-of-stock { opacity: 0.5; }
 
-‏    .tag-pill.new {
-‏      background: color-mix(in srgb, var(--primary) 20%, transparent);
-‏      color: #60a5fa;
+    .item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
 
-‏    .tag-pill.sale {
-‏      background: color-mix(in srgb, var(--accent) 20%, transparent);
-‏      color: var(--accent);
+    .emoji {
+      font-size: 1.55rem;
+      line-height: 1;
+      flex-shrink: 0;
     }
 
-‏    body:not(.dark) .tag-pill.hot { color: #c2410c; }
-‏    body:not(.dark) .tag-pill.new { color: #1d4ed8; }
-
-‏    .item-meta {
-‏      font-size: 0.82rem;
-‏      color: var(--muted);
-‏      margin-top: 2px;
-‏      display: flex;
-‏      align-items: center;
-‏      gap: 6px;
-‏      flex-wrap: wrap;
-    }
-
-‏    .badge-out {
-‏      color: var(--danger);
-‏      font-size: 0.72rem;
-‏      font-weight: 700;
-    }
-
-‏    .badge-low {
-‏      color: var(--warn);
-‏      font-size: 0.72rem;
-‏      font-weight: 700;
-    }
-
-‏    .badge-exact-btn {
-‏      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-‏      background: color-mix(in srgb, var(--accent) 16%, transparent);
-‏      color: var(--accent);
-‏      font-size: 0.72rem;
-‏      font-weight: 800;
-‏      padding: 2px 7px;
-‏      border-radius: 999px;
-‏      cursor: pointer;
-    }
-
-‏    .badge-exact-btn:active {
-‏      transform: scale(0.96);
-    }
-
-‏    .badge-left {
-‏      color: #93c5fd;
-‏      font-size: 0.72rem;
-‏      font-weight: 700;
+    .item-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
     }
 
-‏    body:not(.dark) .badge-left {
-‏      color: var(--primary);
+    .item-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-‏    .qty-controls {
-‏      display: flex;
-‏      align-items: center;
-‏      gap: 6px;
-‏      flex-shrink: 0;
+    .tag-pill {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
-‏    .qty-btn {
-‏      width: 30px;
-‏      height: 30px;
-‏      border-radius: 9px;
-‏      border: none;
-‏      background: var(--primary);
-‏      color: #fff;
-‏      font-size: 1.05rem;
-‏      font-weight: 700;
-‏      cursor: pointer;
+    .tag-pill.hot {
+      background: color-mix(in srgb, #f97316 20%, transparent);
+      color: #fb923c;
     }
 
-‏    .qty-btn.minus {
-‏      background: var(--surface-2);
-‏      color: var(--text);
+    .tag-pill.new {
+      background: color-mix(in srgb, var(--primary) 20%, transparent);
+      color: #60a5fa;
     }
 
-‏    .qty-btn:disabled {
-‏      opacity: 0.35;
-‏      cursor: not-allowed;
+    .tag-pill.sale {
+      background: color-mix(in srgb, var(--accent) 20%, transparent);
+      color: var(--accent);
     }
 
-‏    .qty-val {
-‏      min-width: 18px;
-‏      text-align: center;
-‏      font-weight: 700;
-‏      font-size: 0.92rem;
-    }
-
-‏    .checkout {
-‏      margin-top: 16px;
-‏      background: var(--surface);
-‏      border: 1px solid var(--border);
-‏      border-radius: 16px;
-‏      padding: 14px;
-‏      box-shadow: var(--shadow);
-‏      display: flex;
-‏      flex-direction: column;
-‏      gap: 10px;
-    }
+    body:not(.dark) .tag-pill.hot { color: #c2410c; }
+    body:not(.dark) .tag-pill.new { color: #1d4ed8; }
 
-‏    .checkout select,
-‏    .checkout input {
-‏      width: 100%;
-‏      padding: 10px 12px;
-‏      border-radius: 11px;
-‏      border: 1px solid var(--border);
-‏      background: var(--surface-2);
-‏      color: var(--text);
-‏      font-size: 0.9rem;
-‏      outline: none;
+    .item-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
-‏    .zone-hint {
-‏      font-size: 0.8rem;
-‏      font-weight: 600;
-‏      padding: 8px 11px;
-‏      border-radius: 10px;
-‏      background: var(--surface-2);
-‏      color: var(--muted);
-‏      line-height: 1.35;
+    .badge-out {
+      color: var(--danger);
+      font-size: 0.72rem;
+      font-weight: 700;
     }
 
-‏    .zone-hint.warn {
-‏      background: color-mix(in srgb, var(--warn) 16%, transparent);
-‏      border: 1px solid color-mix(in srgb, var(--warn) 38%, transparent);
-‏      color: var(--text);
+    .badge-low {
+      color: var(--warn);
+      font-size: 0.72rem;
+      font-weight: 700;
     }
 
-‏    .zone-hint.danger {
-‏      background: color-mix(in srgb, var(--danger) 15%, transparent);
-‏      border: 1px solid color-mix(in srgb, var(--danger) 38%, transparent);
-‏      color: var(--text);
+    .badge-exact-btn {
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      cursor: pointer;
     }
 
-‏    .room-row {
-‏      display: flex;
-‏      gap: 8px;
-‏      align-items: center;
+    .badge-left {
+      color: #93c5fd;
+      font-size: 0.72rem;
+      font-weight: 700;
     }
 
-‏    .room-btn {
-‏      border: 1px solid var(--border);
-‏      background: var(--surface-2);
-‏      color: var(--text);
-‏      border-radius: 11px;
-‏      padding: 10px 11px;
-‏      font-size: 0.8rem;
-‏      font-weight: 700;
-‏      cursor: pointer;
-‏      white-space: nowrap;
-    }
-
-‏    .room-btn.saved {
-‏      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-‏      background: color-mix(in srgb, var(--accent) 16%, transparent);
-‏      color: var(--accent);
-    }
+    body:not(.dark) .badge-left { color: var(--primary); }
 
-‏    .room-clear-btn {
-‏      display: none;
-‏      border: 1px solid var(--border);
-‏      background: var(--surface-2);
-‏      color: var(--muted);
-‏      border-radius: 11px;
-‏      padding: 10px 10px;
-‏      font-size: 0.8rem;
-‏      font-weight: 700;
-‏      cursor: pointer;
-‏      white-space: nowrap;
+    .qty-controls {
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
-‏    .room-clear-btn.visible {
-‏      display: inline-flex;
-‏      align-items: center;
-‏      justify-content: center;
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-‏    .row-2 {
-‏      display: grid;
-‏      grid-template-columns: 1fr 1fr;
-‏      gap: 8px;
+    .qty-btn.minus {
+      background: var(--surface-2);
+      color: var(--text);
     }
 
-‏    .seg-btn {
-‏      border: 1px solid var(--border);
-‏      background: var(--surface-2);
-‏      color: var(--text);
-‏      border-radius: 11px;
-‏      padding: 9px;
-‏      font-size: 0.9rem;
-‏      font-weight: 700;
-‏      cursor: pointer;
+    .qty-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
     }
 
-‏    .seg-btn.active {
-‏      background: color-mix(in srgb, var(--primary) 18%, transparent);
-‏      border-color: var(--primary);
-‏      color: #93c5fd;
+    .qty-val {
+      min-width: 18px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.92rem;
     }
 
-‏    body:not(.dark) .seg-btn.active {
-‏      color: var(--primary);
+    .checkout {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-‏    .bit-line {
-‏      display: none;
-‏      align-items: center;
-‏      justify-content: space-between;
-‏      gap: 8px;
-‏      flex-wrap: wrap;
-‏      padding: 10px 12px;
-‏      border-radius: 11px;
-‏      background: color-mix(in srgb, var(--bit) 11%, transparent);
-‏      border: 1px solid color-mix(in srgb, var(--bit) 25%, transparent);
-‏      font-size: 0.86rem;
+    .checkout select,
+    .checkout input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
     }
 
-‏    .bit-line.visible {
-‏      display: flex;
+    .zone-hint {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--muted);
+      line-height: 1.35;
     }
 
-‏    body.dark .bit-line {
-‏      background: rgba(56, 189, 248, 0.16);
-‏      border: 1px solid rgba(125, 211, 252, 0.35);
-‏      color: #e0f2fe;
+    .zone-hint.warn {
+      background: color-mix(in srgb, var(--warn) 16%, transparent);
+      border: 1px solid color-mix(in srgb, var(--warn) 38%, transparent);
+      color: var(--text);
     }
 
-‏    .bit-line,
-‏    .bit-line strong,
-‏    .bit-line a,
-‏    body.dark .bit-line,
-‏    body.dark .bit-line strong,
-‏    body.dark .bit-line a {
-‏      color: #f0f9ff !important;
-‏      -webkit-text-fill-color: #f0f9ff !important;
-‏      text-decoration: none !important;
+    .zone-hint.danger {
+      background: color-mix(in srgb, var(--danger) 15%, transparent);
+      border: 1px solid color-mix(in srgb, var(--danger) 38%, transparent);
+      color: var(--text);
     }
 
-‏    .bit-line strong[dir="ltr"],
-‏    body.dark .bit-line strong[dir="ltr"] {
-‏      color: #7dd3fc !important;
-‏      -webkit-text-fill-color: #7dd3fc !important;
+    .room-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
     }
 
-‏    .cash-line {
-‏      display: none;
-‏      flex-direction: column;
-‏      gap: 6px;
-‏      padding: 9px 12px;
-‏      border-radius: 11px;
-‏      background: var(--surface-2);
-‏      font-size: 0.84rem;
+    .room-btn,
+    .room-clear-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
-‏    .cash-line.visible {
-‏      display: flex;
+    .room-btn.saved {
+      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: var(--accent);
     }
 
-‏    .cash-pills {
-‏      display: flex;
-‏      gap: 6px;
-‏      flex-wrap: wrap;
+    .room-clear-btn { display: none; color: var(--muted); }
+    .room-clear-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
-‏    .cash-pill {
-‏      border: 1px solid var(--border);
-‏      background: var(--surface);
-‏      color: var(--text);
-‏      border-radius: 8px;
-‏      padding: 6px 10px;
-‏      font-size: 0.8rem;
-‏      font-weight: 700;
-‏      cursor: pointer;
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
-‏    .cash-pill.active {
-‏      border-color: var(--primary);
-‏      background: color-mix(in srgb, var(--primary) 18%, transparent);
-‏      color: #93c5fd;
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-‏    body:not(.dark) .cash-pill.active {
-‏      color: var(--primary);
+    .seg-btn.active {
+      background: color-mix(in srgb, var(--primary) 18%, transparent);
+      border-color: var(--primary);
+      color: #93c5fd;
     }
 
-‏    .bit-actions {
-‏      display: flex;
-‏      gap: 6px;
-‏      flex-wrap: wrap;
-    }
+    body:not(.dark) .seg-btn.active { color: var(--primary); }
 
-‏    .mini-btn {
-‏      border: none;
-‏      border-radius: 8px;
-‏      padding: 6px 10px;
-‏      font-size: 0.8rem;
-‏      font-weight: 700;
-‏      cursor: pointer;
-‏      text-decoration: none;
+    .bit-line {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--bit) 11%, transparent);
+      border: 1px solid color-mix(in srgb, var(--bit) 25%, transparent);
+      font-size: 0.86rem;
     }
 
-‏    .mini-btn.bit {
-‏      background: #0ea5e9;
-‏      color: #ffffff !important;
-‏      -webkit-text-fill-color: #ffffff !important;
-    }
+    .bit-line.visible { display: flex; }
 
-‏    .mini-btn.ghost {
-‏      background: var(--surface-2);
-‏      color: var(--text);
+    body.dark .bit-line {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #e0f2fe;
     }
 
-‏    body.dark .mini-btn.ghost {
-‏      background: #273549;
-‏      color: #f8fafc !important;
-‏      -webkit-text-fill-color: #f8fafc !important;
-‏      border: 1px solid rgba(248, 250, 252, 0.14);
+    .bit-line,
+    .bit-line strong,
+    .bit-line a,
+    body.dark .bit-line,
+    body.dark .bit-line strong,
+    body.dark .bit-line a {
+      color: #f0f9ff !important;
+      -webkit-text-fill-color: #f0f9ff !important;
+      text-decoration: none !important;
     }
 
-‏    .status-box {
-‏      background: var(--surface);
-‏      border: 1px solid var(--border);
-‏      border-radius: 14px;
-‏      padding: 20px;
-‏      text-align: center;
-‏      color: var(--muted);
-‏      font-size: 0.92rem;
+    .cash-line {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      font-size: 0.84rem;
     }
 
-‏    .cart-bar {
-‏      position: fixed;
-‏      bottom: 0;
-‏      left: 0;
-‏      right: 0;
-‏      z-index: 30;
-‏      background: color-mix(in srgb, var(--surface) 95%, transparent);
-‏      backdrop-filter: blur(12px);
-‏      border-top: 1px solid var(--border);
-‏      padding: 8px 16px 12px;
-    }
+    .cash-line.visible { display: flex; }
 
-‏    .cart-inner {
-‏      max-width: 720px;
-‏      margin: 0 auto;
+    .cash-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
-‏    .progress-track {
-‏      height: 3px;
-‏      background: var(--surface-2);
-‏      border-radius: 999px;
-‏      overflow: hidden;
-‏      margin-bottom: 8px;
+    .cash-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-‏    .progress-fill {
-‏      height: 100%;
-‏      width: 0%;
-‏      background: var(--danger);
-‏      transition: width 0.2s, background 0.2s;
+    .cash-pill.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 18%, transparent);
+      color: #93c5fd;
     }
 
-‏    .progress-fill.ok {
-‏      background: var(--accent);
-    }
+    body:not(.dark) .cash-pill.active { color: var(--primary); }
 
-‏    .cart-meta {
-‏      display: flex;
-‏      justify-content: space-between;
-‏      align-items: center;
-‏      gap: 8px;
-‏      margin-bottom: 8px;
-‏      font-size: 0.92rem;
-‏      font-weight: 700;
+    .bit-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
-‏    .min-label {
-‏      font-size: 0.78rem;
-‏      font-weight: 600;
-‏      color: var(--danger);
+    .mini-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
     }
 
-‏    .min-label.ok {
-‏      color: var(--accent);
+    .mini-btn.bit {
+      background: #0ea5e9;
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
     }
 
-‏    .cart-actions {
-‏      display: flex;
-‏      gap: 8px;
+    .mini-btn.ghost {
+      background: var(--surface-2);
+      color: var(--text);
     }
 
-‏    .btn-wa {
-‏      flex: 1;
-‏      border: none;
-‏      border-radius: 12px;
-‏      padding: 11px;
-‏      background: var(--accent);
-‏      color: #fff;
-‏      font-size: 0.95rem;
-‏      font-weight: 800;
-‏      cursor: pointer;
+    body.dark .mini-btn.ghost {
+      background: #273549;
+      color: #f8fafc !important;
+      -webkit-text-fill-color: #f8fafc !important;
+      border: 1px solid rgba(248, 250, 252, 0.14);
     }
 
-‏    .btn-wa:disabled {
-‏      opacity: 0.4;
-‏      cursor: not-allowed;
+    .status-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
     }
 
-‏    .btn-sec {
-‏      border: 1px solid var(--border);
-‏      border-radius: 12px;
-‏      padding: 11px 12px;
-‏      background: var(--surface-2);
-‏      color: var(--text);
-‏      font-size: 0.85rem;
-‏      font-weight: 700;
-‏      cursor: pointer;
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--surface) 95%, transparent);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 8px 16px 12px;
     }
 
-‏    .confirm-backdrop {
-‏      display: none;
-‏      position: fixed;
-‏      inset: 0;
-‏      z-index: 60;
-‏      background: rgba(2, 6, 23, 0.65);
-‏      backdrop-filter: blur(4px);
-‏      align-items: center;
-‏      justify-content: center;
-‏      padding: 16px;
+    .cart-inner {
+      max-width: 720px;
+      margin: 0 auto;
     }
 
-‏    .confirm-backdrop.visible {
-‏      display: flex;
+    .progress-track {
+      height: 3px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
     }
 
-‏    .confirm-card {
-‏      width: 100%;
-‏      max-width: 420px;
-‏      background: var(--surface);
-‏      border: 1px solid var(--border);
-‏      border-radius: 18px;
-‏      padding: 18px;
-‏      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-‏      display: flex;
-‏      flex-direction: column;
-‏      gap: 12px;
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--danger);
+      transition: width 0.2s, background 0.2s;
     }
 
-‏    .confirm-title {
-‏      margin: 0;
-‏      font-size: 1.05rem;
-‏      font-weight: 800;
-‏      color: var(--accent);
-    }
+    .progress-fill.ok { background: var(--accent); }
 
-‏    .confirm-summary {
-‏      background: var(--surface-2);
-‏      border-radius: 12px;
-‏      padding: 11px 12px;
-‏      font-size: 0.84rem;
-‏      line-height: 1.5;
-‏      white-space: pre-line;
-‏      max-height: 220px;
-‏      overflow-y: auto;
+    .cart-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
     }
 
-‏    .confirm-actions {
-‏      display: flex;
-‏      gap: 8px;
-‏      flex-wrap: wrap;
-    }
-‏  </style>
-‏</head>
-‏<body class="dark">
-‏  <header>
-‏    <div class="header-inner">
-‏      <div class="logo-title-group">
-‏        <img src="icon.png" alt="לוגו קנטינה קומה 3" class="header-logo" onerror="this.style.display='none'" />
-‏        <div>
-‏          <h1>קנטינה קומה 3</h1>
-‏          <p class="subtitle">איסוף ללא מינימום (עד 01:00) · משלוחים עד 00:15: פנימייה 10 ₪ · מתחם 20 ₪</p>
-‏          <div class="sync-row">
-‏            <span class="sync-tag" id="syncTag">מסנכרן מלאי...</span>
-‏            <span class="store-pill" id="storePill">טוען...</span>
-‏          </div>
-‏        </div>
-‏      </div>
-‏      <div style="display:flex; gap:6px;">
-‏        <button class="icon-btn" id="shareBtn" title="שתף קישור לקבוצות">📤</button>
-‏        <button class="icon-btn" id="refreshBtn" title="רענן">↻</button>
-‏        <button class="icon-btn" id="themeBtn" title="מצב תצוגה">☀️</button>
-‏      </div>
-‏    </div>
-‏  </header>
-
-‏  <main class="container">
-‏    <div class="pwa-banner" id="pwaBanner">
-‏      <div class="pwa-text">
-‏        <strong>📲 הוסף את קנטינה קומה 3 למסך הבית</strong>
-‏        <span id="pwaInstructions">גישה מהירה להזמנות בלי לחפש את הקישור כל פעם.</span>
-‏      </div>
-‏      <div class="pwa-actions">
-‏        <button type="button" class="pwa-install-btn" id="pwaInstallBtn">התקן</button>
-‏        <button type="button" class="pwa-close" id="pwaCloseBtn" aria-label="סגור">×</button>
-‏      </div>
-‏    </div>
-
-‏    <div class="update-banner" id="updateBanner">
-‏      <span>✨ גרסה חדשה של קנטינה קומה 3 מוכנה</span>
-‏      <button type="button" class="update-btn" id="updateReloadBtn">רענן לגרסה החדשה</button>
-‏    </div>
-
-‏    <div class="alert-banner" id="alertBanner"></div>
-‏    <div class="closed-banner" id="closedBanner"></div>
-
-‏    <div class="search-wrap">
-‏      <input type="search" id="searchInput" class="search-input" placeholder="חיפוש מוצר..." />
-‏      <button type="button" class="search-clear" id="searchClear" aria-label="נקה חיפוש">×</button>
-‏    </div>
-
-‏    <div class="strip-row" id="stripRow">
-‏      <button type="button" class="reorder-pill" id="reorderBtn">↻ הזמן שוב</button>
-‏      <button type="button" class="chip avail" id="availableOnlyBtn">זמין עכשיו</button>
-‏      <button type="button" class="chip tagged" id="taggedOnlyBtn">🔥 מומלצים / מבצעים</button>
-‏      <div id="categoriesBar" style="display:contents;"></div>
-‏    </div>
-
-‏    <div class="combos-row" id="combosBar" aria-label="שילובים מהירים"></div>
-
-‏    <div id="menuContainer" class="status-box">טוען תפריט...</div>
-
-‏    <section class="checkout">
-‏      <select id="locationSelect">
-‏        <option value="pickup" data-min="0">הגעה לקנטינה (ללא מינימום · עד 01:00)</option>
-‏        <option value="dorm" data-min="10">פנימייה / קומה 3 (מינימום 10 ₪)</option>
-‏        <option value="campus" data-min="20">מתחם הישיבה עד המכללה (מינימום 20 ₪)</option>
-‏      </select>
-‏      <div class="zone-hint" id="zoneHint">בודק שעות פעילות לפי מסלול...</div>
-
-‏      <div class="row-2">
-‏        <button type="button" class="seg-btn active" data-payment="ביט">ביט</button>
-‏        <button type="button" class="seg-btn" data-payment="מזומן">מזומן</button>
-‏      </div>
-
-‏      <div class="bit-line visible" id="bitBox">
-‏        <span>ביט: <strong dir="ltr">054-5869993</strong> · <strong id="bitAmount">0</strong> ₪</span>
-‏        <div class="bit-actions">
-‏          <button type="button" class="mini-btn bit" id="bitCopyPhone">העתק מספר ביט</button>
-‏          <button type="button" class="mini-btn ghost" id="bitCopyLine">העתק שורת ביט</button>
-‏        </div>
-‏      </div>
-
-‏      <div class="cash-line" id="cashBox">
-‏        <span>צריך עודף?</span>
-‏        <div class="cash-pills">
-‏          <button type="button" class="cash-pill active" data-change="מדויק">מדויק</button>
-‏          <button type="button" class="cash-pill" data-change="עודף מ-20 ₪">מ-20 ₪</button>
-‏          <button type="button" class="cash-pill" data-change="עודף מ-50 ₪">מ-50 ₪</button>
-‏          <button type="button" class="cash-pill" data-change="עודף מ-100 ₪">מ-100 ₪</button>
-‏        </div>
-‏      </div>
-
-‏      <div class="room-row">
-‏        <input type="text" id="customerName" placeholder="שם וחדר" />
-‏        <button type="button" class="room-btn" id="myRoomBtn">שמור</button>
-‏        <button type="button" class="room-clear-btn" id="clearRoomBtn" title="מחק כתובת שמורה למסלול זה">×</button>
-‏      </div>
-
-‏      <input type="text" id="notes" placeholder="הערות (אופציונלי)" />
-‏    </section>
-‏  </main>
-
-‏  <div class="cart-bar">
-‏    <div class="cart-inner">
-‏      <div class="progress-track">
-‏        <div class="progress-fill" id="progressFill"></div>
-‏      </div>
-‏      <div class="cart-meta">
-‏        <span><span id="totalPrice">0</span> ₪ · <span id="totalCount">0</span> פריטים</span>
-‏        <span id="minStatus" class="min-label">בחר מוצר</span>
-‏      </div>
-‏      <div class="cart-actions">
-‏        <button class="btn-wa" id="whatsappBtn" disabled>שלח בוואטסאפ</button>
-‏        <button class="btn-sec" id="copyBtn">העתק</button>
-‏        <button class="btn-sec" id="clearBtn">נקה</button>
-‏      </div>
-‏    </div>
-‏  </div>
-
-‏  <div class="confirm-backdrop" id="confirmModal" role="dialog" aria-modal="true">
-‏    <div class="confirm-card">
-‏      <h2 class="confirm-title" id="confirmTitle">ההזמנה מוכנה לשליחה ✓</h2>
-‏      <div class="confirm-summary" id="confirmSummary"></div>
-‏      <div class="confirm-actions">
-‏        <a class="btn-wa" id="confirmWaLink" href="#" target="_top" rel="noopener" style="text-align:center;text-decoration:none;">פתח וואטסאפ</a>
-‏        <button type="button" class="mini-btn bit" id="confirmBitCopyBtn" style="padding:11px 14px;">העתק מספר ביט</button>
-‏        <button type="button" class="ghost mini-btn" id="confirmBitLineBtn" style="padding:11px 14px;">העתק שורת ביט</button>
-‏        <button type="button" class="btn-sec" id="confirmCloseBtn">סגור</button>
-‏      </div>
-‏    </div>
-‏  </div>
-
-‏  <div class="confirm-backdrop" id="shareModal" role="dialog" aria-modal="true">
-‏    <div class="confirm-card">
-‏      <h2 class="confirm-title" style="color:var(--primary);">שתף את קנטינה קומה 3 📤</h2>
-‏      <div class="confirm-summary" id="sharePreview"></div>
-‏      <div class="confirm-actions">
-‏        <a class="btn-wa" id="shareWaLink" href="#" target="_top" rel="noopener" style="text-align:center;text-decoration:none;">שלח בוואטסאפ</a>
-‏        <button type="button" class="btn-sec" id="shareCopyBtn">העתק קישור</button>
-‏        <button type="button" class="btn-sec" id="shareCloseBtn">סגור</button>
-‏      </div>
-‏    </div>
-‏  </div>
-
-‏  <script>
-‏    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY1UHLfw3bhrr-WEqDAbKrr_0zPbU66ZBy13rUnf0svZQLEp2ywmC7eifiA4wbQ01GL3hvBz3NRwZR/pub?gid=0&single=true&output=csv";
-‏    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKt5ES69uwoy2IVbqiYg3Lk3CKqEEBvnXXFkprbhEovUE2Q_aNAMqoiu-erhXpJF0i/exec";
-‏    const WHATSAPP_PHONE = "972545869993";
-‏    const BIT_PHONE_DISPLAY = "054-5869993";
-‏    const BIT_PHONE_RAW = "0545869993";
-‏    const CACHE_NAME_ACTIVE = "kantina-q3-v5";
-‏    const STORAGE_KEY = "kantina_q3_state_v3";
-‏    const LAST_ORDER_KEY = "kantina_q3_last_order_v1";
-‏    const STOCK_LOCKS_KEY = "kantina_q3_stock_locks_v1";
-‏    const THEME_KEY = "kantina_q3_theme_v1";
-‏    const MY_ROOM_KEY = "kantina_q3_my_room_v1";
-‏    const SAVED_ADDRESSES_KEY = "kantina_q3_addresses_by_zone_v1";
-‏    const PWA_DISMISS_KEY = "kantina_q3_pwa_dismissed_v1";
-‏    const AUTO_REFRESH_MS = 60000;
-‏    const CLOCK_TICK_MS = 1000;
-‏    const STOCK_LOCK_MS = 60 * 1000;
-
-‏    const TIME_ZONE = "Asia/Jerusalem";
-‏    const OPEN_MINUTES = 9 * 60;
-‏    const DELIVERY_CLOSE_MINUTES = 0 * 60 + 15;
-‏    const PICKUP_CLOSE_MINUTES = 1 * 60 + 0;
-
-‏    const QUICK_COMBOS = [
-‏      { id: "cola_kinder", label: "קולה + קינדר", matchers: ["קולה", "קינדר"] },
-‏      { id: "bamba_cola", label: "במבה + קולה", matchers: ["במבה", "קולה"] },
-‏      { id: "oreo_cake", label: "אוראו + מגולגלת", matchers: ["אוראו", "מגולגלת"] }
+    .min-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    .min-label.ok { color: var(--accent); }
+
+    .cart-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-wa {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 11px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-wa:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-sec {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .confirm-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .confirm-backdrop.visible { display: flex; }
+
+    .confirm-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .confirm-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .confirm-summary {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      white-space: pre-line;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body class="dark">
+  <header>
+    <div class="header-inner">
+      <div class="logo-title-group">
+        <img src="icon.png" alt="לוגו קנטינה קומה 3" class="header-logo" onerror="this.style.display='none'" />
+        <div>
+          <h1>קנטינה קומה 3</h1>
+          <p class="subtitle">איסוף ללא מינימום (עד 01:00) · משלוחים עד 00:15: פנימייה 10 ₪ · מתחם 20 ₪</p>
+          <div class="sync-row">
+            <span class="sync-tag" id="syncTag">מסנכרן מלאי...</span>
+            <span class="store-pill" id="storePill">טוען...</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="icon-btn" id="shareBtn" title="שתף קישור לקבוצות">📤</button>
+        <button class="icon-btn" id="refreshBtn" title="רענן">↻</button>
+        <button class="icon-btn" id="themeBtn" title="מצב תצוגה">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="pwa-banner" id="pwaBanner">
+      <div class="pwa-text">
+        <strong>📲 הוסף את קנטינה קומה 3 למסך הבית</strong>
+        <span id="pwaInstructions">גישה מהירה להזמנות בלי לחפש את הקישור כל פעם.</span>
+      </div>
+      <div class="pwa-actions">
+        <button type="button" class="pwa-install-btn" id="pwaInstallBtn">התקן</button>
+        <button type="button" class="pwa-close" id="pwaCloseBtn" aria-label="סגור">×</button>
+      </div>
+    </div>
+
+    <div class="update-banner" id="updateBanner">
+      <span>✨ גרסה חדשה של קנטינה קומה 3 מוכנה</span>
+      <button type="button" class="update-btn" id="updateReloadBtn">רענן לגרסה החדשה</button>
+    </div>
+
+    <div class="alert-banner" id="alertBanner"></div>
+    <div class="closed-banner" id="closedBanner"></div>
+
+    <div class="search-wrap">
+      <input type="search" id="searchInput" class="search-input" placeholder="חיפוש מוצר..." />
+      <button type="button" class="search-clear" id="searchClear" aria-label="נקה חיפוש">×</button>
+    </div>
+
+    <div class="strip-row" id="stripRow">
+      <button type="button" class="reorder-pill" id="reorderBtn">↻ הזמן שוב</button>
+      <button type="button" class="chip avail" id="availableOnlyBtn">זמין עכשיו</button>
+      <button type="button" class="chip tagged" id="taggedOnlyBtn">🔥 מומלצים / מבצעים</button>
+      <div id="categoriesBar" style="display:contents;"></div>
+    </div>
+
+    <div class="combos-row" id="combosBar" aria-label="שילובים מהירים"></div>
+
+    <div id="menuContainer" class="status-box">טוען תפריט...</div>
+
+    <section class="checkout">
+      <select id="locationSelect">
+        <option value="pickup" data-min="0">הגעה לקנטינה (ללא מינימום · עד 01:00)</option>
+        <option value="dorm" data-min="10">פנימייה / קומה 3 (מינימום 10 ₪)</option>
+        <option value="campus" data-min="20">מתחם הישיבה עד המכללה (מינימום 20 ₪)</option>
+      </select>
+      <div class="zone-hint" id="zoneHint">בודק שעות פעילות לפי מסלול...</div>
+
+      <div class="row-2">
+        <button type="button" class="seg-btn active" data-payment="ביט">ביט</button>
+        <button type="button" class="seg-btn" data-payment="מזומן">מזומן</button>
+      </div>
+
+      <div class="bit-line visible" id="bitBox">
+        <span>ביט: <strong dir="ltr">054-5869993</strong> · <strong id="bitAmount">0</strong> ₪</span>
+        <div class="bit-actions">
+          <button type="button" class="mini-btn bit" id="bitCopyPhone">העתק מספר ביט</button>
+          <button type="button" class="mini-btn ghost" id="bitCopyLine">העתק שורת ביט</button>
+        </div>
+      </div>
+
+      <div class="cash-line" id="cashBox">
+        <span>צריך עודף?</span>
+        <div class="cash-pills">
+          <button type="button" class="cash-pill active" data-change="מדויק">מדויק</button>
+          <button type="button" class="cash-pill" data-change="עודף מ-20 ₪">מ-20 ₪</button>
+          <button type="button" class="cash-pill" data-change="עודף מ-50 ₪">מ-50 ₪</button>
+          <button type="button" class="cash-pill" data-change="עודף מ-100 ₪">מ-100 ₪</button>
+        </div>
+      </div>
+
+      <div class="room-row">
+        <input type="text" id="customerName" placeholder="שם וחדר" />
+        <button type="button" class="room-btn" id="myRoomBtn">שמור</button>
+        <button type="button" class="room-clear-btn" id="clearRoomBtn" title="מחק כתובת שמורה למסלול זה">×</button>
+      </div>
+
+      <input type="text" id="notes" placeholder="הערות (אופציונלי)" />
+    </section>
+  </main>
+
+  <div class="cart-bar">
+    <div class="cart-inner">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="cart-meta">
+        <span><span id="totalPrice">0</span> ₪ · <span id="totalCount">0</span> פריטים</span>
+        <span id="minStatus" class="min-label">בחר מוצר</span>
+      </div>
+      <div class="cart-actions">
+        <button class="btn-wa" id="whatsappBtn" disabled>שלח בוואטסאפ</button>
+        <button class="btn-sec" id="copyBtn">העתק</button>
+        <button class="btn-sec" id="clearBtn">נקה</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confirm-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="confirm-card">
+      <h2 class="confirm-title" id="confirmTitle">ההזמנה מוכנה לשליחה ✓</h2>
+      <div class="confirm-summary" id="confirmSummary"></div>
+      <div class="zone-hint warn" id="confirmStockNote" style="display:none;"></div>
+      <div class="confirm-actions">
+        <a class="btn-wa" id="confirmWaLink" href="#" target="_top" rel="noopener" style="text-align:center;text-decoration:none;">פתח וואטסאפ</a>
+        <button type="button" class="mini-btn bit" id="confirmBitCopyBtn" style="padding:11px 14px;">העתק מספר ביט</button>
+        <button type="button" class="ghost mini-btn" id="confirmBitLineBtn" style="padding:11px 14px;">העתק שורת ביט</button>
+        <button type="button" class="btn-sec" id="confirmCloseBtn">סגור</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confirm-backdrop" id="shareModal" role="dialog" aria-modal="true">
+    <div class="confirm-card">
+      <h2 class="confirm-title" style="color:var(--primary);">שתף את קנטינה קומה 3 📤</h2>
+      <div class="confirm-summary" id="sharePreview"></div>
+      <div class="confirm-actions">
+        <a class="btn-wa" id="shareWaLink" href="#" target="_top" rel="noopener" style="text-align:center;text-decoration:none;">שלח בוואטסאפ</a>
+        <button type="button" class="btn-sec" id="shareCopyBtn">העתק קישור</button>
+        <button type="button" class="btn-sec" id="shareCloseBtn">סגור</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APP_VERSION = "v11";
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY1UHLfw3bhrr-WEqDAbKrr_0zPbU66ZBy13rUnf0svZQLEp2ywmC7eifiA4wbQ01GL3hvBz3NRwZR/pub?gid=0&single=true&output=csv";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKt5ES69uwoy2IVbqiYg3Lk3CKqEEBvnXXFkprbhEovUE2Q_aNAMqoiu-erhXpJF0i/exec";
+    const WHATSAPP_PHONE = "972545869993";
+    const BIT_PHONE_DISPLAY = "054-5869993";
+    const BIT_PHONE_RAW = "0545869993";
+    const CACHE_NAME_ACTIVE = `kantina-q3-${APP_VERSION}`;
+    const STORAGE_KEY = "kantina_q3_state_v3";
+    const LAST_ORDER_KEY = "kantina_q3_last_order_v1";
+    const STOCK_LOCKS_KEY = "kantina_q3_stock_locks_v1";
+    const THEME_KEY = "kantina_q3_theme_v1";
+    const MY_ROOM_KEY = "kantina_q3_my_room_v1";
+    const SAVED_ADDRESSES_KEY = "kantina_q3_addresses_by_zone_v1";
+    const PWA_DISMISS_KEY = "kantina_q3_pwa_dismissed_v1";
+    const AUTO_REFRESH_MS = 60000;
+    const CLOCK_TICK_MS = 1000;
+    const STOCK_LOCK_MS = 60 * 1000;
+
+    const TIME_ZONE = "Asia/Jerusalem";
+    const OPEN_MINUTES = 9 * 60;
+    const DELIVERY_CLOSE_MINUTES = 0 * 60 + 15;
+    const PICKUP_CLOSE_MINUTES = 1 * 60 + 0;
+
+    let activeCombos = [
+      { id: "cola_kinder", label: "קולה + קינדר", matchers: ["קולה", "קינדר"], bundlePrice: null },
+      { id: "bamba_cola", label: "במבה + קולה", matchers: ["במבה", "קולה"], bundlePrice: null },
+      { id: "two_kinder", label: "2 קינדר ב-12 ₪", matchers: ["קינדר", "קינדר"], bundlePrice: 12 }
     ];
 
-‏    let products = [];
-‏    let cart = {};
-‏    let activeCategory = "הכל";
-‏    let availableOnly = false;
-‏    let taggedOnly = false;
-‏    let searchQuery = "";
-‏    let paymentMethod = "ביט";
-‏    let cashChange = "מדויק";
-‏    let storeMode = "OPEN";
-‏    let sheetCampusDeliveryEnabled = true;
-‏    let deliveryHoursOpen = true;
-‏    let pickupHoursOpen = true;
-‏    let isMenuLoaded = false;
-‏    let lastOrderCart = null;
-‏    let isLoading = false;
-‏    let pendingStockLocks = {};
-‏    let lastClientOrderId = "";
-‏    let lastOrderNumber = "";
-‏    let lastOrderSnapshot = null;
-‏    let lastOrderItems = [];
-‏    let savedAddresses = { pickup: "", dorm: "", campus: "" };
-‏    let deferredInstallPrompt = null;
+    let products = [];
+    let cart = {};
+    let activeCategory = "הכל";
+    let availableOnly = false;
+    let taggedOnly = false;
+    let searchQuery = "";
+    let paymentMethod = "ביט";
+    let cashChange = "מדויק";
+    let storeMode = "OPEN";
+    let sheetCampusDeliveryEnabled = true;
+    let deliveryHoursOpen = true;
+    let pickupHoursOpen = true;
+    let isMenuLoaded = false;
+    let lastOrderCart = null;
+    let isLoading = false;
+    let pendingStockLocks = {};
+    let lastClientOrderId = "";
+    let lastOrderNumber = "";
+    let lastOrderSnapshot = null;
+    let lastOrderItems = [];
+    let savedAddresses = { pickup: "", dorm: "", campus: "" };
+    let deferredInstallPrompt = null;
 
-‏    function createClientOrderId() {
-‏      return `Q3-${Date.now().toString(36).toUpperCase()}`;
+    function createClientOrderId() {
+      return `Q3-${Date.now().toString(36).toUpperCase()}`;
     }
 
-‏    function isAppInstalled() {
-‏      const standaloneMedia = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
-‏      const iosStandalone = window.navigator.standalone === true;
-‏      return Boolean(standaloneMedia || iosStandalone);
+    function isAppInstalled() {
+      const standaloneMedia = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+      const iosStandalone = window.navigator.standalone === true;
+      return Boolean(standaloneMedia || iosStandalone);
     }
 
-‏    function initPwaBanner() {
-‏      if (isAppInstalled()) return;
-‏      try {
-‏        if (localStorage.getItem(PWA_DISMISS_KEY) === "1") return;
-‏      } catch (e) {}
+    function initPwaBanner() {
+      if (isAppInstalled()) return;
+      try {
+        if (localStorage.getItem(PWA_DISMISS_KEY) === "1") return;
+      } catch (e) {}
 
-‏      const ua = navigator.userAgent || "";
-‏      const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
-‏      const isAndroid = /Android/i.test(ua);
-‏      const banner = document.getElementById("pwaBanner");
-‏      const instructions = document.getElementById("pwaInstructions");
-‏      const installBtn = document.getElementById("pwaInstallBtn");
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      const isAndroid = /Android/i.test(ua);
+      const banner = document.getElementById("pwaBanner");
+      const instructions = document.getElementById("pwaInstructions");
+      const installBtn = document.getElementById("pwaInstallBtn");
 
-‏      if (isIOS) {
-‏        instructions.textContent = "ב-Safari לחץ על כפתור השיתוף (↑) ואז על 'הוספה למסך הבית'.";
-‏        banner.classList.add("visible");
-‏      } else if (isAndroid) {
-‏        instructions.textContent = "לחץ על ⋮ בתפריט הדפדפן ואז 'הוסף למסך הבית' (או על כפתור ההתקנה).";
-‏        banner.classList.add("visible");
+      if (isIOS) {
+        instructions.textContent = "ב-Safari לחץ על כפתור השיתוף (↑) ואז על 'הוספה למסך הבית'.";
+        banner.classList.add("visible");
+      } else if (isAndroid) {
+        instructions.textContent = "לחץ על ⋮ בתפריט הדפדפן ואז 'הוסף למסך הבית' (או על כפתור ההתקנה).";
+        banner.classList.add("visible");
       }
 
-‏      window.addEventListener("beforeinstallprompt", (e) => {
-‏        e.preventDefault();
-‏        deferredInstallPrompt = e;
-‏        if (!isAppInstalled()) {
-‏          instructions.textContent = "התקן את קנטינה קומה 3 לגישה מהירה מהטלפון.";
-‏          installBtn.classList.add("visible");
-‏          banner.classList.add("visible");
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!isAppInstalled()) {
+          instructions.textContent = "התקן את קנטינה קומה 3 לגישה מהירה מהטלפון.";
+          installBtn.classList.add("visible");
+          banner.classList.add("visible");
         }
       });
 
-‏      window.addEventListener("appinstalled", () => {
-‏        banner.classList.remove("visible");
-‏        deferredInstallPrompt = null;
+      window.addEventListener("appinstalled", () => {
+        banner.classList.remove("visible");
+        deferredInstallPrompt = null;
       });
 
-‏      installBtn.addEventListener("click", async () => {
-‏        if (!deferredInstallPrompt) return;
-‏        deferredInstallPrompt.prompt();
-‏        const { outcome } = await deferredInstallPrompt.userChoice;
-‏        if (outcome === "accepted") banner.classList.remove("visible");
-‏        deferredInstallPrompt = null;
+      installBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === "accepted") banner.classList.remove("visible");
+        deferredInstallPrompt = null;
       });
 
-‏      document.getElementById("pwaCloseBtn").addEventListener("click", () => {
-‏        banner.classList.remove("visible");
-‏        try { localStorage.setItem(PWA_DISMISS_KEY, "1"); } catch (e) {}
+      document.getElementById("pwaCloseBtn").addEventListener("click", () => {
+        banner.classList.remove("visible");
+        try { localStorage.setItem(PWA_DISMISS_KEY, "1"); } catch (e) {}
       });
     }
 
-‏    function getShareData() {
-‏      const url = window.location.href.split("#")[0];
-‏      const modeText = storeMode === "CLOSED" || !pickupHoursOpen
-        ? "סגור כרגע (נפתח ב-09:00)"
-‏        : deliveryHoursOpen
-          ? "פתוח למשלוחים עד 00:15 ואיסוף עד 01:00"
-          : "איסוף עצמי פתוח עד 01:00 (ללא מינימום)";
-‏      const text = `הזמנה מהירה מקנטינה קומה 3 🍫🥤\n${modeText}\n${url}`;
-‏      return { url, text };
+    function getShareData() {
+      const url = window.location.href.split("#")[0];
+      const modeText = storeMode === "CLOSED"
+        ? "סגור כרגע"
+        : !pickupHoursOpen
+          ? "סגור כרגע (נפתח ב-09:00)"
+          : deliveryHoursOpen
+            ? "פתוח למשלוחים עד 00:15 ואיסוף עד 01:00"
+            : "איסוף עצמי פתוח עד 01:00 (ללא מינימום)";
+      const text = `הזמנה מהירה מקנטינה קומה 3 🍫🥤\n${modeText}\n${url}`;
+      return { url, text };
     }
 
-‏    function openShareModal() {
-‏      const { url, text } = getShareData();
-‏      document.getElementById("sharePreview").textContent = text;
-‏      document.getElementById("shareWaLink").href = `https://wa.me/?text=${encodeURIComponent(text)}`;
-‏      document.getElementById("shareCopyBtn").textContent = "העתק קישור";
-‏      document.getElementById("shareModal").classList.add("visible");
+    function openShareModal() {
+      const { url, text } = getShareData();
+      document.getElementById("sharePreview").textContent = text;
+      document.getElementById("shareWaLink").href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      document.getElementById("shareCopyBtn").textContent = "העתק קישור";
+      document.getElementById("shareModal").classList.add("visible");
     }
 
-‏    function getJerusalemTimeParts() {
-‏      const parts = new Intl.DateTimeFormat("en-GB", {
-‏        timeZone: TIME_ZONE,
-‏        hour: "2-digit",
-‏        minute: "2-digit",
-‏        second: "2-digit",
-‏        hour12: false
-‏      }).formatToParts(new Date());
+    function getJerusalemTimeParts() {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: TIME_ZONE,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).formatToParts(new Date());
 
-‏      const h = parseInt(parts.find(p => p.type === "hour")?.value || "0", 10);
-‏      const m = parseInt(parts.find(p => p.type === "minute")?.value || "0", 10);
-‏      const s = parseInt(parts.find(p => p.type === "second")?.value || "0", 10);
-‏      return { h, m, s, mins: h * 60 + m };
+      const h = parseInt(parts.find(p => p.type === "hour")?.value || "0", 10);
+      const m = parseInt(parts.find(p => p.type === "minute")?.value || "0", 10);
+      const s = parseInt(parts.find(p => p.type === "second")?.value || "0", 10);
+      return { h, m, s, mins: h * 60 + m };
     }
 
-‏    function formatCountdown(targetSecondsFromNow) {
-‏      const totalSec = Math.max(0, Math.floor(targetSecondsFromNow));
-‏      const h = Math.floor(totalSec / 3600);
-‏      const m = Math.floor((totalSec % 3600) / 60);
-‏      const s = totalSec % 60;
-‏      const pad = n => String(n).padStart(2, "0");
-‏      return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    function formatCountdown(targetSecondsFromNow) {
+      const totalSec = Math.max(0, Math.floor(targetSecondsFromNow));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const pad = n => String(n).padStart(2, "0");
+      return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
     }
 
-‏    function secondsUntilTarget(targetMinutesOfDay) {
-‏      const { h, m, s } = getJerusalemTimeParts();
-‏      const nowSec = h * 3600 + m * 60 + s;
-‏      let targetSec = targetMinutesOfDay * 60;
-‏      if (targetSec <= nowSec) targetSec += 24 * 3600;
-‏      return targetSec - nowSec;
+    function secondsUntilTarget(targetMinutesOfDay) {
+      const { h, m, s } = getJerusalemTimeParts();
+      const nowSec = h * 3600 + m * 60 + s;
+      let targetSec = targetMinutesOfDay * 60;
+      if (targetSec <= nowSec) targetSec += 24 * 3600;
+      return targetSec - nowSec;
     }
 
-‏    function isWithinDeliveryHours() {
-‏      const { mins } = getJerusalemTimeParts();
-‏      return mins >= OPEN_MINUTES || mins <= DELIVERY_CLOSE_MINUTES;
+    function isWithinDeliveryHours() {
+      const { mins } = getJerusalemTimeParts();
+      return mins >= OPEN_MINUTES || mins <= DELIVERY_CLOSE_MINUTES;
     }
 
-‏    function isWithinPickupHours() {
-‏      const { mins } = getJerusalemTimeParts();
-‏      return mins >= OPEN_MINUTES || mins <= PICKUP_CLOSE_MINUTES;
+    function isWithinPickupHours() {
+      const { mins } = getJerusalemTimeParts();
+      return mins >= OPEN_MINUTES || mins <= PICKUP_CLOSE_MINUTES;
     }
 
-‏    function showAlertBanner(text) {
-‏      const el = document.getElementById("alertBanner");
-‏      el.textContent = text;
-‏      el.classList.add("visible");
+    function showAlertBanner(text) {
+      const el = document.getElementById("alertBanner");
+      el.textContent = text;
+      el.classList.add("visible");
     }
 
-‏    function clearAlertBanner() {
-‏      const el = document.getElementById("alertBanner");
-‏      el.textContent = "";
-‏      el.classList.remove("visible");
+    function clearAlertBanner() {
+      const el = document.getElementById("alertBanner");
+      el.textContent = "";
+      el.classList.remove("visible");
     }
 
-‏    function loadStockLocks() {
-‏      try {
-‏        const raw = localStorage.getItem(STOCK_LOCKS_KEY);
-‏        if (!raw) return;
-‏        const parsed = JSON.parse(raw);
-‏        const now = Date.now();
-‏        Object.keys(parsed).forEach(id => {
-‏          if (parsed[id] && parsed[id].until > now) pendingStockLocks[id] = parsed[id];
+    function loadStockLocks() {
+      try {
+        const raw = localStorage.getItem(STOCK_LOCKS_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        const now = Date.now();
+        Object.keys(parsed).forEach(id => {
+          if (parsed[id] && parsed[id].until > now) pendingStockLocks[id] = parsed[id];
         });
-‏      } catch (e) {}
+      } catch (e) {}
     }
 
-‏    function saveStockLocks() {
-‏      try { localStorage.setItem(STOCK_LOCKS_KEY, JSON.stringify(pendingStockLocks)); } catch (e) {}
+    function saveStockLocks() {
+      try { localStorage.setItem(STOCK_LOCKS_KEY, JSON.stringify(pendingStockLocks)); } catch (e) {}
     }
 
-‏    function clearLocksForOrder(orderId) {
-‏      if (!orderId) return;
-‏      let changed = false;
-‏      Object.keys(pendingStockLocks).forEach(id => {
-‏        if (pendingStockLocks[id] && pendingStockLocks[id].orderId === orderId) {
-‏          delete pendingStockLocks[id];
-‏          changed = true;
+    function clearLocksForOrder(orderId) {
+      if (!orderId) return;
+      let changed = false;
+      Object.keys(pendingStockLocks).forEach(id => {
+        if (pendingStockLocks[id] && pendingStockLocks[id].orderId === orderId) {
+          delete pendingStockLocks[id];
+          changed = true;
         }
       });
-‏      if (changed) saveStockLocks();
+      if (changed) saveStockLocks();
     }
 
-‏    function applyTheme(isDark) {
-‏      document.body.classList.toggle("dark", isDark);
-‏      document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark", isDark);
+      document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
     }
 
-‏    function getCurrentZone() {
-‏      return document.getElementById("locationSelect").value || "pickup";
+    function getCurrentZone() {
+      return document.getElementById("locationSelect").value || "pickup";
     }
 
-‏    function getZonePlaceholder(zone) {
-‏      if (zone === "dorm") return "חדר לפנימייה / קומה 3 (חובה למשלוח)";
-‏      if (zone === "campus") return "מיקום במתחם הישיבה עד המכללה (חובה למשלוח)";
-‏      return "שם לאיסוף עצמי (אופציונלי)";
+    function getZonePlaceholder(zone) {
+      if (zone === "dorm") return "חדר לפנימייה / קומה 3 (חובה למשלוח)";
+      if (zone === "campus") return "מיקום במתחם הישיבה עד המכללה (חובה למשלוח)";
+      return "שם לאיסוף עצמי (אופציונלי)";
     }
 
-‏    function getZoneSaveLabel(zone) {
-‏      if (zone === "dorm") return "שמור חדר";
-‏      if (zone === "campus") return "שמור מיקום";
-‏      return "שמור שם";
+    function getZoneSaveLabel(zone) {
+      if (zone === "dorm") return "שמור חדר";
+      if (zone === "campus") return "שמור מיקום";
+      return "שמור שם";
     }
 
-‏    function persistSavedAddresses() {
-‏      try {
-‏        localStorage.setItem(SAVED_ADDRESSES_KEY, JSON.stringify(savedAddresses));
-‏      } catch (e) {}
+    function persistSavedAddresses() {
+      try { localStorage.setItem(SAVED_ADDRESSES_KEY, JSON.stringify(savedAddresses)); } catch (e) {}
     }
 
-‏    function syncRoomButton() {
-‏      const zone = getCurrentZone();
-‏      const btn = document.getElementById("myRoomBtn");
-‏      const clearBtn = document.getElementById("clearRoomBtn");
-‏      const input = document.getElementById("customerName");
-‏      const current = input.value.trim();
-‏      const saved = (savedAddresses[zone] || "").trim();
+    function syncRoomButton() {
+      const zone = getCurrentZone();
+      const btn = document.getElementById("myRoomBtn");
+      const clearBtn = document.getElementById("clearRoomBtn");
+      const input = document.getElementById("customerName");
+      const current = input.value.trim();
+      const saved = (savedAddresses[zone] || "").trim();
 
-‏      input.placeholder = getZonePlaceholder(zone);
+      input.placeholder = getZonePlaceholder(zone);
 
-‏      if (saved) {
-‏        btn.classList.add("saved");
-‏        btn.textContent = current === saved ? "שמור ✓" : `טען (${saved})`;
-‏        clearBtn.classList.add("visible");
-‏      } else {
-‏        btn.classList.remove("saved");
-‏        btn.textContent = getZoneSaveLabel(zone);
-‏        clearBtn.classList.remove("visible");
+      if (saved) {
+        btn.classList.add("saved");
+        btn.textContent = current === saved ? "שמור ✓" : `טען (${saved})`;
+        clearBtn.classList.add("visible");
+      } else {
+        btn.classList.remove("saved");
+        btn.textContent = getZoneSaveLabel(zone);
+        clearBtn.classList.remove("visible");
       }
     }
 
-‏    function loadSavedState() {
-‏      try {
-‏        const savedTheme = localStorage.getItem(THEME_KEY);
-‏        applyTheme(savedTheme === null ? true : savedTheme === "dark");
-‏      } catch (e) {
-‏        applyTheme(true);
+    function loadSavedState() {
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        applyTheme(savedTheme === null ? true : savedTheme === "dark");
+      } catch (e) {
+        applyTheme(true);
       }
 
-‏      try {
-‏        const rawAddr = localStorage.getItem(SAVED_ADDRESSES_KEY);
-‏        if (rawAddr) {
-‏          const parsed = JSON.parse(rawAddr);
-‏          if (parsed && typeof parsed === "object") {
-‏            savedAddresses = {
-‏              pickup: String(parsed.pickup || "").trim(),
-‏              dorm: String(parsed.dorm || "").trim(),
-‏              campus: String(parsed.campus || "").trim()
+      try {
+        const rawAddr = localStorage.getItem(SAVED_ADDRESSES_KEY);
+        if (rawAddr) {
+          const parsed = JSON.parse(rawAddr);
+          if (parsed && typeof parsed === "object") {
+            savedAddresses = {
+              pickup: String(parsed.pickup || "").trim(),
+              dorm: String(parsed.dorm || "").trim(),
+              campus: String(parsed.campus || "").trim()
             };
           }
-‏        } else {
-‏          const legacyRoom = (localStorage.getItem(MY_ROOM_KEY) || "").trim();
-‏          if (legacyRoom) {
-‏            savedAddresses.dorm = legacyRoom;
-‏            persistSavedAddresses();
+        } else {
+          const legacyRoom = (localStorage.getItem(MY_ROOM_KEY) || "").trim();
+          if (legacyRoom) {
+            savedAddresses.dorm = legacyRoom;
+            persistSavedAddresses();
           }
         }
-‏      } catch (e) {}
+      } catch (e) {}
 
-‏      try {
-‏        const raw = localStorage.getItem(STORAGE_KEY);
-‏        if (raw) {
-‏          const state = JSON.parse(raw);
-‏          if (state.cart && typeof state.cart === "object") cart = state.cart;
-‏          if (state.location) document.getElementById("locationSelect").value = state.location;
-‏          if (state.paymentMethod) {
-‏            paymentMethod = state.paymentMethod;
-‏            document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.payment === paymentMethod));
-‏            document.getElementById("bitBox").classList.toggle("visible", paymentMethod === "ביט");
-‏            document.getElementById("cashBox").classList.toggle("visible", paymentMethod === "מזומן");
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const state = JSON.parse(raw);
+          if (state.cart && typeof state.cart === "object") cart = state.cart;
+          if (state.location) document.getElementById("locationSelect").value = state.location;
+          if (state.paymentMethod) {
+            paymentMethod = state.paymentMethod;
+            document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.payment === paymentMethod));
+            document.getElementById("bitBox").classList.toggle("visible", paymentMethod === "ביט");
+            document.getElementById("cashBox").classList.toggle("visible", paymentMethod === "מזומן");
           }
-‏          if (state.cashChange) {
-‏            cashChange = state.cashChange;
-‏            document.querySelectorAll(".cash-pill").forEach(b => b.classList.toggle("active", b.dataset.change === cashChange));
+          if (state.cashChange) {
+            cashChange = state.cashChange;
+            document.querySelectorAll(".cash-pill").forEach(b => b.classList.toggle("active", b.dataset.change === cashChange));
           }
-‏          if (state.notes) document.getElementById("notes").value = state.notes;
+          if (state.notes) document.getElementById("notes").value = state.notes;
         }
-‏      } catch (e) {}
+      } catch (e) {}
 
-‏      const zone = getCurrentZone();
-‏      document.getElementById("customerName").value = savedAddresses[zone] || "";
-‏      syncRoomButton();
+      const zone = getCurrentZone();
+      document.getElementById("customerName").value = savedAddresses[zone] || "";
+      syncRoomButton();
 
-‏      try {
-‏        const rawLast = localStorage.getItem(LAST_ORDER_KEY);
-‏        if (rawLast) {
-‏          const parsed = JSON.parse(rawLast);
-‏          if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) lastOrderCart = parsed;
+      try {
+        const rawLast = localStorage.getItem(LAST_ORDER_KEY);
+        if (rawLast) {
+          const parsed = JSON.parse(rawLast);
+          if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) lastOrderCart = parsed;
         }
-‏      } catch (e) {}
+      } catch (e) {}
     }
 
-‏    function saveState() {
-‏      try {
-‏        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-‏          cart,
-‏          location: getCurrentZone(),
-‏          paymentMethod,
-‏          cashChange,
-‏          notes: document.getElementById("notes").value
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          cart,
+          location: getCurrentZone(),
+          paymentMethod,
+          cashChange,
+          notes: document.getElementById("notes").value
         }));
-‏      } catch (e) {}
+      } catch (e) {}
     }
 
-‏    function updateZoneHint() {
-‏      const hint = document.getElementById("zoneHint");
-‏      const locVal = getCurrentZone();
-‏      hint.classList.remove("warn", "danger");
+    function updateZoneHint() {
+      const hint = document.getElementById("zoneHint");
+      const locVal = getCurrentZone();
+      hint.classList.remove("warn", "danger");
 
-‏      if (storeMode === "CLOSED" || !pickupHoursOpen) {
-‏        const toOpen = formatCountdown(secondsUntilTarget(OPEN_MINUTES));
-‏        hint.classList.add("danger");
-‏        hint.textContent = `הקנטינה סגורה כרגע · נפתח ב-09:00 (בעוד ${toOpen}).`;
-‏        return;
+      if (storeMode === "CLOSED") {
+        hint.classList.add("danger");
+        hint.textContent = "הקנטינה סגורה כרגע.";
+        return;
       }
 
-‏      if (locVal === "pickup") {
-‏        hint.textContent = "איסוף עצמי זמין עד 01:00 ללא מינימום הזמנה.";
-‏        return;
+      if (!pickupHoursOpen) {
+        const toOpen = formatCountdown(secondsUntilTarget(OPEN_MINUTES));
+        hint.classList.add("danger");
+        hint.textContent = `הקנטינה סגורה כרגע · נפתח ב-09:00 (בעוד ${toOpen}).`;
+        return;
       }
 
-‏      if (!deliveryHoursOpen) {
-‏        const toOpen = formatCountdown(secondsUntilTarget(OPEN_MINUTES));
-‏        hint.classList.add("warn");
-‏        hint.textContent = `משלוחים סגורים (00:15–09:00). אפשר לעבור לאיסוף עצמי עד 01:00 או לחכות ל-09:00 (בעוד ${toOpen}).`;
-‏        return;
+      if (locVal === "pickup") {
+        hint.textContent = "איסוף עצמי זמין עד 01:00 ללא מינימום הזמנה.";
+        return;
       }
 
-‏      const secToClose = secondsUntilTarget(DELIVERY_CLOSE_MINUTES);
-‏      if (secToClose <= 15 * 60) {
-‏        hint.classList.add("warn");
-‏        hint.textContent = `שים לב: המשלוחים נסגרים בעוד ${formatCountdown(secToClose)} (ב-00:15). אחרי זה נשאר איסוף עד 01:00.`;
-‏      } else if (locVal === "campus" && !sheetCampusDeliveryEnabled) {
-‏        hint.classList.add("warn");
-‏        hint.textContent = "משלוחים למתחם הישיבה מושהים זמנית. זמינים איסוף ופנימייה.";
-‏      } else {
-‏        hint.textContent = locVal === "campus"
+      if (!deliveryHoursOpen) {
+        const toOpen = formatCountdown(secondsUntilTarget(OPEN_MINUTES));
+        hint.classList.add("warn");
+        hint.textContent = `משלוחים סגורים (00:15–09:00). אפשר לעבור לאיסוף עצמי עד 01:00 או לחכות ל-09:00 (בעוד ${toOpen}).`;
+        return;
+      }
+
+      const secToClose = secondsUntilTarget(DELIVERY_CLOSE_MINUTES);
+      if (secToClose <= 15 * 60) {
+        hint.classList.add("warn");
+        hint.textContent = `שים לב: המשלוחים נסגרים בעוד ${formatCountdown(secToClose)} (ב-00:15). אחרי זה נשאר איסוף עד 01:00.`;
+      } else if (locVal === "campus" && !sheetCampusDeliveryEnabled) {
+        hint.classList.add("warn");
+        hint.textContent = "משלוחים למתחם הישיבה מושהים זמנית. זמינים איסוף ופנימייה.";
+      } else {
+        hint.textContent = locVal === "campus"
           ? "משלוח למתחם הישיבה עד המכללה פתוח עד 00:15 (מינימום 20 ₪)."
           : "משלוח לפנימייה / קומה 3 פתוח עד 00:15 (מינימום 10 ₪).";
       }
     }
 
-‏    function applyStoreStatusUI() {
-‏      deliveryHoursOpen = isWithinDeliveryHours();
-‏      pickupHoursOpen = isWithinPickupHours();
+    function applyStoreStatusUI() {
+      deliveryHoursOpen = isWithinDeliveryHours();
+      pickupHoursOpen = isWithinPickupHours();
 
-‏      const pill = document.getElementById("storePill");
-‏      const banner = document.getElementById("closedBanner");
-‏      const dormOpt = document.querySelector('#locationSelect option[value="dorm"]');
-‏      const campusOpt = document.querySelector('#locationSelect option[value="campus"]');
-‏      const locSelect = document.getElementById("locationSelect");
+      const pill = document.getElementById("storePill");
+      const banner = document.getElementById("closedBanner");
+      const dormOpt = document.querySelector('#locationSelect option[value="dorm"]');
+      const campusOpt = document.querySelector('#locationSelect option[value="campus"]');
+      const locSelect = document.getElementById("locationSelect");
 
-‏      if (dormOpt) {
-‏        dormOpt.disabled = !deliveryHoursOpen;
-‏        dormOpt.textContent = deliveryHoursOpen
+      if (dormOpt) {
+        dormOpt.disabled = !deliveryHoursOpen;
+        dormOpt.textContent = deliveryHoursOpen
           ? "פנימייה / קומה 3 (מינימום 10 ₪)"
           : "פנימייה / קומה 3 (משלוחים סגורים 00:15–09:00)";
       }
 
-‏      const campusAllowed = deliveryHoursOpen && sheetCampusDeliveryEnabled;
-‏      if (campusOpt) {
-‏        campusOpt.disabled = !campusAllowed;
-‏        if (!deliveryHoursOpen) campusOpt.textContent = "מתחם הישיבה עד המכללה (משלוחים סגורים 00:15–09:00)";
-‏        else if (!sheetCampusDeliveryEnabled) campusOpt.textContent = "מתחם הישיבה עד המכללה (מושהה זמנית)";
-‏        else campusOpt.textContent = "מתחם הישיבה עד המכללה (מינימום 20 ₪)";
+      const campusAllowed = deliveryHoursOpen && sheetCampusDeliveryEnabled;
+      if (campusOpt) {
+        campusOpt.disabled = !campusAllowed;
+        if (!deliveryHoursOpen) campusOpt.textContent = "מתחם הישיבה עד המכללה (משלוחים סגורים 00:15–09:00)";
+        else if (!sheetCampusDeliveryEnabled) campusOpt.textContent = "מתחם הישיבה עד המכללה (מושהה זמנית)";
+        else campusOpt.textContent = "מתחם הישיבה עד המכללה (מינימום 20 ₪)";
       }
 
-‏      if (locSelect.options[locSelect.selectedIndex]?.disabled) {
-‏        locSelect.value = "pickup";
-‏        document.getElementById("customerName").value = savedAddresses.pickup || "";
-‏        syncRoomButton();
-‏        saveState();
+      if (locSelect.options[locSelect.selectedIndex]?.disabled) {
+        locSelect.value = "pickup";
+        document.getElementById("customerName").value = savedAddresses.pickup || "";
+        syncRoomButton();
+        saveState();
       }
 
-‏      pill.classList.remove("closed", "preorder");
-‏      banner.classList.remove("visible");
+      pill.classList.remove("closed", "preorder");
+      banner.classList.remove("visible");
 
-‏      if (!isMenuLoaded) {
-‏        pill.textContent = "טוען...";
-‏        updateZoneHint();
-‏        return;
+      if (!isMenuLoaded) {
+        pill.textContent = "טוען...";
+        updateZoneHint();
+        return;
       }
 
-‏      const notes = [];
-‏      if (storeMode === "CLOSED") {
-‏        pill.textContent = "סגור";
-‏        pill.classList.add("closed");
-‏        notes.push("הקנטינה סגורה כרגע · ההזמנות מושעות");
-‏      } else if (!pickupHoursOpen) {
-‏        const toOpen = formatCountdown(secondsUntilTarget(OPEN_MINUTES));
-‏        pill.textContent = "סגור";
-‏        pill.classList.add("closed");
-‏        notes.push(`הקנטינה סגורה אחרי 01:00 · נפתח ב-09:00 (בעוד ${toOpen})`);
-‏      } else if (storeMode === "PREORDER") {
-‏        pill.textContent = "שריון מראש";
-‏        pill.classList.add("preorder");
-‏        notes.push("הקנטינה סגורה כרגע · אפשר לשריין הזמנה מראש בוואטסאפ");
-‏      } else if (deliveryHoursOpen) {
-‏        pill.textContent = "פתוח";
-‏        notes.push("משלוחים פתוחים עד 00:15");
-‏      } else {
-‏        pill.textContent = "איסוף עד 01:00";
-‏        notes.push("משלוחים סגורים (09:00–00:15) · הגעה לקנטינה עד 01:00 (ללא מינימום)");
+      const notes = [];
+      if (storeMode === "CLOSED") {
+        pill.textContent = "סגור";
+        pill.classList.add("closed");
+        notes.push("הקנטינה סגורה כרגע · ההזמנות מושעות");
+      } else if (!pickupHoursOpen) {
+        const toOpen = formatCountdown(secondsUntilTarget(OPEN_MINUTES));
+        pill.textContent = "סגור";
+        pill.classList.add("closed");
+        notes.push(`הקנטינה סגורה אחרי 01:00 · נפתח ב-09:00 (בעוד ${toOpen})`);
+      } else if (storeMode === "PREORDER") {
+        pill.textContent = "שריון מראש";
+        pill.classList.add("preorder");
+        notes.push("הקנטינה סגורה כרגע · אפשר לשריין הזמנה מראש בוואטסאפ");
+      } else if (deliveryHoursOpen) {
+        pill.textContent = "פתוח";
+        notes.push("משלוחים פתוחים עד 00:15");
+      } else {
+        pill.textContent = "איסוף עד 01:00";
+        notes.push("משלוחים סגורים (09:00–00:15) · הגעה לקנטינה עד 01:00 (ללא מינימום)");
       }
 
-‏      if (pickupHoursOpen && deliveryHoursOpen && !sheetCampusDeliveryEnabled) {
-‏        notes.push("משלוחים למתחם הישיבה מושעים זמנית · זמינים איסוף ופנימייה");
+      if (storeMode !== "CLOSED" && pickupHoursOpen && deliveryHoursOpen && !sheetCampusDeliveryEnabled) {
+        notes.push("משלוחים למתחם הישיבה מושעים זמנית · זמינים איסוף ופנימייה");
       }
 
-‏      if (notes.length > 0) {
-‏        banner.textContent = notes.join(" · ");
-‏        banner.classList.add("visible");
+      if (notes.length > 0) {
+        banner.textContent = notes.join(" · ");
+        banner.classList.add("visible");
       }
-‏      updateZoneHint();
+      updateZoneHint();
     }
 
-‏    function parseCSV(text) {
-‏      const rows = [];
-‏      let row = [];
-‏      let current = "";
-‏      let inQuotes = false;
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let current = "";
+      let inQuotes = false;
 
-‏      for (let i = 0; i < text.length; i++) {
-‏        const ch = text[i];
-‏        const next = text[i + 1];
-‏        if (ch === '"' && inQuotes && next === '"') {
-‏          current += '"';
-‏          i++;
-‏        } else if (ch === '"') {
-‏          inQuotes = !inQuotes;
-‏        } else if (ch === "," && !inQuotes) {
-‏          row.push(current.trim());
-‏          current = "";
-‏        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
-‏          if (ch === "\r" && next === "\n") i++;
-‏          row.push(current.trim());
-‏          if (row.some(cell => cell !== "")) rows.push(row);
-‏          row = [];
-‏          current = "";
-‏        } else {
-‏          current += ch;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') {
+          current += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          row.push(current.trim());
+          current = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
+          row.push(current.trim());
+          if (row.some(cell => cell !== "")) rows.push(row);
+          row = [];
+          current = "";
+        } else {
+          current += ch;
         }
       }
-‏      if (current !== "" || row.length > 0) {
-‏        row.push(current.trim());
-‏        if (row.some(cell => cell !== "")) rows.push(row);
+      if (current !== "" || row.length > 0) {
+        row.push(current.trim());
+        if (row.some(cell => cell !== "")) rows.push(row);
       }
-‏      return rows;
+      return rows;
     }
 
-‏    function syncCartWithProducts() {
-‏      const map = new Map(products.map(p => [p.id, p]));
-‏      let changed = false;
-‏      Object.keys(cart).forEach(id => {
-‏        const p = map.get(id);
-‏        if (!p || !p.inStock || !(cart[id] > 0)) {
-‏          delete cart[id];
-‏          changed = true;
-‏        } else if (p.stockQty !== null && cart[id] > p.stockQty) {
-‏          cart[id] = p.stockQty;
-‏          changed = true;
+    function syncCartWithProducts() {
+      const map = new Map(products.map(p => [p.id, p]));
+      let changed = false;
+      Object.keys(cart).forEach(id => {
+        const p = map.get(id);
+        if (!p || !p.inStock || !(cart[id] > 0)) {
+          delete cart[id];
+          changed = true;
+        } else if (p.stockQty !== null && cart[id] > p.stockQty) {
+          cart[id] = p.stockQty;
+          changed = true;
         }
       });
-‏      if (changed) saveState();
-‏      renderReorderBtn();
+      if (changed) saveState();
+      renderReorderBtn();
     }
 
-‏    function renderReorderBtn() {
-‏      const btn = document.getElementById("reorderBtn");
-‏      if (!lastOrderCart) {
-‏        btn.classList.remove("visible");
-‏        return;
+    function renderReorderBtn() {
+      const btn = document.getElementById("reorderBtn");
+      const itemsMap = (lastOrderCart && lastOrderCart.items) ? lastOrderCart.items : lastOrderCart;
+      if (!itemsMap) {
+        btn.classList.remove("visible");
+        return;
       }
-‏      const available = products.filter(p => p.inStock && lastOrderCart[p.id] > 0);
-‏      if (available.length === 0) {
-‏        btn.classList.remove("visible");
-‏        return;
+      const available = products.filter(p => p.inStock && itemsMap[p.id] > 0);
+      if (available.length === 0) {
+        btn.classList.remove("visible");
+        return;
       }
-‏      const count = available.reduce((s, p) => {
-‏        const desired = lastOrderCart[p.id];
-‏        return s + (p.stockQty !== null ? Math.min(desired, p.stockQty) : desired);
-      }, 0);
-‏      btn.textContent = `↻ הזמן שוב (${count})`;
-‏      btn.classList.add("visible");
+      const parts = [];
+      if (lastOrderCart && typeof lastOrderCart.total === "number") parts.push(`${lastOrderCart.total} ₪`);
+      if (lastOrderCart && lastOrderCart.time) parts.push(lastOrderCart.time);
+      btn.textContent = parts.length > 0 ? `↻ הזמנה אחרונה (${parts.join(" · ")})` : "↻ הזמן שוב";
+      btn.classList.add("visible");
     }
 
-‏    function renderTaggedFilterVisibility() {
-‏      const btn = document.getElementById("taggedOnlyBtn");
-‏      const hasTagged = products.some(p => Boolean(p.tag));
-‏      btn.classList.toggle("visible", hasTagged);
-‏      if (!hasTagged && taggedOnly) {
-‏        taggedOnly = false;
-‏        btn.classList.remove("active");
+    function renderTaggedFilterVisibility() {
+      const btn = document.getElementById("taggedOnlyBtn");
+      const hasTagged = products.some(p => Boolean(p.tag));
+      btn.classList.toggle("visible", hasTagged);
+      if (!hasTagged && taggedOnly) {
+        taggedOnly = false;
+        btn.classList.remove("active");
       }
     }
 
-‏    function resolveComboProducts(combo) {
-‏      const matched = [];
-‏      for (const term of combo.matchers) {
-‏        const found = products.find(p =>
-‏          p.inStock &&
-‏          p.name.toLowerCase().includes(term.toLowerCase()) &&
-‏          !matched.some(m => m.id === p.id)
-        );
-‏        if (!found) return null;
-‏        const currentQty = cart[found.id] || 0;
-‏        if (found.stockQty !== null && currentQty + 1 > found.stockQty) return null;
-‏        matched.push(found);
+    function resolveComboProducts(combo) {
+      const matched = [];
+      const allocatedById = new Map();
+
+      for (const term of combo.matchers) {
+        const t = String(term || "").trim().toLowerCase();
+        const found = products.find(p => {
+          if (!p.inStock || !p.name.toLowerCase().includes(t)) return false;
+          const cartQty = cart[p.id] || 0;
+          const comboAlloc = allocatedById.get(p.id) || 0;
+          return p.stockQty === null || (cartQty + comboAlloc + 1) <= p.stockQty;
+        });
+        if (!found) return null;
+        matched.push(found);
+        allocatedById.set(found.id, (allocatedById.get(found.id) || 0) + 1);
       }
-‏      return matched;
+      return matched;
     }
 
-‏    function renderCombos() {
-‏      const bar = document.getElementById("combosBar");
-‏      if (!isMenuLoaded || products.length === 0) {
-‏        bar.innerHTML = "";
-‏        return;
+    async function fetchCombosFromSheet() {
+      if (!APPS_SCRIPT_URL) return;
+      try {
+        const sep = APPS_SCRIPT_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${APPS_SCRIPT_URL}${sep}mode=combos&_cb=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.combos) && data.combos.length > 0) {
+          activeCombos = data.combos;
+          renderCombos();
+          renderMenu();
+          updateCartUI();
+        }
+      } catch (e) {}
+    }
+
+    function renderCombos() {
+      const bar = document.getElementById("combosBar");
+      if (!isMenuLoaded || products.length === 0) {
+        bar.innerHTML = "";
+        return;
       }
-‏      bar.innerHTML = "";
-‏      QUICK_COMBOS.forEach(combo => {
-‏        const matched = resolveComboProducts(combo);
-‏        const btn = document.createElement("button");
-‏        btn.type = "button";
-‏        btn.className = "combo-btn";
-‏        btn.disabled = !matched || storeMode === "CLOSED" || !pickupHoursOpen;
-‏        const sum = matched ? matched.reduce((s, p) => s + p.price, 0) : null;
-‏        btn.innerHTML = `<span>⚡ ${combo.label}</span>${sum !== null ? `<span class="combo-price">${sum} ₪</span>` : `<span class="badge-out">אזל</span>`}`;
-‏        btn.addEventListener("click", () => {
-‏          const items = resolveComboProducts(combo);
-‏          if (!items) {
-‏            showAlertBanner(`אחד הפריטים בשילוב "${combo.label}" אזל במלאי.`);
-‏            return;
+      bar.innerHTML = "";
+      activeCombos.forEach(combo => {
+        const matched = resolveComboProducts(combo);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "combo-btn";
+        btn.disabled = !matched || storeMode === "CLOSED" || !pickupHoursOpen;
+        const sum = matched
+          ? (combo.bundlePrice !== null && combo.bundlePrice !== undefined
+              ? combo.bundlePrice
+              : matched.reduce((s, p) => s + p.price, 0))
+          : null;
+        btn.innerHTML = `<span>⚡ ${combo.label}</span>${sum !== null ? `<span class="combo-price">${sum} ₪</span>` : `<span class="badge-out">אזל</span>`}`;
+        btn.addEventListener("click", () => {
+          const items = resolveComboProducts(combo);
+          if (!items) {
+            showAlertBanner(`אחד הפריטים בשילוב "${combo.label}" אזל במלאי.`);
+            return;
           }
-‏          clearAlertBanner();
-‏          items.forEach(p => {
-‏            cart[p.id] = (cart[p.id] || 0) + 1;
+          clearAlertBanner();
+          items.forEach(p => {
+            cart[p.id] = (cart[p.id] || 0) + 1;
           });
-‏          saveState();
-‏          renderCombos();
-‏          renderMenu();
-‏          updateCartUI();
+          saveState();
+          renderCombos();
+          renderMenu();
+          updateCartUI();
         });
-‏        bar.appendChild(btn);
+        bar.appendChild(btn);
       });
     }
 
-‏    function formatTimeNow() {
-‏      return new Date().toLocaleTimeString("he-IL", {
-‏        timeZone: TIME_ZONE,
-‏        hour: "2-digit",
-‏        minute: "2-digit",
-‏        second: "2-digit"
+    function formatTimeNow() {
+      return new Date().toLocaleTimeString("he-IL", {
+        timeZone: TIME_ZONE,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
       });
     }
 
-‏    function getBitLineText(amount, orderNum) {
-‏      const numPart = orderNum ? ` · הזמנה #${orderNum}` : "";
-‏      return `קנטינה קומה 3 · ${amount} ₪${numPart} · ${BIT_PHONE_RAW}`;
+    function getBitLineText(amount, orderNum) {
+      const numPart = orderNum ? ` · הזמנה #${orderNum}` : "";
+      return `קנטינה קומה 3 · ${amount} ₪${numPart} · ${BIT_PHONE_RAW}`;
     }
 
-‏    function refreshOpenConfirmModalIfNeeded() {
-‏      const modal = document.getElementById("confirmModal");
-‏      if (!modal.classList.contains("visible") || !lastOrderSnapshot) return;
-‏      const msg = buildMessageFromSnapshot(lastOrderSnapshot, lastOrderItems, lastOrderNumber);
-‏      const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
-‏      document.getElementById("confirmSummary").textContent = msg;
-‏      document.getElementById("confirmWaLink").href = waUrl;
+    function refreshOpenConfirmModalIfNeeded() {
+      const modal = document.getElementById("confirmModal");
+      if (!modal.classList.contains("visible") || !lastOrderSnapshot) return;
+      const msg = buildMessageFromSnapshot(lastOrderSnapshot, lastOrderItems, lastOrderNumber);
+      const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
+      document.getElementById("confirmSummary").textContent = msg;
+      document.getElementById("confirmWaLink").href = waUrl;
     }
 
-‏    async function verifyOrderAgainstSheet(orderId) {
-‏      if (!APPS_SCRIPT_URL || !orderId) return;
-‏      try {
-‏        const sep = APPS_SCRIPT_URL.includes("?") ? "&" : "?";
-‏        const res = await fetch(`${APPS_SCRIPT_URL}${sep}orderId=${encodeURIComponent(orderId)}&_cb=${Date.now()}`, {
-‏          cache: "no-store"
+    async function verifyOrderAgainstSheet(orderId) {
+      if (!APPS_SCRIPT_URL || !orderId) return;
+      try {
+        const sep = APPS_SCRIPT_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${APPS_SCRIPT_URL}${sep}orderId=${encodeURIComponent(orderId)}&_cb=${Date.now()}`, {
+          cache: "no-store"
         });
-‏        if (!res.ok) return;
-‏        const data = await res.json();
-‏        if (!data || !data.ok) return;
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok) return;
 
-‏        if (data.orderNumber) {
-‏          lastOrderNumber = String(data.orderNumber);
-‏          refreshOpenConfirmModalIfNeeded();
+        if (data.orderNumber) {
+          lastOrderNumber = String(data.orderNumber);
+          refreshOpenConfirmModalIfNeeded();
         }
 
-‏        if (data.status === "NEW") {
-‏          clearLocksForOrder(orderId);
-‏          await loadMenu();
-‏          return;
+        if (data.status === "NEW") {
+          clearLocksForOrder(orderId);
+          await loadMenu();
+          return;
         }
 
-‏        if (data.status === "REJECTED_STOCK") {
-‏          clearLocksForOrder(orderId);
-‏          await loadMenu();
-‏          showAlertBanner("שים לב: חלק מהפריטים אזלו בשרת ברגע האחרון. המלאי עודכן מחדש.");
+        if (data.status === "REJECTED_STOCK") {
+          clearLocksForOrder(orderId);
+          await loadMenu();
+          showAlertBanner("שים לב: חלק מהפריטים אזלו בשרת ברגע האחרון. המלאי עודכן מחדש.");
         }
-‏      } catch (e) {}
+      } catch (e) {}
     }
 
-‏    async function deductInventoryInSheet(orderItemsSnapshot, orderSummarySnapshot, clientOrderId) {
-‏      if (!APPS_SCRIPT_URL || !orderItemsSnapshot || orderItemsSnapshot.length === 0) return;
+    async function deductInventoryInSheet(orderItemsSnapshot, orderSummarySnapshot, clientOrderId) {
+      if (!APPS_SCRIPT_URL || !orderItemsSnapshot || orderItemsSnapshot.length === 0) return;
 
-‏      clearAlertBanner();
-‏      const now = Date.now();
+      clearAlertBanner();
+      const now = Date.now();
 
-‏      orderItemsSnapshot.forEach(item => {
-‏        const p = products.find(x => x.id === item.id);
-‏        if (p && p.stockQty !== null) {
-‏          const nextQty = Math.max(0, p.stockQty - item.qty);
-‏          p.stockQty = nextQty;
-‏          if (nextQty === 0) p.inStock = false;
-‏          pendingStockLocks[item.id] = {
-‏            qty: nextQty,
-‏            orderId: clientOrderId,
-‏            until: now + STOCK_LOCK_MS
+      orderItemsSnapshot.forEach(item => {
+        const p = products.find(x => x.id === item.id);
+        if (p && p.stockQty !== null) {
+          const nextQty = Math.max(0, p.stockQty - item.qty);
+          p.stockQty = nextQty;
+          if (nextQty === 0) p.inStock = false;
+          pendingStockLocks[item.id] = {
+            qty: nextQty,
+            orderId: clientOrderId,
+            until: now + STOCK_LOCK_MS
           };
         }
       });
 
-‏      saveStockLocks();
-‏      renderCombos();
-‏      renderMenu();
-‏      updateCartUI();
+      saveStockLocks();
+      renderCombos();
+      renderMenu();
+      updateCartUI();
 
-‏      const payload = JSON.stringify({
-‏        clientOrderId,
-‏        items: orderItemsSnapshot,
-‏        customerName: orderSummarySnapshot.customerName,
-‏        location: orderSummarySnapshot.locationText,
-‏        paymentMethod: orderSummarySnapshot.paymentLabel,
-‏        total: orderSummarySnapshot.total,
-‏        notes: orderSummarySnapshot.notes
+      const payload = JSON.stringify({
+        clientOrderId,
+        items: orderItemsSnapshot,
+        customerName: orderSummarySnapshot.customerName,
+        location: orderSummarySnapshot.locationText,
+        paymentMethod: orderSummarySnapshot.paymentLabel,
+        total: orderSummarySnapshot.total,
+        notes: orderSummarySnapshot.notes
       });
 
-‏      try {
-‏        const res = await fetch(APPS_SCRIPT_URL, {
-‏          method: "POST",
-‏          headers: { "Content-Type": "text/plain;charset=utf-8" },
-‏          body: payload
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: payload
         });
-‏        if (res.ok) {
-‏          const data = await res.json();
-‏          if (data && data.orderNumber) {
-‏            lastOrderNumber = String(data.orderNumber);
-‏            refreshOpenConfirmModalIfNeeded();
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.orderNumber) {
+            lastOrderNumber = String(data.orderNumber);
+            refreshOpenConfirmModalIfNeeded();
           }
-‏          if (data && data.ok) {
-‏            clearLocksForOrder(clientOrderId);
-‏            await loadMenu();
-‏            return;
+          if (data && data.priceMismatch) {
+            showAlertBanner(`שים לב: המחיר בגיליון התעדכן ל-${data.serverTotal} ₪ (במקום ${data.clientTotal} ₪). ההזמנה נרשמה עם הסכום המעודכן.`);
           }
-‏          if (data && data.error === "insufficient_stock") {
-‏            clearLocksForOrder(clientOrderId);
-‏            await loadMenu();
-‏            const names = Array.isArray(data.shortages) ? data.shortages.map(s => s.name).join(", ") : "";
-‏            showAlertBanner(names ? `אזל המלאי בשרת עבור: ${names}. המלאי עודכן מחדש.` : "אזל המלאי בשרת ברגע האחרון.");
-‏            return;
+          if (data && data.ok) {
+            clearLocksForOrder(clientOrderId);
+            await loadMenu();
+            return;
+          }
+          if (data && data.error === "insufficient_stock") {
+            clearLocksForOrder(clientOrderId);
+            await loadMenu();
+            const names = Array.isArray(data.shortages) ? data.shortages.map(s => s.name).join(", ") : "";
+            showAlertBanner(names ? `אזל המלאי בשרת עבור: ${names}. המלאי עודכן מחדש.` : "אזל המלאי בשרת ברגע האחרון.");
+            return;
           }
         }
-‏      } catch (err) {
-‏        try {
-‏          await fetch(APPS_SCRIPT_URL, {
-‏            method: "POST",
-‏            mode: "no-cors",
-‏            headers: { "Content-Type": "text/plain;charset=utf-8" },
-‏            body: payload
+      } catch (err) {
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: payload
           });
-‏        } catch (e2) {
-‏          console.error("Inventory update failed:", e2);
+        } catch (e2) {
+          console.error("Inventory update failed:", e2);
         }
       }
 
-‏      setTimeout(() => verifyOrderAgainstSheet(clientOrderId), 2500);
-‏      setTimeout(loadMenu, 7000);
+      setTimeout(() => verifyOrderAgainstSheet(clientOrderId), 2500);
+      setTimeout(loadMenu, 7000);
     }
 
-‏    async function loadMenu() {
-‏      if (isLoading) return;
-‏      isLoading = true;
+    async function fetchQuickStatus() {
+      if (!APPS_SCRIPT_URL) return false;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      try {
+        const sep = APPS_SCRIPT_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${APPS_SCRIPT_URL}${sep}mode=status&_cb=${Date.now()}`, {
+          cache: "no-store",
+          signal: controller.signal
+        });
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (!data || !data.ok) return false;
 
-‏      const container = document.getElementById("menuContainer");
-‏      const refreshBtn = document.getElementById("refreshBtn");
-‏      const syncTag = document.getElementById("syncTag");
+        if (data.status) storeMode = data.status;
+        if (typeof data.campusDelivery === "boolean") sheetCampusDeliveryEnabled = data.campusDelivery;
+        isMenuLoaded = true;
+        applyStoreStatusUI();
+        updateCartUI();
 
-‏      refreshBtn.classList.add("spinning");
-‏      if (products.length === 0) {
-‏        container.className = "status-box";
-‏        container.textContent = "טוען תפריט...";
+        const syncTag = document.getElementById("syncTag");
+        if (syncTag) {
+          const label = storeMode === "CLOSED" ? "סגור" : storeMode === "PREORDER" ? "שריון מראש" : "פתוח";
+          syncTag.textContent = `סטטוס: ${label} · ${data.updatedAt || formatTimeNow()}`;
+          syncTag.style.color = "";
+        }
+        return true;
+      } catch (e) {
+        return false;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function loadMenu() {
+      if (isLoading) return;
+      isLoading = true;
+
+      const container = document.getElementById("menuContainer");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const syncTag = document.getElementById("syncTag");
+
+      refreshBtn.classList.add("spinning");
+      if (products.length === 0) {
+        container.className = "status-box";
+        container.textContent = "טוען תפריט...";
       }
 
-‏      try {
-‏        const sep = SHEET_CSV_URL.includes("?") ? "&" : "?";
-‏        const url = `${SHEET_CSV_URL}${sep}_cb=${Date.now()}&ts=${performance.now().toString().replace(".", "")}&rand=${Math.random().toString(36).slice(2)}`;
-‏        const res = await fetch(url, {
-‏          cache: "no-store",
-‏          headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
+      try {
+        const sep = SHEET_CSV_URL.includes("?") ? "&" : "?";
+        const url = `${SHEET_CSV_URL}${sep}_cb=${Date.now()}&ts=${performance.now().toString().replace(".", "")}&rand=${Math.random().toString(36).slice(2)}`;
+        const res = await fetch(url, {
+          cache: "no-store",
+          headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
         });
-‏        if (!res.ok) throw new Error("Network error");
-‏        const csvText = await res.text();
-‏        const rows = parseCSV(csvText);
+        if (!res.ok) throw new Error("Network error");
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
 
-‏        if (!csvText || !csvText.trim() || rows.length < 2) {
-‏          syncTag.textContent = `שגיאת סנכרון · ${formatTimeNow()}`;
-‏          return;
+        if (!csvText || !csvText.trim() || rows.length < 2) {
+          syncTag.textContent = `⚠️ אין חיבור לשרת / פסק זמן · ${formatTimeNow()}`;
+          syncTag.style.color = "var(--danger)";
+          return;
         }
 
-‏        const headers = rows[0].map(h => h.toLowerCase().trim());
-‏        const idxId = headers.indexOf("id");
-‏        const idxName = headers.indexOf("name");
-‏        const idxPrice = headers.indexOf("price");
-‏        const idxCat = headers.indexOf("category");
-‏        const idxStock = headers.indexOf("in_stock");
-‏        const idxEmoji = headers.indexOf("emoji");
-‏        const idxQty = headers.indexOf("stock_qty");
-‏        const idxStatus = headers.indexOf("status");
-‏        const idxTag = headers.indexOf("tag");
-‏        const idxCampus = headers.indexOf("campus_delivery") !== -1
-‏          ? headers.indexOf("campus_delivery")
-‏          : headers.indexOf("delivery_campus");
+        const headers = rows[0].map(h => h.toLowerCase().trim());
+        const idxId = headers.indexOf("id");
+        const idxName = headers.indexOf("name");
+        const idxPrice = headers.indexOf("price");
+        const idxCat = headers.indexOf("category");
+        const idxStock = headers.indexOf("in_stock");
+        const idxEmoji = headers.indexOf("emoji");
+        const idxQty = headers.indexOf("stock_qty");
+        const idxStatus = headers.indexOf("status");
+        const idxTag = headers.indexOf("tag");
+        const idxCampus = headers.indexOf("campus_delivery") !== -1
+          ? headers.indexOf("campus_delivery")
+          : headers.indexOf("delivery_campus");
 
-‏        let parsedStoreMode = storeMode || "OPEN";
-‏        if (idxStatus !== -1 && rows[1]) {
-‏          const st = String(rows[1][idxStatus] || "").trim().toUpperCase();
-‏          if (st === "CLOSED" || st === "סגור") parsedStoreMode = "CLOSED";
-‏          else if (st === "PREORDER" || st === "שריון") parsedStoreMode = "PREORDER";
-‏          else if (st === "OPEN" || st === "פתוח" || st === "") parsedStoreMode = "OPEN";
+        let parsedStoreMode = storeMode || "OPEN";
+        if (idxStatus !== -1 && rows[1]) {
+          const st = String(rows[1][idxStatus] || "").trim().toUpperCase();
+          if (st === "CLOSED" || st === "סגור") parsedStoreMode = "CLOSED";
+          else if (st === "PREORDER" || st === "שריון") parsedStoreMode = "PREORDER";
+          else if (st === "OPEN" || st === "פתוח" || st === "") parsedStoreMode = "OPEN";
         }
-‏        storeMode = parsedStoreMode;
+        storeMode = parsedStoreMode;
 
-‏        let parsedCampus = sheetCampusDeliveryEnabled;
-‏        if (idxCampus !== -1 && rows[1]) {
-‏          const cp = String(rows[1][idxCampus] || "").trim().toUpperCase();
-‏          if (cp === "FALSE" || cp === "OFF" || cp === "0" || cp === "מושהה") parsedCampus = false;
-‏          else if (cp === "TRUE" || cp === "ON" || cp === "1" || cp === "פעיל") parsedCampus = true;
+        let parsedCampus = sheetCampusDeliveryEnabled;
+        if (idxCampus !== -1 && rows[1]) {
+          const cp = String(rows[1][idxCampus] || "").trim().toUpperCase();
+          if (cp === "FALSE" || cp === "OFF" || cp === "0" || cp === "מושהה") parsedCampus = false;
+          else if (cp === "TRUE" || cp === "ON" || cp === "1" || cp === "פעיל") parsedCampus = true;
         }
-‏        sheetCampusDeliveryEnabled = parsedCampus;
+        sheetCampusDeliveryEnabled = parsedCampus;
 
-‏        products = rows.slice(1).map((r, i) => {
-‏          const name = (r[idxName] || "").trim();
-‏          const price = parseFloat(String(r[idxPrice] || "0").replace(/[^\d.]/g, ""));
-‏          const stockRaw = String(r[idxStock] ?? "TRUE").trim().toUpperCase();
-‏          let inStock = stockRaw === "TRUE" || stockRaw === "1" || stockRaw === "כן";
-‏          const tagRaw = idxTag !== -1 ? String(r[idxTag] || "").trim().toUpperCase() : "";
+        products = rows.slice(1).map((r, i) => {
+          const name = (r[idxName] || "").trim();
+          const price = parseFloat(String(r[idxPrice] || "0").replace(/[^\d.]/g, ""));
+          const stockRaw = String(r[idxStock] ?? "TRUE").trim().toUpperCase();
+          let inStock = stockRaw === "TRUE" || stockRaw === "1" || stockRaw === "כן";
+          const tagRaw = idxTag !== -1 ? String(r[idxTag] || "").trim().toUpperCase() : "";
 
-‏          let stockQty = null;
-‏          if (idxQty !== -1) {
-‏            const qtyRaw = String(r[idxQty] ?? "").trim();
-‏            if (qtyRaw !== "") {
-‏              const parsedQty = parseInt(qtyRaw, 10);
-‏              if (!isNaN(parsedQty)) {
-‏                stockQty = Math.max(0, parsedQty);
-‏                if (stockQty === 0) inStock = false;
+          let stockQty = null;
+          if (idxQty !== -1) {
+            const qtyRaw = String(r[idxQty] ?? "").trim();
+            if (qtyRaw !== "") {
+              const parsedQty = parseInt(qtyRaw, 10);
+              if (!isNaN(parsedQty)) {
+                stockQty = Math.max(0, parsedQty);
+                if (stockQty === 0) inStock = false;
               }
             }
           }
 
-‏          return {
-‏            id: (r[idxId] || String(i + 1)).trim(),
-‏            name,
-‏            price: isNaN(price) ? 0 : price,
-‏            category: (r[idxCat] || "כללי").trim(),
-‏            inStock,
-‏            stockQty,
-‏            emoji: (r[idxEmoji] || "🛒").trim(),
-‏            tag: tagRaw
+          return {
+            id: (r[idxId] || String(i + 1)).trim(),
+            name,
+            price: isNaN(price) ? 0 : price,
+            category: (r[idxCat] || "כללי").trim(),
+            inStock,
+            stockQty,
+            emoji: (r[idxEmoji] || "🛒").trim(),
+            tag: tagRaw
           };
-‏        }).filter(p => p.name !== "");
+        }).filter(p => p.name !== "");
 
-‏        isMenuLoaded = true;
-‏        applyStoreStatusUI();
+        isMenuLoaded = true;
+        applyStoreStatusUI();
 
-‏        const now = Date.now();
-‏        let locksChanged = false;
-‏        products.forEach(p => {
-‏          const lock = pendingStockLocks[p.id];
-‏          if (!lock) return;
-‏          if (now > lock.until) {
-‏            delete pendingStockLocks[p.id];
-‏            locksChanged = true;
-‏            return;
+        const now = Date.now();
+        let locksChanged = false;
+        products.forEach(p => {
+          const lock = pendingStockLocks[p.id];
+          if (!lock) return;
+          if (now > lock.until) {
+            delete pendingStockLocks[p.id];
+            locksChanged = true;
+            return;
           }
-‏          if (p.stockQty !== null && p.stockQty <= lock.qty) {
-‏            delete pendingStockLocks[p.id];
-‏            locksChanged = true;
-‏          } else {
-‏            p.stockQty = lock.qty;
-‏            if (lock.qty === 0) p.inStock = false;
+          if (p.stockQty !== null && p.stockQty <= lock.qty) {
+            delete pendingStockLocks[p.id];
+            locksChanged = true;
+          } else {
+            p.stockQty = lock.qty;
+            if (lock.qty === 0) p.inStock = false;
           }
         });
-‏        if (locksChanged) saveStockLocks();
+        if (locksChanged) saveStockLocks();
 
-‏        syncCartWithProducts();
-‏        renderTaggedFilterVisibility();
-‏        renderCategories();
-‏        renderCombos();
-‏        renderMenu();
-‏        updateCartUI();
-‏        syncTag.textContent = `עודכן ${formatTimeNow()}`;
-‏      } catch (err) {
-‏        if (products.length === 0) {
-‏          container.className = "status-box";
-‏          container.textContent = "שגיאה בטעינה. לחץ על ↻ לניסיון נוסף.";
+        syncCartWithProducts();
+        renderTaggedFilterVisibility();
+        renderCategories();
+        renderCombos();
+        renderMenu();
+        updateCartUI();
+        const modeLabel = storeMode === "CLOSED" ? "סגור" : storeMode === "PREORDER" ? "שריון מראש" : "פתוח";
+        syncTag.textContent = `עודכן (${modeLabel}) · ${formatTimeNow()}`;
+        syncTag.style.color = "";
+      } catch (err) {
+        if (products.length === 0) {
+          container.className = "status-box";
+          container.textContent = "שגיאה בטעינה. לחץ על ↻ לניסיון נוסף.";
         }
-‏        syncTag.textContent = `שגיאת סנכרון · ${formatTimeNow()}`;
-‏      } finally {
-‏        isLoading = false;
-‏        refreshBtn.classList.remove("spinning");
+        syncTag.textContent = `⚠️ אין חיבור לשרת / פסק זמן · ${formatTimeNow()}`;
+        syncTag.style.color = "var(--danger)";
+      } finally {
+        isLoading = false;
+        refreshBtn.classList.remove("spinning");
       }
     }
 
-‏    function renderCategories() {
-‏      const bar = document.getElementById("categoriesBar");
-‏      const cats = ["הכל", ...new Set(products.map(p => p.category))];
-‏      bar.innerHTML = "";
-‏      cats.forEach(cat => {
-‏        const btn = document.createElement("button");
-‏        btn.className = "chip" + (activeCategory === cat ? " active" : "");
-‏        btn.textContent = cat;
-‏        btn.onclick = () => {
-‏          activeCategory = cat;
-‏          renderCategories();
-‏          renderMenu();
+    function renderCategories() {
+      const bar = document.getElementById("categoriesBar");
+      const cats = ["הכל", ...new Set(products.map(p => p.category))];
+      bar.innerHTML = "";
+      cats.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (activeCategory === cat ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          activeCategory = cat;
+          renderCategories();
+          renderMenu();
         };
-‏        bar.appendChild(btn);
+        bar.appendChild(btn);
       });
     }
 
-‏    function getLowStockLabel(p) {
-‏      if (!p.inStock || p.stockQty === null || p.stockQty > 3) return "";
-‏      if (p.stockQty === 1) return "יחידה אחרונה";
-‏      return `נשארו ${p.stockQty} אחרונים`;
+    function getLowStockLabel(p) {
+      if (!p.inStock || p.stockQty === null || p.stockQty > 3) return "";
+      if (p.stockQty === 1) return "יחידה אחרונה";
+      return `נשארו ${p.stockQty} אחרונים`;
     }
 
-‏    function renderTagPill(tag) {
-‏      if (!tag) return "";
-‏      const t = tag.toUpperCase();
-‏      if (t === "HOT" || t === "מומלץ") return '<span class="tag-pill hot">🔥 מומלץ</span>';
-‏      if (t === "NEW" || t === "חדש") return '<span class="tag-pill new">✨ חדש</span>';
-‏      if (t === "SALE" || t === "מבצע") return '<span class="tag-pill sale">🏷️ מבצע</span>';
-‏      return `<span class="tag-pill hot">${tag}</span>`;
+    function renderTagPill(tag) {
+      if (!tag) return "";
+      const t = tag.toUpperCase();
+      if (t === "HOT" || t === "מומלץ") return '<span class="tag-pill hot">🔥 מומלץ</span>';
+      if (t === "NEW" || t === "חדש") return '<span class="tag-pill new">✨ חדש</span>';
+      if (t === "SALE" || t === "מבצע") return '<span class="tag-pill sale">🏷️ מבצע</span>';
+      return `<span class="tag-pill hot">${tag}</span>`;
     }
 
-‏    function getMinimumCompletionHTML(p, currentTotal, minRequired) {
-‏      if (!p.inStock || p.price <= 0 || minRequired <= 0 || currentTotal <= 0 || currentTotal >= minRequired) return "";
-‏      const remaining = Math.round((minRequired - currentTotal) * 100) / 100;
-‏      const unitsExact = remaining / p.price;
-‏      const roundedUnits = Math.round(unitsExact);
-‏      const isExactMultiple = roundedUnits >= 1 && Math.abs(unitsExact - roundedUnits) < 0.01;
-‏      const currentQty = cart[p.id] || 0;
-‏      const canAddUnits = p.stockQty === null || currentQty + roundedUnits <= p.stockQty;
+    function getMinimumCompletionHTML(p, currentTotal, minRequired) {
+      if (!p.inStock || p.price <= 0 || minRequired <= 0 || currentTotal <= 0 || currentTotal >= minRequired) return "";
+      const remaining = Math.round((minRequired - currentTotal) * 100) / 100;
+      const unitsExact = remaining / p.price;
+      const roundedUnits = Math.round(unitsExact);
+      const isExactMultiple = roundedUnits >= 1 && Math.abs(unitsExact - roundedUnits) < 0.01;
+      const currentQty = cart[p.id] || 0;
+      const canAddUnits = p.stockQty === null || currentQty + roundedUnits <= p.stockQty;
 
-‏      if (isExactMultiple && canAddUnits) {
-‏        const label = roundedUnits === 1 ? "השלם בול למינימום" : `הוסף ×${roundedUnits} והשלם בול`;
-‏        return `<button type="button" class="badge-exact-btn" data-fill-id="${p.id}" data-fill-qty="${roundedUnits}">+${label}</button>`;
+      if (isExactMultiple && canAddUnits) {
+        const label = roundedUnits === 1 ? "השלם בול למינימום" : `הוסף ×${roundedUnits} והשלם בול`;
+        return `<button type="button" class="badge-exact-btn" data-fill-id="${p.id}" data-fill-qty="${roundedUnits}">+${label}</button>`;
       }
 
-‏      const diffAfterOne = Math.round((remaining - p.price) * 100) / 100;
-‏      if (diffAfterOne > 0 && (p.stockQty === null || currentQty + 1 <= p.stockQty)) {
-‏        return `<span class="badge-left">חסר ${diffAfterOne} ₪ למינימום</span>`;
+      const diffAfterOne = Math.round((remaining - p.price) * 100) / 100;
+      if (diffAfterOne > 0 && (p.stockQty === null || currentQty + 1 <= p.stockQty)) {
+        return `<span class="badge-left">חסר ${diffAfterOne} ₪ למינימום</span>`;
       }
-‏      return "";
+      return "";
     }
 
-‏    function renderMenu() {
-‏      const container = document.getElementById("menuContainer");
-‏      const q = searchQuery.trim().toLowerCase();
-‏      const { total: currentTotal } = getOrderSummary();
-‏      const select = document.getElementById("locationSelect");
-‏      const minRequired = parseFloat(select.options[select.selectedIndex].dataset.min);
+    function renderMenu() {
+      const container = document.getElementById("menuContainer");
+      const q = searchQuery.trim().toLowerCase();
+      const { total: currentTotal } = getOrderSummary();
+      const select = document.getElementById("locationSelect");
+      const minRequired = parseFloat(select.options[select.selectedIndex].dataset.min);
 
-‏      const filtered = products
-‏        .filter(p => !availableOnly || p.inStock)
-‏        .filter(p => !taggedOnly || Boolean(p.tag))
-‏        .filter(p => activeCategory === "הכל" || p.category === activeCategory)
-‏        .filter(p => !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
-‏        .sort((a, b) => Number(b.inStock) - Number(a.inStock));
+      const filtered = products
+        .filter(p => !availableOnly || p.inStock)
+        .filter(p => !taggedOnly || Boolean(p.tag))
+        .filter(p => activeCategory === "הכל" || p.category === activeCategory)
+        .filter(p => !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
+        .sort((a, b) => Number(b.inStock) - Number(a.inStock));
 
-‏      if (filtered.length === 0) {
-‏        container.className = "status-box";
-‏        container.textContent = "לא נמצאו מוצרים.";
-‏        return;
+      if (filtered.length === 0) {
+        container.className = "status-box";
+        container.textContent = "לא נמצאו מוצרים.";
+        return;
       }
 
-‏      container.className = "menu-grid";
-‏      container.innerHTML = "";
+      container.className = "menu-grid";
+      container.innerHTML = "";
 
-‏      filtered.forEach(p => {
-‏        const qty = cart[p.id] || 0;
-‏        const lowLabel = getLowStockLabel(p);
-‏        const completionHTML = getMinimumCompletionHTML(p, currentTotal, minRequired);
-‏        const atMax = p.stockQty !== null && qty >= p.stockQty;
-‏        const card = document.createElement("div");
-‏        card.className = "item-card" + (!p.inStock ? " out-of-stock" : "");
+      filtered.forEach(p => {
+        const qty = cart[p.id] || 0;
+        const lowLabel = getLowStockLabel(p);
+        const completionHTML = getMinimumCompletionHTML(p, currentTotal, minRequired);
+        const atMax = p.stockQty !== null && qty >= p.stockQty;
+        const card = document.createElement("div");
+        card.className = "item-card" + (!p.inStock ? " out-of-stock" : "");
 
-‏        card.innerHTML = `
-‏          <div class="item-info">
-‏            <div class="emoji">${p.emoji}</div>
-‏            <div>
-‏              <div class="item-name-row">
-‏                <div class="item-name">${p.name}</div>
-‏                ${renderTagPill(p.tag)}
-‏              </div>
-‏              <div class="item-meta">
-‏                <span>${p.price} ₪</span>
-‏                ${!p.inStock ? '<span class="badge-out">אזל</span>' : ""}
-‏                ${lowLabel ? `<span class="badge-low">${lowLabel}</span>` : ""}
-‏                ${completionHTML}
-‏              </div>
-‏            </div>
-‏          </div>
-‏          <div class="qty-controls">
-‏            <button class="qty-btn minus" ${qty === 0 ? "disabled" : ""} data-id="${p.id}" data-action="minus">−</button>
-‏            <span class="qty-val">${qty}</span>
-‏            <button class="qty-btn" ${(!p.inStock || atMax) ? "disabled" : ""} data-id="${p.id}" data-action="plus">+</button>
-‏          </div>
+        card.innerHTML = `
+          <div class="item-info">
+            <div class="emoji">${p.emoji}</div>
+            <div>
+              <div class="item-name-row">
+                <div class="item-name">${p.name}</div>
+                ${renderTagPill(p.tag)}
+              </div>
+              <div class="item-meta">
+                <span>${p.price} ₪</span>
+                ${!p.inStock ? '<span class="badge-out">אזל</span>' : ""}
+                ${lowLabel ? `<span class="badge-low">${lowLabel}</span>` : ""}
+                ${completionHTML}
+              </div>
+            </div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn minus" ${qty === 0 ? "disabled" : ""} data-id="${p.id}" data-action="minus">−</button>
+            <span class="qty-val">${qty}</span>
+            <button class="qty-btn" ${(!p.inStock || atMax) ? "disabled" : ""} data-id="${p.id}" data-action="plus">+</button>
+          </div>
         `;
-‏        container.appendChild(card);
+        container.appendChild(card);
       });
 
-‏      container.querySelectorAll(".qty-btn").forEach(btn => {
-‏        btn.addEventListener("click", () => {
-‏          const id = btn.dataset.id;
-‏          const action = btn.dataset.action;
-‏          const prod = products.find(x => x.id === id);
-‏          if (!prod || !prod.inStock) return;
-‏          if (action === "plus") {
-‏            const next = (cart[id] || 0) + 1;
-‏            if (prod.stockQty !== null && next > prod.stockQty) return;
-‏            cart[id] = next;
+      container.querySelectorAll(".qty-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.id;
+          const action = btn.dataset.action;
+          const prod = products.find(x => x.id === id);
+          if (!prod || !prod.inStock) return;
+          if (action === "plus") {
+            const next = (cart[id] || 0) + 1;
+            if (prod.stockQty !== null && next > prod.stockQty) return;
+            cart[id] = next;
           }
-‏          if (action === "minus" && cart[id] > 0) cart[id] -= 1;
-‏          if (cart[id] === 0) delete cart[id];
-‏          saveState();
-‏          renderCombos();
-‏          renderMenu();
-‏          updateCartUI();
+          if (action === "minus" && cart[id] > 0) cart[id] -= 1;
+          if (cart[id] === 0) delete cart[id];
+          saveState();
+          renderCombos();
+          renderMenu();
+          updateCartUI();
         });
       });
 
-‏      container.querySelectorAll(".badge-exact-btn").forEach(btn => {
-‏        btn.addEventListener("click", () => {
-‏          const id = btn.dataset.fillId;
-‏          const addQty = parseInt(btn.dataset.fillQty || "1", 10);
-‏          const prod = products.find(x => x.id === id);
-‏          if (!prod || !prod.inStock || addQty <= 0) return;
-‏          const current = cart[id] || 0;
-‏          const next = prod.stockQty !== null ? Math.min(prod.stockQty, current + addQty) : current + addQty;
-‏          cart[id] = next;
-‏          saveState();
-‏          renderCombos();
-‏          renderMenu();
-‏          updateCartUI();
+      container.querySelectorAll(".badge-exact-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.fillId;
+          const addQty = parseInt(btn.dataset.fillQty || "1", 10);
+          const prod = products.find(x => x.id === id);
+          if (!prod || !prod.inStock || addQty <= 0) return;
+          const current = cart[id] || 0;
+          const next = prod.stockQty !== null ? Math.min(prod.stockQty, current + addQty) : current + addQty;
+          cart[id] = next;
+          saveState();
+          renderCombos();
+          renderMenu();
+          updateCartUI();
         });
       });
     }
 
-‏    function getOrderSummary() {
-‏      let total = 0;
-‏      let count = 0;
-‏      const lines = [];
-‏      const items = [];
+    function computeAutoComboDiscount(unitPool) {
+      const remaining = unitPool.slice();
+      let totalDiscount = 0;
+      const appliedLabels = [];
 
-‏      products.forEach(p => {
-‏        const q = cart[p.id] || 0;
-‏        if (q > 0 && p.inStock) {
-‏          const sub = p.price * q;
-‏          total += sub;
-‏          count += q;
-‏          lines.push(`• ${p.name} x${q} = ${sub} ₪`);
-‏          items.push({ id: p.id, name: p.name, qty: q });
-        }
-      });
+      activeCombos.forEach(combo => {
+        if (combo.bundlePrice === null || combo.bundlePrice === undefined) return;
+        if (!Array.isArray(combo.matchers) || combo.matchers.length === 0) return;
 
-‏      return { total: Math.round(total * 100) / 100, count, lines, items };
-    }
-
-‏    function updateCartUI() {
-‏      const { total, count } = getOrderSummary();
-‏      const select = document.getElementById("locationSelect");
-‏      const min = parseFloat(select.options[select.selectedIndex].dataset.min);
-‏      const locVal = getCurrentZone();
-‏      const roomInput = document.getElementById("customerName");
-‏      const roomVal = roomInput.value.trim();
-‏      const needsRoom = locVal !== "pickup";
-
-‏      roomInput.placeholder = getZonePlaceholder(locVal);
-
-‏      document.getElementById("totalPrice").textContent = total;
-‏      document.getElementById("totalCount").textContent = count;
-‏      document.getElementById("bitAmount").textContent = total;
-
-‏      const status = document.getElementById("minStatus");
-‏      const waBtn = document.getElementById("whatsappBtn");
-‏      const fill = document.getElementById("progressFill");
-
-‏      if (storeMode === "CLOSED" || !pickupHoursOpen) {
-‏        roomInput.style.borderColor = "";
-‏        fill.style.width = "0%";
-‏        fill.classList.remove("ok");
-‏        status.className = "min-label";
-‏        status.textContent = storeMode === "CLOSED" ? "הקנטינה סגורה" : "סגור אחרי 01:00 (נפתח ב-09:00)";
-‏        waBtn.disabled = true;
-‏        return;
-      }
-
-‏      if (count === 0) {
-‏        roomInput.style.borderColor = "";
-‏        fill.style.width = "0%";
-‏        fill.classList.remove("ok");
-‏        status.className = "min-label";
-‏        status.textContent = min === 0 ? "איסוף עצמי (עד 01:00)" : `מינימום ${min} ₪`;
-‏        waBtn.disabled = true;
-‏        return;
-      }
-
-‏      if (min === 0 || total >= min) {
-‏        if (needsRoom && !roomVal) {
-‏          fill.style.width = "100%";
-‏          fill.classList.remove("ok");
-‏          status.className = "min-label";
-‏          status.textContent = "נא למלא כתובת/חדר";
-‏          waBtn.disabled = true;
-‏          roomInput.style.borderColor = "var(--danger)";
-‏        } else {
-‏          fill.style.width = "100%";
-‏          fill.classList.add("ok");
-‏          status.className = "min-label ok";
-‏          status.textContent = storeMode === "PREORDER" ? "שריון מראש ✓" : (min === 0 ? "מוכן לאיסוף ✓" : "עומד במינימום ✓");
-‏          waBtn.disabled = false;
-‏          roomInput.style.borderColor = "";
-        }
-‏      } else {
-‏        roomInput.style.borderColor = "";
-‏        const pct = Math.max(8, Math.min(100, (total / min) * 100));
-‏        fill.style.width = `${pct}%`;
-‏        fill.classList.remove("ok");
-‏        const diff = Math.round((min - total) * 100) / 100;
-‏        status.className = "min-label";
-‏        status.textContent = `חסרים ${diff} ₪`;
-‏        waBtn.disabled = true;
-      }
-    }
-
-‏    function buildMessageFromSnapshot(snapshot, items, orderNum) {
-‏      const lines = items.map(it => {
-‏        const prod = products.find(p => p.id === it.id);
-‏        const sub = prod ? prod.price * it.qty : 0;
-‏        return sub > 0 ? `• ${it.name} x${it.qty} = ${sub} ₪` : `• ${it.name} x${it.qty}`;
-      });
-‏      const numStr = orderNum ? String(orderNum) : "";
-‏      const orderRef = numStr ? ` #${numStr}` : "";
-
-‏      let msg = `הזמנה חדשה${orderRef} - קנטינה קומה 3:\n${lines.join("\n")}\n\n`;
-‏      msg += `סה"כ: ${snapshot.total} ₪\n`;
-‏      msg += `תשלום: ${snapshot.paymentLabel}\n`;
-‏      msg += `מסלול: ${snapshot.locationText}\n`;
-‏      msg += `שם וחדר: ${snapshot.customerName || "לא צוין"}`;
-‏      if (numStr) msg += `\nמספר הזמנה: ${numStr}`;
-‏      if (snapshot.storeMode === "PREORDER") msg += `\n(שריון מראש - הקנטינה סגורה כרגע)`;
-‏      if (snapshot.notes) msg += `\nהערות: ${snapshot.notes}`;
-‏      return msg;
-    }
-
-‏    function openConfirmModal(msg, waUrl, titleText) {
-‏      document.getElementById("confirmTitle").textContent = titleText;
-‏      document.getElementById("confirmSummary").textContent = msg;
-‏      const waLink = document.getElementById("confirmWaLink");
-‏      waLink.href = waUrl;
-‏      waLink.setAttribute("target", "_top");
-‏      waLink.setAttribute("rel", "noopener");
-‏      const showBit = paymentMethod === "ביט";
-‏      document.getElementById("confirmBitCopyBtn").style.display = showBit ? "inline-flex" : "none";
-‏      document.getElementById("confirmBitLineBtn").style.display = showBit ? "inline-flex" : "none";
-‏      document.getElementById("confirmModal").classList.add("visible");
-    }
-
-‏    async function copyBitPhone(btnEl) {
-‏      const targetBtn = btnEl || document.getElementById("bitCopyPhone");
-‏      const origText = targetBtn.textContent;
-‏      try {
-‏        await navigator.clipboard.writeText(BIT_PHONE_RAW);
-‏        targetBtn.textContent = "הועתק ✓";
-‏        setTimeout(() => (targetBtn.textContent = origText), 1500);
-‏      } catch (e) {
-‏        alert(`מספר הביט: ${BIT_PHONE_DISPLAY}`);
-      }
-    }
-
-‏    async function copyBitLine(btnEl) {
-‏      const targetBtn = btnEl || document.getElementById("bitCopyLine");
-‏      const origText = targetBtn.textContent;
-‏      const amount = lastOrderSnapshot ? lastOrderSnapshot.total : getOrderSummary().total;
-‏      const line = getBitLineText(amount, lastOrderNumber);
-‏      try {
-‏        await navigator.clipboard.writeText(line);
-‏        targetBtn.textContent = "הועתק ✓";
-‏        setTimeout(() => (targetBtn.textContent = origText), 1500);
-‏      } catch (e) {
-‏        alert(line);
-      }
-    }
-
-‏    function saveLastOrder() {
-‏      const snapshot = {};
-‏      products.forEach(p => {
-‏        if (cart[p.id] > 0 && p.inStock) snapshot[p.id] = cart[p.id];
-      });
-‏      if (Object.keys(snapshot).length > 0) {
-‏        lastOrderCart = snapshot;
-‏        try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(snapshot)); } catch (e) {}
-‏        renderReorderBtn();
-      }
-    }
-
-‏    function clearCart() {
-‏      cart = {};
-‏      saveState();
-‏      renderCombos();
-‏      renderMenu();
-‏      updateCartUI();
-    }
-
-‏    document.getElementById("shareBtn").addEventListener("click", async () => {
-‏      const { url, text } = getShareData();
-‏      if (navigator.share) {
-‏        try {
-‏          await navigator.share({ title: "קנטינה קומה 3", text, url });
-‏          return;
-‏        } catch (e) {
-‏          if (e && e.name === "AbortError") return;
-        }
-      }
-‏      openShareModal();
-    });
-
-‏    document.getElementById("shareCopyBtn").addEventListener("click", async () => {
-‏      const { url } = getShareData();
-‏      const btn = document.getElementById("shareCopyBtn");
-‏      try {
-‏        await navigator.clipboard.writeText(url);
-‏        btn.textContent = "הועתק ✓";
-‏        setTimeout(() => (btn.textContent = "העתק קישור"), 1800);
-‏      } catch (e) {
-‏        alert(url);
-      }
-    });
-
-‏    document.getElementById("shareCloseBtn").addEventListener("click", () => {
-‏      document.getElementById("shareModal").classList.remove("visible");
-    });
-
-‏    document.getElementById("availableOnlyBtn").addEventListener("click", () => {
-‏      availableOnly = !availableOnly;
-‏      document.getElementById("availableOnlyBtn").classList.toggle("active", availableOnly);
-‏      renderMenu();
-    });
-
-‏    document.getElementById("taggedOnlyBtn").addEventListener("click", () => {
-‏      taggedOnly = !taggedOnly;
-‏      document.getElementById("taggedOnlyBtn").classList.toggle("active", taggedOnly);
-‏      renderMenu();
-    });
-
-‏    document.getElementById("myRoomBtn").addEventListener("click", () => {
-‏      const zone = getCurrentZone();
-‏      const input = document.getElementById("customerName");
-‏      const val = input.value.trim();
-‏      if (val) {
-‏        savedAddresses[zone] = val;
-‏        persistSavedAddresses();
-‏      } else if (savedAddresses[zone]) {
-‏        input.value = savedAddresses[zone];
-      }
-‏      syncRoomButton();
-‏      updateCartUI();
-    });
-
-‏    document.getElementById("clearRoomBtn").addEventListener("click", () => {
-‏      const zone = getCurrentZone();
-‏      savedAddresses[zone] = "";
-‏      persistSavedAddresses();
-‏      document.getElementById("customerName").value = "";
-‏      syncRoomButton();
-‏      updateCartUI();
-    });
-
-‏    document.getElementById("clearBtn").addEventListener("click", clearCart);
-
-‏    document.getElementById("reorderBtn").addEventListener("click", () => {
-‏      if (!lastOrderCart) return;
-‏      const nextCart = {};
-‏      products.forEach(p => {
-‏        if (p.inStock && lastOrderCart[p.id] > 0) {
-‏          nextCart[p.id] = p.stockQty !== null
-‏            ? Math.min(lastOrderCart[p.id], p.stockQty)
-‏            : lastOrderCart[p.id];
-        }
-      });
-‏      cart = nextCart;
-‏      saveState();
-‏      renderCombos();
-‏      renderMenu();
-‏      updateCartUI();
-    });
-
-‏    const searchInput = document.getElementById("searchInput");
-‏    const searchClear = document.getElementById("searchClear");
-
-‏    searchInput.addEventListener("input", () => {
-‏      searchQuery = searchInput.value;
-‏      searchClear.classList.toggle("visible", searchQuery.length > 0);
-‏      renderMenu();
-    });
-
-‏    searchClear.addEventListener("click", () => {
-‏      searchInput.value = "";
-‏      searchQuery = "";
-‏      searchClear.classList.remove("visible");
-‏      renderMenu();
-    });
-
-‏    document.querySelectorAll(".seg-btn").forEach(btn => {
-‏      btn.addEventListener("click", () => {
-‏        paymentMethod = btn.dataset.payment;
-‏        document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b === btn));
-‏        document.getElementById("bitBox").classList.toggle("visible", paymentMethod === "ביט");
-‏        document.getElementById("cashBox").classList.toggle("visible", paymentMethod === "מזומן");
-‏        saveState();
-      });
-    });
-
-‏    document.querySelectorAll(".cash-pill").forEach(btn => {
-‏      btn.addEventListener("click", () => {
-‏        cashChange = btn.dataset.change;
-‏        document.querySelectorAll(".cash-pill").forEach(b => b.classList.toggle("active", b === btn));
-‏        saveState();
-      });
-    });
-
-‏    document.getElementById("bitCopyPhone").addEventListener("click", (e) => copyBitPhone(e.currentTarget));
-‏    document.getElementById("bitCopyLine").addEventListener("click", (e) => copyBitLine(e.currentTarget));
-‏    document.getElementById("confirmBitCopyBtn").addEventListener("click", (e) => copyBitPhone(e.currentTarget));
-‏    document.getElementById("confirmBitLineBtn").addEventListener("click", (e) => copyBitLine(e.currentTarget));
-
-‏    document.getElementById("confirmCloseBtn").addEventListener("click", () => {
-‏      document.getElementById("confirmModal").classList.remove("visible");
-    });
-
-‏    document.getElementById("locationSelect").addEventListener("change", () => {
-‏      const zone = getCurrentZone();
-‏      document.getElementById("customerName").value = savedAddresses[zone] || "";
-‏      syncRoomButton();
-‏      saveState();
-‏      updateZoneHint();
-‏      renderMenu();
-‏      updateCartUI();
-    });
-
-‏    document.getElementById("customerName").addEventListener("input", () => {
-‏      syncRoomButton();
-‏      updateCartUI();
-    });
-‏    document.getElementById("notes").addEventListener("input", saveState);
-
-‏    document.getElementById("whatsappBtn").addEventListener("click", async () => {
-‏      if (storeMode === "CLOSED" || !isWithinPickupHours()) {
-‏        showAlertBanner("הקנטינה סגורה אחרי 01:00. ההזמנות נפתחות ב-09:00.");
-‏        return;
-      }
-‏      const locVal = getCurrentZone();
-‏      const roomVal = document.getElementById("customerName").value.trim();
-‏      if (locVal !== "pickup" && !deliveryHoursOpen) {
-‏        showAlertBanner("משלוחים סגורים (09:00–00:15). הגעה לקנטינה זמינה עד 01:00.");
-‏        return;
-      }
-‏      if (locVal !== "pickup" && !roomVal) {
-‏        showAlertBanner("נא למלא שם וחדר/מיקום למשלוח.");
-‏        document.getElementById("customerName").focus();
-‏        return;
-      }
-
-‏      if (roomVal) {
-‏        savedAddresses[locVal] = roomVal;
-‏        persistSavedAddresses();
-‏        syncRoomButton();
-      }
-
-‏      const summary = getOrderSummary();
-‏      if (summary.count === 0) return;
-
-‏      const select = document.getElementById("locationSelect");
-‏      const orderId = createClientOrderId();
-‏      lastClientOrderId = orderId;
-‏      lastOrderNumber = "";
-
-‏      const snapshot = {
-‏        total: summary.total,
-‏        locationText: select.options[select.selectedIndex].text,
-‏        customerName: roomVal,
-‏        paymentLabel: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
-‏        notes: document.getElementById("notes").value.trim(),
-‏        storeMode
-      };
-‏      lastOrderSnapshot = snapshot;
-‏      lastOrderItems = summary.items.slice();
-
-‏      const msg = buildMessageFromSnapshot(snapshot, lastOrderItems, "");
-‏      const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
-
-‏      saveLastOrder();
-‏      clearCart();
-‏      if (paymentMethod === "ביט") await copyBitPhone(document.getElementById("bitCopyPhone"));
-‏      openConfirmModal(msg, waUrl, "ההזמנה מוכנה לשליחה בוואטסאפ ✓");
-‏      deductInventoryInSheet(summary.items, snapshot, orderId);
-    });
-
-‏    document.getElementById("copyBtn").addEventListener("click", async () => {
-‏      const summary = getOrderSummary();
-‏      if (summary.count === 0) return;
-
-‏      const locVal = getCurrentZone();
-‏      const roomVal = document.getElementById("customerName").value.trim();
-‏      if (roomVal) {
-‏        savedAddresses[locVal] = roomVal;
-‏        persistSavedAddresses();
-‏        syncRoomButton();
-      }
-
-‏      const select = document.getElementById("locationSelect");
-‏      const orderId = createClientOrderId();
-‏      lastClientOrderId = orderId;
-‏      lastOrderNumber = "";
-
-‏      const snapshot = {
-‏        total: summary.total,
-‏        locationText: select.options[select.selectedIndex].text,
-‏        customerName: roomVal,
-‏        paymentLabel: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
-‏        notes: document.getElementById("notes").value.trim(),
-‏        storeMode
-      };
-‏      lastOrderSnapshot = snapshot;
-‏      lastOrderItems = summary.items.slice();
-
-‏      const msg = buildMessageFromSnapshot(snapshot, lastOrderItems, "");
-‏      const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
-
-‏      saveLastOrder();
-‏      try { await navigator.clipboard.writeText(msg); } catch (e) {}
-‏      clearCart();
-‏      openConfirmModal(msg, waUrl, "ההזמנה הועתקה ללוח ✓");
-‏      deductInventoryInSheet(summary.items, snapshot, orderId);
-    });
-
-‏    document.getElementById("refreshBtn").addEventListener("click", async () => {
-‏      const refreshBtn = document.getElementById("refreshBtn");
-‏      const syncTag = document.getElementById("syncTag");
-
-‏      refreshBtn.classList.add("spinning");
-‏      if (syncTag) syncTag.textContent = "בודק סטטוס חנות ועדכונים...";
-
-‏      let triggeredReload = false;
-
-‏      if ("serviceWorker" in navigator) {
-‏        try {
-‏          const reg = await navigator.serviceWorker.getRegistration();
-‏          if (reg) {
-‏            if (reg.waiting) {
-‏              triggeredReload = true;
-‏              reg.waiting.postMessage({ type: "SKIP_WAITING" });
-‏              return;
+        while (true) {
+          const pickedIndices = [];
+          for (const term of combo.matchers) {
+            const t = String(term || "").trim().toLowerCase();
+            if (!t) continue;
+            const foundIdx = remaining.findIndex((u, idx) =>
+              !pickedIndices.includes(idx) && u.name.toLowerCase().includes(t)
+            );
+            if (foundIdx === -1) {
+              pickedIndices.length = 0;
+              break;
             }
-‏            await reg.update();
-‏            if (reg.waiting) {
-‏              triggeredReload = true;
-‏              reg.waiting.postMessage({ type: "SKIP_WAITING" });
-‏              return;
+            pickedIndices.push(foundIdx);
+          }
+
+          if (pickedIndices.length !== combo.matchers.length) break;
+
+          const regularSum = pickedIndices.reduce((s, idx) => s + remaining[idx].price, 0);
+          const discount = Math.round((regularSum - combo.bundlePrice) * 100) / 100;
+          if (discount <= 0) break;
+
+          totalDiscount += discount;
+          appliedLabels.push(combo.label);
+
+          pickedIndices.sort((a, b) => b - a).forEach(idx => remaining.splice(idx, 1));
+        }
+      });
+
+      return {
+        totalDiscount: Math.round(totalDiscount * 100) / 100,
+        appliedLabels
+      };
+    }
+
+    function getOrderSummary() {
+      let subtotal = 0;
+      let count = 0;
+      const lines = [];
+      const items = [];
+      const unitPool = [];
+
+      products.forEach(p => {
+        const q = cart[p.id] || 0;
+        if (q > 0 && p.inStock) {
+          const sub = p.price * q;
+          subtotal += sub;
+          count += q;
+          lines.push(`• ${p.name} x${q} = ${sub} ₪`);
+          items.push({ id: p.id, name: p.name, qty: q });
+          for (let k = 0; k < q; k++) {
+            unitPool.push({ name: p.name, price: p.price });
+          }
+        }
+      });
+
+      const comboRes = computeAutoComboDiscount(unitPool);
+      const total = Math.max(0, Math.round((subtotal - comboRes.totalDiscount) * 100) / 100);
+
+      return {
+        total,
+        subtotal: Math.round(subtotal * 100) / 100,
+        discount: comboRes.totalDiscount,
+        appliedCombos: comboRes.appliedLabels,
+        count,
+        lines,
+        items
+      };
+    }
+
+    function updateCartUI() {
+      const { total, discount, appliedCombos, count } = getOrderSummary();
+      const select = document.getElementById("locationSelect");
+      const min = parseFloat(select.options[select.selectedIndex].dataset.min);
+      const locVal = getCurrentZone();
+      const roomInput = document.getElementById("customerName");
+      const roomVal = roomInput.value.trim();
+      const needsRoom = locVal !== "pickup";
+
+      roomInput.placeholder = getZonePlaceholder(locVal);
+
+      document.getElementById("totalPrice").textContent = discount > 0 ? `${total} (חסכת ${discount} ₪)` : total;
+      document.getElementById("totalCount").textContent = count;
+      document.getElementById("bitAmount").textContent = total;
+
+      const status = document.getElementById("minStatus");
+      const waBtn = document.getElementById("whatsappBtn");
+      const fill = document.getElementById("progressFill");
+
+      if (storeMode === "CLOSED" || !pickupHoursOpen) {
+        roomInput.style.borderColor = "";
+        fill.style.width = "0%";
+        fill.classList.remove("ok");
+        status.className = "min-label";
+        status.textContent = storeMode === "CLOSED" ? "הקנטינה סגורה" : "סגור אחרי 01:00 (נפתח ב-09:00)";
+        waBtn.disabled = true;
+        return;
+      }
+
+      if (count === 0) {
+        roomInput.style.borderColor = "";
+        fill.style.width = "0%";
+        fill.classList.remove("ok");
+        status.className = "min-label";
+        status.textContent = min === 0 ? "איסוף עצמי (עד 01:00)" : `מינימום ${min} ₪`;
+        waBtn.disabled = true;
+        return;
+      }
+
+      if (min === 0 || total >= min) {
+        if (needsRoom && !roomVal) {
+          fill.style.width = "100%";
+          fill.classList.remove("ok");
+          status.className = "min-label";
+          status.textContent = "נא למלא כתובת/חדר";
+          waBtn.disabled = true;
+          roomInput.style.borderColor = "var(--danger)";
+        } else {
+          fill.style.width = "100%";
+          fill.classList.add("ok");
+          status.className = "min-label ok";
+          const comboNote = appliedCombos.length > 0 ? ` · ${appliedCombos[0]}` : "";
+          status.textContent = (storeMode === "PREORDER" ? "שריון מראש ✓" : (min === 0 ? "מוכן לאיסוף ✓" : "עומד במינימום ✓")) + comboNote;
+          waBtn.disabled = false;
+          roomInput.style.borderColor = "";
+        }
+      } else {
+        roomInput.style.borderColor = "";
+        const pct = Math.max(8, Math.min(100, (total / min) * 100));
+        fill.style.width = `${pct}%`;
+        fill.classList.remove("ok");
+        const diff = Math.round((min - total) * 100) / 100;
+        status.className = "min-label";
+        status.textContent = `חסרים ${diff} ₪`;
+        waBtn.disabled = true;
+      }
+    }
+
+    function buildMessageFromSnapshot(snapshot, items, orderNum) {
+      const lines = items.map(it => {
+        const prod = products.find(p => p.id === it.id);
+        const sub = prod ? prod.price * it.qty : 0;
+        return sub > 0 ? `• ${it.name} x${it.qty} = ${sub} ₪` : `• ${it.name} x${it.qty}`;
+      });
+      const numStr = orderNum ? String(orderNum) : "";
+      const orderRef = numStr ? ` #${numStr}` : "";
+
+      let msg = `הזמנה חדשה${orderRef} - קנטינה קומה 3:\n${lines.join("\n")}\n\n`;
+      if (snapshot.discount && snapshot.discount > 0) {
+        const labels = (snapshot.appliedCombos || []).join(", ");
+        msg += `הנחת מבצע${labels ? ` (${labels})` : ""}: -${snapshot.discount} ₪\n`;
+      }
+      msg += `סה"כ: ${snapshot.total} ₪\n`;
+      msg += `תשלום: ${snapshot.paymentLabel}\n`;
+      msg += `מסלול: ${snapshot.locationText}\n`;
+      msg += `שם וחדר: ${snapshot.customerName || "לא צוין"}`;
+      if (numStr) msg += `\nמספר הזמנה: ${numStr}`;
+      if (snapshot.storeMode === "PREORDER") msg += `\n(שריון מראש - הקנטינה סגורה כרגע)`;
+      if (snapshot.notes) msg += `\nהערות: ${snapshot.notes}`;
+      return msg;
+    }
+
+    function openConfirmModal(msg, waUrl, titleText) {
+      document.getElementById("confirmTitle").textContent = titleText;
+      document.getElementById("confirmSummary").textContent = msg;
+
+      const stockNote = document.getElementById("confirmStockNote");
+      const hasLastUnit = Array.isArray(lastOrderItems) && lastOrderItems.some(it => {
+        const prod = products.find(p => p.id === it.id);
+        return prod && prod.stockQty === 1;
+      });
+      if (hasLastUnit) {
+        stockNote.textContent = "שים לב: יש בהזמנה פריט אחרון במלאי. ההזמנה נסגרת סופית רק ברגע הרישום בשרת.";
+        stockNote.style.display = "block";
+      } else {
+        stockNote.textContent = "";
+        stockNote.style.display = "none";
+      }
+
+      const waLink = document.getElementById("confirmWaLink");
+      waLink.href = waUrl;
+      waLink.setAttribute("target", "_top");
+      waLink.setAttribute("rel", "noopener");
+      const showBit = paymentMethod === "ביט";
+      document.getElementById("confirmBitCopyBtn").style.display = showBit ? "inline-flex" : "none";
+      document.getElementById("confirmBitLineBtn").style.display = showBit ? "inline-flex" : "none";
+      document.getElementById("confirmModal").classList.add("visible");
+    }
+
+    async function copyBitPhone(btnEl) {
+      const targetBtn = btnEl || document.getElementById("bitCopyPhone");
+      const origText = targetBtn.textContent;
+      try {
+        await navigator.clipboard.writeText(BIT_PHONE_RAW);
+        targetBtn.textContent = "הועתק ✓";
+        setTimeout(() => (targetBtn.textContent = origText), 1500);
+      } catch (e) {
+        alert(`מספר הביט: ${BIT_PHONE_DISPLAY}`);
+      }
+    }
+
+    async function copyBitLine(btnEl) {
+      const targetBtn = btnEl || document.getElementById("bitCopyLine");
+      const origText = targetBtn.textContent;
+      const amount = lastOrderSnapshot ? lastOrderSnapshot.total : getOrderSummary().total;
+      const line = getBitLineText(amount, lastOrderNumber);
+      try {
+        await navigator.clipboard.writeText(line);
+        targetBtn.textContent = "הועתק ✓";
+        setTimeout(() => (targetBtn.textContent = origText), 1500);
+      } catch (e) {
+        alert(line);
+      }
+    }
+
+    function saveLastOrder() {
+      const snapshot = {};
+      let total = 0;
+      products.forEach(p => {
+        if (cart[p.id] > 0 && p.inStock) {
+          snapshot[p.id] = cart[p.id];
+          total += p.price * cart[p.id];
+        }
+      });
+      if (Object.keys(snapshot).length > 0) {
+        lastOrderCart = {
+          items: snapshot,
+          total: Math.round(total * 100) / 100,
+          time: new Date().toLocaleTimeString("he-IL", { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit" })
+        };
+        try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(lastOrderCart)); } catch (e) {}
+        renderReorderBtn();
+      }
+    }
+
+    function clearCart() {
+      cart = {};
+      saveState();
+      renderCombos();
+      renderMenu();
+      updateCartUI();
+    }
+
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      const { url, text } = getShareData();
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "קנטינה קומה 3", text, url });
+          return;
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
+      }
+      openShareModal();
+    });
+
+    document.getElementById("shareCopyBtn").addEventListener("click", async () => {
+      const { url } = getShareData();
+      const btn = document.getElementById("shareCopyBtn");
+      try {
+        await navigator.clipboard.writeText(url);
+        btn.textContent = "הועתק ✓";
+        setTimeout(() => (btn.textContent = "העתק קישור"), 1800);
+      } catch (e) {
+        alert(url);
+      }
+    });
+
+    document.getElementById("shareCloseBtn").addEventListener("click", () => {
+      document.getElementById("shareModal").classList.remove("visible");
+    });
+
+    document.getElementById("availableOnlyBtn").addEventListener("click", () => {
+      availableOnly = !availableOnly;
+      document.getElementById("availableOnlyBtn").classList.toggle("active", availableOnly);
+      renderMenu();
+    });
+
+    document.getElementById("taggedOnlyBtn").addEventListener("click", () => {
+      taggedOnly = !taggedOnly;
+      document.getElementById("taggedOnlyBtn").classList.toggle("active", taggedOnly);
+      renderMenu();
+    });
+
+    document.getElementById("myRoomBtn").addEventListener("click", () => {
+      const zone = getCurrentZone();
+      const input = document.getElementById("customerName");
+      const val = input.value.trim();
+      if (val) {
+        savedAddresses[zone] = val;
+        persistSavedAddresses();
+      } else if (savedAddresses[zone]) {
+        input.value = savedAddresses[zone];
+      }
+      syncRoomButton();
+      updateCartUI();
+    });
+
+    document.getElementById("clearRoomBtn").addEventListener("click", () => {
+      const zone = getCurrentZone();
+      savedAddresses[zone] = "";
+      persistSavedAddresses();
+      document.getElementById("customerName").value = "";
+      syncRoomButton();
+      updateCartUI();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", clearCart);
+
+    document.getElementById("reorderBtn").addEventListener("click", () => {
+      const itemsMap = (lastOrderCart && lastOrderCart.items) ? lastOrderCart.items : lastOrderCart;
+      if (!itemsMap) return;
+      const nextCart = {};
+      products.forEach(p => {
+        if (p.inStock && itemsMap[p.id] > 0) {
+          nextCart[p.id] = p.stockQty !== null
+            ? Math.min(itemsMap[p.id], p.stockQty)
+            : itemsMap[p.id];
+        }
+      });
+      cart = nextCart;
+      saveState();
+      renderCombos();
+      renderMenu();
+      updateCartUI();
+    });
+
+    const searchInput = document.getElementById("searchInput");
+    const searchClear = document.getElementById("searchClear");
+
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value;
+      searchClear.classList.toggle("visible", searchQuery.length > 0);
+      renderMenu();
+    });
+
+    searchClear.addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      searchClear.classList.remove("visible");
+      renderMenu();
+    });
+
+    document.querySelectorAll(".seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        paymentMethod = btn.dataset.payment;
+        document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.getElementById("bitBox").classList.toggle("visible", paymentMethod === "ביט");
+        document.getElementById("cashBox").classList.toggle("visible", paymentMethod === "מזומן");
+        saveState();
+      });
+    });
+
+    document.querySelectorAll(".cash-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        cashChange = btn.dataset.change;
+        document.querySelectorAll(".cash-pill").forEach(b => b.classList.toggle("active", b === btn));
+        saveState();
+      });
+    });
+
+    document.getElementById("bitCopyPhone").addEventListener("click", (e) => copyBitPhone(e.currentTarget));
+    document.getElementById("bitCopyLine").addEventListener("click", (e) => copyBitLine(e.currentTarget));
+    document.getElementById("confirmBitCopyBtn").addEventListener("click", (e) => copyBitPhone(e.currentTarget));
+    document.getElementById("confirmBitLineBtn").addEventListener("click", (e) => copyBitLine(e.currentTarget));
+
+    document.getElementById("confirmCloseBtn").addEventListener("click", () => {
+      document.getElementById("confirmModal").classList.remove("visible");
+    });
+
+    document.getElementById("locationSelect").addEventListener("change", () => {
+      const zone = getCurrentZone();
+      document.getElementById("customerName").value = savedAddresses[zone] || "";
+      syncRoomButton();
+      saveState();
+      updateZoneHint();
+      renderMenu();
+      updateCartUI();
+    });
+
+    document.getElementById("customerName").addEventListener("input", () => {
+      syncRoomButton();
+      updateCartUI();
+    });
+    document.getElementById("notes").addEventListener("input", saveState);
+
+    document.getElementById("whatsappBtn").addEventListener("click", async () => {
+      if (storeMode === "CLOSED" || !isWithinPickupHours()) {
+        showAlertBanner(storeMode === "CLOSED" ? "הקנטינה סגורה כרגע." : "הקנטינה סגורה אחרי 01:00. ההזמנות נפתחות ב-09:00.");
+        return;
+      }
+      const locVal = getCurrentZone();
+      const roomVal = document.getElementById("customerName").value.trim();
+      if (locVal !== "pickup" && !deliveryHoursOpen) {
+        showAlertBanner("משלוחים סגורים (09:00–00:15). הגעה לקנטינה זמינה עד 01:00.");
+        return;
+      }
+      if (locVal !== "pickup" && !roomVal) {
+        showAlertBanner("נא למלא שם וחדר/מיקום למשלוח.");
+        document.getElementById("customerName").focus();
+        return;
+      }
+
+      if (roomVal) {
+        savedAddresses[locVal] = roomVal;
+        persistSavedAddresses();
+        syncRoomButton();
+      }
+
+      const summary = getOrderSummary();
+      if (summary.count === 0) return;
+
+      const select = document.getElementById("locationSelect");
+      const orderId = createClientOrderId();
+      lastClientOrderId = orderId;
+      lastOrderNumber = "";
+
+      const snapshot = {
+        total: summary.total,
+        discount: summary.discount,
+        appliedCombos: summary.appliedCombos,
+        locationText: select.options[select.selectedIndex].text,
+        customerName: roomVal,
+        paymentLabel: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
+        notes: document.getElementById("notes").value.trim(),
+        storeMode
+      };
+      lastOrderSnapshot = snapshot;
+      lastOrderItems = summary.items.slice();
+
+      const msg = buildMessageFromSnapshot(snapshot, lastOrderItems, "");
+      const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
+
+      saveLastOrder();
+      clearCart();
+      if (paymentMethod === "ביט") await copyBitPhone(document.getElementById("bitCopyPhone"));
+      openConfirmModal(msg, waUrl, "ההזמנה מוכנה לשליחה בוואטסאפ ✓");
+      deductInventoryInSheet(summary.items, snapshot, orderId);
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const summary = getOrderSummary();
+      if (summary.count === 0) return;
+
+      const locVal = getCurrentZone();
+      const roomVal = document.getElementById("customerName").value.trim();
+      if (roomVal) {
+        savedAddresses[locVal] = roomVal;
+        persistSavedAddresses();
+        syncRoomButton();
+      }
+
+      const select = document.getElementById("locationSelect");
+      const orderId = createClientOrderId();
+      lastClientOrderId = orderId;
+      lastOrderNumber = "";
+
+      const snapshot = {
+        total: summary.total,
+        discount: summary.discount,
+        appliedCombos: summary.appliedCombos,
+        locationText: select.options[select.selectedIndex].text,
+        customerName: roomVal,
+        paymentLabel: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
+        notes: document.getElementById("notes").value.trim(),
+        storeMode
+      };
+      lastOrderSnapshot = snapshot;
+      lastOrderItems = summary.items.slice();
+
+      const msg = buildMessageFromSnapshot(snapshot, lastOrderItems, "");
+      const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
+
+      saveLastOrder();
+      try { await navigator.clipboard.writeText(msg); } catch (e) {}
+      clearCart();
+      openConfirmModal(msg, waUrl, "ההזמנה הועתקה ללוח ✓");
+      deductInventoryInSheet(summary.items, snapshot, orderId);
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", async () => {
+      const refreshBtn = document.getElementById("refreshBtn");
+      const syncTag = document.getElementById("syncTag");
+
+      refreshBtn.classList.add("spinning");
+      if (syncTag) syncTag.textContent = "בודק סטטוס חנות ועדכונים...";
+
+      const statusOk = await fetchQuickStatus();
+      await fetchCombosFromSheet();
+
+      let triggeredReload = false;
+
+      if ("serviceWorker" in navigator) {
+        try {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg) {
+            if (reg.waiting) {
+              triggeredReload = true;
+              reg.waiting.postMessage({ type: "SKIP_WAITING" });
+              return;
             }
-‏            if (reg.installing) {
-‏              const installing = reg.installing;
-‏              await new Promise((resolve) => {
-‏                const onState = () => {
-‏                  if (installing.state === "installed") {
-‏                    installing.removeEventListener("statechange", onState);
-‏                    resolve();
+            await reg.update();
+            if (reg.waiting) {
+              triggeredReload = true;
+              reg.waiting.postMessage({ type: "SKIP_WAITING" });
+              return;
+            }
+            if (reg.installing) {
+              const installing = reg.installing;
+              await new Promise((resolve) => {
+                const onState = () => {
+                  if (installing.state === "installed") {
+                    installing.removeEventListener("statechange", onState);
+                    resolve();
                   }
                 };
-‏                installing.addEventListener("statechange", onState);
-‏                setTimeout(resolve, 4000);
+                installing.addEventListener("statechange", onState);
+                setTimeout(resolve, 4000);
               });
-‏              if (reg.waiting) {
-‏                triggeredReload = true;
-‏                reg.waiting.postMessage({ type: "SKIP_WAITING" });
-‏                return;
+              if (reg.waiting) {
+                triggeredReload = true;
+                reg.waiting.postMessage({ type: "SKIP_WAITING" });
+                return;
               }
             }
           }
-‏        } catch (e) {}
+        } catch (e) {}
       }
 
-‏      if ("caches" in window) {
-‏        try {
-‏          const keys = await caches.keys();
-‏          await Promise.all(
-‏            keys
-‏              .filter((k) => k !== CACHE_NAME_ACTIVE)
-‏              .map((k) => caches.delete(k))
+      if ("caches" in window) {
+        try {
+          const keys = await caches.keys();
+          await Promise.all(
+            keys
+              .filter((k) => k !== CACHE_NAME_ACTIVE)
+              .map((k) => caches.delete(k))
           );
-‏        } catch (e) {}
+        } catch (e) {}
       }
 
-‏      if (!triggeredReload) {
-‏        await loadMenu();
-‏        applyStoreStatusUI();
-‏        updateCartUI();
-‏        refreshBtn.classList.remove("spinning");
-‏        if (syncTag && !syncTag.textContent.includes("שגיאת")) {
-‏          const modeLabel = storeMode === "CLOSED" ? "סגור" : storeMode === "PREORDER" ? "שריון מראש" : "פתוח";
-‏          syncTag.textContent = `סטטוס: ${modeLabel} · ${formatTimeNow()}`;
+      if (!triggeredReload) {
+        await loadMenu();
+        applyStoreStatusUI();
+        updateCartUI();
+        refreshBtn.classList.remove("spinning");
+        if (!statusOk && syncTag && !syncTag.textContent.includes("סטטוס:")) {
+          syncTag.textContent = `⚠️ אין חיבור לשרת / פסק זמן · ${formatTimeNow()}`;
+          syncTag.style.color = "var(--danger)";
         }
       }
     });
 
-‏    document.addEventListener("visibilitychange", () => {
-‏      if (document.visibilityState === "visible") {
-‏        applyStoreStatusUI();
-‏        loadMenu();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        applyStoreStatusUI();
+        loadMenu();
+        fetchCombosFromSheet();
       }
     });
 
-‏    window.addEventListener("pageshow", () => {
-‏      applyStoreStatusUI();
-‏      updateCartUI();
-‏      loadMenu();
+    window.addEventListener("pageshow", () => {
+      applyStoreStatusUI();
+      updateCartUI();
+      loadMenu();
+      fetchCombosFromSheet();
     });
 
-‏    setInterval(() => {
-‏      applyStoreStatusUI();
-‏      updateCartUI();
-‏    }, CLOCK_TICK_MS);
+    setInterval(() => {
+      applyStoreStatusUI();
+      updateCartUI();
+    }, CLOCK_TICK_MS);
 
-‏    setInterval(() => {
-‏      if (document.visibilityState === "visible") loadMenu();
-‏    }, AUTO_REFRESH_MS);
+    setInterval(() => {
+      if (document.visibilityState === "visible") loadMenu();
+    }, AUTO_REFRESH_MS);
 
-‏    document.getElementById("themeBtn").addEventListener("click", () => {
-‏      const nextDark = !document.body.classList.contains("dark");
-‏      applyTheme(nextDark);
-‏      try { localStorage.setItem(THEME_KEY, nextDark ? "dark" : "light"); } catch (e) {}
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const nextDark = !document.body.classList.contains("dark");
+      applyTheme(nextDark);
+      try { localStorage.setItem(THEME_KEY, nextDark ? "dark" : "light"); } catch (e) {}
     });
 
-‏    if ("serviceWorker" in navigator) {
-‏      let swRegistration = null;
-‏      let refreshingForUpdate = false;
+    if ("serviceWorker" in navigator) {
+      let swRegistration = null;
+      let refreshingForUpdate = false;
 
-‏      const updateBanner = document.getElementById("updateBanner");
-‏      const updateReloadBtn = document.getElementById("updateReloadBtn");
+      const updateBanner = document.getElementById("updateBanner");
+      const updateReloadBtn = document.getElementById("updateReloadBtn");
 
-‏      const showUpdateBanner = (reg) => {
-‏        swRegistration = reg;
-‏        if (updateBanner) updateBanner.classList.add("visible");
+      const showUpdateBanner = (reg) => {
+        swRegistration = reg;
+        if (updateBanner) updateBanner.classList.add("visible");
       };
 
-‏      updateReloadBtn?.addEventListener("click", () => {
-‏        const waiting = swRegistration?.waiting;
-‏        if (waiting) {
-‏          waiting.postMessage({ type: "SKIP_WAITING" });
-‏        } else {
-‏          window.location.reload();
+      updateReloadBtn?.addEventListener("click", () => {
+        const waiting = swRegistration?.waiting;
+        if (waiting) {
+          waiting.postMessage({ type: "SKIP_WAITING" });
+        } else {
+          window.location.reload();
         }
       });
 
-‏      navigator.serviceWorker.addEventListener("controllerchange", () => {
-‏        if (refreshingForUpdate) return;
-‏        refreshingForUpdate = true;
-‏        window.location.reload();
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshingForUpdate) return;
+        refreshingForUpdate = true;
+        window.location.reload();
       });
 
-‏      window.addEventListener("load", async () => {
-‏        try {
-‏          const reg = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
-‏          if (reg.waiting && navigator.serviceWorker.controller) {
-‏            showUpdateBanner(reg);
+      window.addEventListener("load", async () => {
+        try {
+          const reg = await navigator.serviceWorker.register(`./sw.js?v=${APP_VERSION}`, { updateViaCache: "none" });
+          if (reg.waiting && navigator.serviceWorker.controller) {
+            showUpdateBanner(reg);
           }
-‏          reg.addEventListener("updatefound", () => {
-‏            const installing = reg.installing;
-‏            if (!installing) return;
-‏            installing.addEventListener("statechange", () => {
-‏              if (installing.state === "installed" && navigator.serviceWorker.controller) {
-‏                showUpdateBanner(reg);
+          reg.addEventListener("updatefound", () => {
+            const installing = reg.installing;
+            if (!installing) return;
+            installing.addEventListener("statechange", () => {
+              if (installing.state === "installed" && navigator.serviceWorker.controller) {
+                showUpdateBanner(reg);
               }
             });
           });
-‏        } catch (e) {}
+        } catch (e) {}
       });
     }
 
-‏    initPwaBanner();
-‏    loadSavedState();
-‏    loadStockLocks();
-‏    applyStoreStatusUI();
-‏    loadMenu();
-‏  </script>
-‏</body>
-‏</html>
+    initPwaBanner();
+    loadSavedState();
+    loadStockLocks();
+    applyStoreStatusUI();
+    loadMenu();
+    fetchCombosFromSheet();
+  </script>
+</body>
+</html> 
+מה הקוד הזה עושה עם הביט?
