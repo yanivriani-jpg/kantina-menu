@@ -906,6 +906,26 @@
       color: #f0f9ff;
     }
 
+    .bit-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+
+    body.dark .bit-badge-pill,
+    body.snacks .bit-badge-pill {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
     .cash-line {
       display: none;
       flex-direction: column;
@@ -970,6 +990,11 @@
       color: #ffffff;
     }
 
+    .mini-btn.bit-req {
+      background: #0f766e;
+      color: #ffffff;
+    }
+
     .mini-btn.ghost {
       background: #ffffff;
       color: #0f172a;
@@ -981,6 +1006,24 @@
       background: #273549;
       color: #f8fafc;
       border-color: rgba(248, 250, 252, 0.22);
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .modal-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
     }
 
     .status-box {
@@ -1212,8 +1255,12 @@
       </div>
 
       <div class="bit-line visible" id="bitBox">
-        <span>ביט: <strong dir="ltr">054-5869993</strong> · <strong id="bitAmount">0</strong> ₪</span>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span>ביט: <strong dir="ltr">054-5869993</strong> · <strong id="bitAmount">0</strong> ₪</span>
+          <span class="bit-badge-pill" id="bitRequestBadge" style="display:none;"></span>
+        </div>
         <div class="bit-actions">
+          <button type="button" class="mini-btn bit-req" id="openBitRequestBtn">בקשת ביט (מספר)</button>
           <button type="button" class="mini-btn bit" id="bitCopyPhone">העתק מספר ביט</button>
           <button type="button" class="mini-btn ghost" id="bitCopyLine">העתק שורת ביט</button>
         </div>
@@ -1256,6 +1303,26 @@
     </div>
   </div>
 
+  <!-- פופ-אפ בקשת ביט לפי מספר טלפון -->
+  <div class="confirm-backdrop" id="bitRequestModal" role="dialog" aria-modal="true">
+    <div class="confirm-card">
+      <h2 class="confirm-title" style="color:var(--bit);">בקשת תשלום בביט 💸</h2>
+      <div class="modal-hint">
+        הכנס את מספר הטלפון של המשלם. סכום הבקשה יחושב אוטומטית מהעגלה (<strong><span id="bitModalAmount">0</span> ₪</strong>).
+      </div>
+      <input type="tel" id="bitRequesterPhone" class="modal-input" dir="ltr" placeholder="050-0000000" inputmode="tel" />
+      <div class="confirm-summary" id="bitRequestPreview"></div>
+      <div class="modal-hint">
+        הערה: אפליקציית Bit אינה מאפשרת שליחת בקשה אוטומטית ישירות מדפדפן. הלחיצה תעתיק את פרטי הבקשה כדי שתדביק ותשלח ב-Bit או תצרף להזמנה.
+      </div>
+      <div class="confirm-actions">
+        <button type="button" class="mini-btn bit" id="bitRequestCopyBtn" style="flex:1; padding:11px;">העתק בקשת ביט</button>
+        <button type="button" class="btn-wa" id="bitRequestAttachBtn" style="flex:1;">צרף להזמנה ✓</button>
+        <button type="button" class="btn-sec" id="bitRequestCloseBtn">סגור</button>
+      </div>
+    </div>
+  </div>
+
   <div class="confirm-backdrop" id="confirmModal" role="dialog" aria-modal="true">
     <div class="confirm-card">
       <h2 class="confirm-title" id="confirmTitle">ההזמנה מוכנה לשליחה ✓</h2>
@@ -1283,7 +1350,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v13";
+    const APP_VERSION = "v14";
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY1UHLfw3bhrr-WEqDAbKrr_0zPbU66ZBy13rUnf0svZQLEp2ywmC7eifiA4wbQ01GL3hvBz3NRwZR/pub?gid=0&single=true&output=csv";
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKt5ES69uwoy2IVbqiYg3Lk3CKqEEBvnXXFkprbhEovUE2Q_aNAMqoiu-erhXpJF0i/exec";
     const WHATSAPP_PHONE = "972545869993";
@@ -1321,6 +1388,7 @@
     let searchQuery = "";
     let paymentMethod = "ביט";
     let cashChange = "מדויק";
+    let bitRequestPhone = "";
     let storeMode = "OPEN";
     let sheetCampusDeliveryEnabled = true;
     let deliveryHoursOpen = true;
@@ -1335,6 +1403,48 @@
     let lastOrderItems = [];
     let savedAddresses = { pickup: "", dorm: "", campus: "" };
     let deferredInstallPrompt = null;
+
+    function normalizePhone(raw) {
+      return String(raw || "").replace(/[^\d+]/g, "").trim();
+    }
+
+    function buildBitRequestText(phone, amount, orderNum) {
+      const cleanPhone = normalizePhone(phone) || "לא הוזן מספר";
+      const ref = orderNum ? ` (הזמנה #${orderNum})` : "";
+      return `בקשת ביט · קנטינה קומה 3${ref}\nלמספר: ${cleanPhone}\nסכום: ${amount} ₪`;
+    }
+
+    function updateBitRequestBadge() {
+      const badge = document.getElementById("bitRequestBadge");
+      const clean = normalizePhone(bitRequestPhone);
+      if (clean) {
+        badge.textContent = `בקשה ל-${clean}`;
+        badge.style.display = "inline-flex";
+      } else {
+        badge.textContent = "";
+        badge.style.display = "none";
+      }
+    }
+
+    function refreshBitModalPreview() {
+      const amount = getOrderSummary().total;
+      const phoneVal = document.getElementById("bitRequesterPhone").value;
+      document.getElementById("bitModalAmount").textContent = amount;
+      document.getElementById("bitRequestPreview").textContent = buildBitRequestText(phoneVal, amount, lastOrderNumber);
+    }
+
+    function openBitRequestModal() {
+      paymentMethod = "ביט";
+      document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.payment === "ביט"));
+      document.getElementById("bitBox").classList.add("visible");
+      document.getElementById("cashBox").classList.remove("visible");
+
+      const input = document.getElementById("bitRequesterPhone");
+      input.value = bitRequestPhone;
+      refreshBitModalPreview();
+      document.getElementById("bitRequestModal").classList.add("visible");
+      setTimeout(() => input.focus(), 50);
+    }
 
     function createClientOrderId() {
       return `Q3-${Date.now().toString(36).toUpperCase()}`;
@@ -1601,10 +1711,12 @@
             cashChange = state.cashChange;
             document.querySelectorAll(".cash-pill").forEach(b => b.classList.toggle("active", b.dataset.change === cashChange));
           }
+          if (state.bitRequestPhone) bitRequestPhone = String(state.bitRequestPhone || "").trim();
           if (state.notes) document.getElementById("notes").value = state.notes;
         }
       } catch (e) {}
 
+      updateBitRequestBadge();
       const zone = getCurrentZone();
       document.getElementById("customerName").value = savedAddresses[zone] || "";
       syncRoomButton();
@@ -1625,6 +1737,7 @@
           location: getCurrentZone(),
           paymentMethod,
           cashChange,
+          bitRequestPhone,
           notes: document.getElementById("notes").value
         }));
       } catch (e) {}
@@ -1985,6 +2098,7 @@
         customerName: orderSummarySnapshot.customerName,
         location: orderSummarySnapshot.locationText,
         paymentMethod: orderSummarySnapshot.paymentLabel,
+        bitRequestPhone: orderSummarySnapshot.bitRequestPhone || "",
         total: orderSummarySnapshot.total,
         notes: orderSummarySnapshot.notes
       });
@@ -2444,6 +2558,7 @@
       document.getElementById("totalPrice").textContent = discount > 0 ? `${total} (חסכת ${discount} ₪)` : total;
       document.getElementById("totalCount").textContent = count;
       document.getElementById("bitAmount").textContent = total;
+      if (document.getElementById("bitRequestModal").classList.contains("visible")) refreshBitModalPreview();
 
       const status = document.getElementById("minStatus");
       const waBtn = document.getElementById("whatsappBtn");
@@ -2514,6 +2629,7 @@
       }
       msg += `סה"כ: ${snapshot.total} ₪\n`;
       msg += `תשלום: ${snapshot.paymentLabel}\n`;
+      if (snapshot.bitRequestPhone) msg += `בקשת ביט למספר: ${snapshot.bitRequestPhone}\n`;
       msg += `מסלול: ${snapshot.locationText}\n`;
       msg += `שם וחדר: ${snapshot.customerName || "לא צוין"}`;
       if (numStr) msg += `\nמספר הזמנה: ${numStr}`;
@@ -2602,6 +2718,37 @@
       renderMenu();
       updateCartUI();
     }
+
+    // מאזיני פופ-אפ בקשת ביט
+    document.getElementById("openBitRequestBtn").addEventListener("click", openBitRequestModal);
+    document.getElementById("bitRequesterPhone").addEventListener("input", refreshBitModalPreview);
+
+    document.getElementById("bitRequestCopyBtn").addEventListener("click", async (e) => {
+      const phone = normalizePhone(document.getElementById("bitRequesterPhone").value);
+      if (!phone) { document.getElementById("bitRequesterPhone").focus(); return; }
+      bitRequestPhone = phone;
+      updateBitRequestBadge();
+      saveState();
+      const btn = e.currentTarget;
+      const orig = btn.textContent;
+      const text = buildBitRequestText(phone, getOrderSummary().total, lastOrderNumber);
+      try { await navigator.clipboard.writeText(text); btn.textContent = "הועתק ✓"; }
+      catch (err) { alert(text); }
+      setTimeout(() => (btn.textContent = orig), 1500);
+    });
+
+    document.getElementById("bitRequestAttachBtn").addEventListener("click", () => {
+      const phone = normalizePhone(document.getElementById("bitRequesterPhone").value);
+      if (!phone) { document.getElementById("bitRequesterPhone").focus(); return; }
+      bitRequestPhone = phone;
+      updateBitRequestBadge();
+      saveState();
+      document.getElementById("bitRequestModal").classList.remove("visible");
+    });
+
+    document.getElementById("bitRequestCloseBtn").addEventListener("click", () => {
+      document.getElementById("bitRequestModal").classList.remove("visible");
+    });
 
     document.getElementById("shareBtn").addEventListener("click", async () => {
       const { url, text } = getShareData();
@@ -2784,6 +2931,7 @@
         locationText: select.options[select.selectedIndex].text,
         customerName: roomVal,
         paymentLabel: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
+        bitRequestPhone: paymentMethod === "ביט" ? bitRequestPhone : "",
         notes: document.getElementById("notes").value.trim(),
         storeMode
       };
@@ -2824,6 +2972,7 @@
         locationText: select.options[select.selectedIndex].text,
         customerName: roomVal,
         paymentLabel: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
+        bitRequestPhone: paymentMethod === "ביט" ? bitRequestPhone : "",
         notes: document.getElementById("notes").value.trim(),
         storeMode
       };
