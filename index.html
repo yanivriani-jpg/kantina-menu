@@ -1284,10 +1284,7 @@
         else campusOpt.textContent = "מתחם הישיבה עד המכללה (מינימום 20 ₪)";
       }
 
-      if (!deliveryHoursOpen && locSelect.value !== "pickup") {
-        locSelect.value = "pickup";
-        saveState();
-      } else if (!sheetCampusDeliveryEnabled && locSelect.value === "campus") {
+      if (locSelect.options[locSelect.selectedIndex]?.disabled) {
         locSelect.value = "pickup";
         saveState();
       }
@@ -1558,12 +1555,12 @@
         if (idxStatus !== -1 && rows[1]) {
           const st = String(rows[1][idxStatus] || "").trim().toUpperCase();
           if (st === "CLOSED" || st === "סגור") storeMode = "CLOSED";
-          else if (st === "PREORDER" || st === "FALSE" || st === "שריון") storeMode = "PREORDER";
+          else if (st === "PREORDER" || st === "שריון") storeMode = "PREORDER";
         }
 
         sheetCampusDeliveryEnabled = true;
         if (idxCampus !== -1 && rows[1]) {
-          const cp = String(rows[1][idxCampus] || "TRUE").trim().toUpperCase();
+          const cp = String(rows[1][idxCampus] || "").trim().toUpperCase();
           if (cp === "FALSE" || cp === "OFF" || cp === "0" || cp === "מושהה") sheetCampusDeliveryEnabled = false;
         }
 
@@ -2079,7 +2076,16 @@
     document.getElementById("refreshBtn").addEventListener("click", loadMenu);
 
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") loadMenu();
+      if (document.visibilityState === "visible") {
+        applyStoreStatusUI();
+        loadMenu();
+      }
+    });
+
+    window.addEventListener("pageshow", () => {
+      applyStoreStatusUI();
+      updateCartUI();
+      loadMenu();
     });
 
     setInterval(() => {
@@ -2101,6 +2107,7 @@
     initPwaBanner();
     loadSavedState();
     loadStockLocks();
+    applyStoreStatusUI();
     loadMenu();
   </script>
 </body>
