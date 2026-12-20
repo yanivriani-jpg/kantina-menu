@@ -170,7 +170,6 @@
       padding: 14px 16px 0;
     }
 
-    /* באנר התקנה ל-PWA */
     .pwa-banner {
       display: none;
       margin-bottom: 10px;
@@ -854,7 +853,6 @@
   </header>
 
   <main class="container">
-    <!-- תזכורת התקנה ל-PWA (מופיעה רק למי שעדיין לא התקין) -->
     <div class="pwa-banner" id="pwaBanner">
       <div class="pwa-text">
         <strong>📲 הוסף את קנטינה קומה 3 למסך הבית</strong>
@@ -939,7 +937,6 @@
     </div>
   </div>
 
-  <!-- חלונית אישור הזמנה -->
   <div class="confirm-backdrop" id="confirmModal" role="dialog" aria-modal="true">
     <div class="confirm-card">
       <h2 class="confirm-title" id="confirmTitle">ההזמנה מוכנה לשליחה ✓</h2>
@@ -952,7 +949,6 @@
     </div>
   </div>
 
-  <!-- חלונית שיתוף לקבוצות וואטסאפ -->
   <div class="confirm-backdrop" id="shareModal" role="dialog" aria-modal="true">
     <div class="confirm-card">
       <h2 class="confirm-title" style="color:var(--primary);">שתף את קנטינה קומה 3 📤</h2>
@@ -981,11 +977,10 @@
     const CLOCK_TICK_MS = 1000;
     const STOCK_LOCK_MS = 60 * 1000;
 
-    // שעות פעילות לפי שעון ישראל (Asia/Jerusalem): 09:00–01:00 (משלוחים עד 00:15, איסוף עד 01:00)
     const TIME_ZONE = "Asia/Jerusalem";
-    const OPEN_MINUTES = 9 * 60;                // 09:00
-    const DELIVERY_CLOSE_MINUTES = 0 * 60 + 15; // 00:15
-    const PICKUP_CLOSE_MINUTES = 1 * 60 + 0;    // 01:00
+    const OPEN_MINUTES = 9 * 60;
+    const DELIVERY_CLOSE_MINUTES = 0 * 60 + 15;
+    const PICKUP_CLOSE_MINUTES = 1 * 60 + 0;
 
     let products = [];
     let cart = {};
@@ -1002,8 +997,13 @@
     let lastOrderCart = null;
     let isLoading = false;
     let pendingStockLocks = {};
+    let lastClientOrderId = "";
     let savedMyRoom = "";
     let deferredInstallPrompt = null;
+
+    function createClientOrderId() {
+      return `Q3-${Date.now().toString(36).toUpperCase()}`;
+    }
 
     function setupInlineManifest() {
       try {
@@ -1017,16 +1017,8 @@
           dir: "rtl",
           lang: "he",
           icons: [
-            {
-              src: "icon.png",
-              sizes: "192x192",
-              type: "image/png"
-            },
-            {
-              src: "icon.png",
-              sizes: "512x512",
-              type: "image/png"
-            }
+            { src: "icon.png", sizes: "192x192", type: "image/png" },
+            { src: "icon.png", sizes: "512x512", type: "image/png" }
           ]
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
@@ -1035,7 +1027,6 @@
       } catch (e) {}
     }
 
-    // זיהוי האם האפליקציה כבר מותקנת במסך הבית + הצגת תזכורת מתאימה ל-iOS/Android
     function isAppInstalled() {
       const standaloneMedia = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
       const iosStandalone = window.navigator.standalone === true;
@@ -1082,17 +1073,13 @@
         if (!deferredInstallPrompt) return;
         deferredInstallPrompt.prompt();
         const { outcome } = await deferredInstallPrompt.userChoice;
-        if (outcome === "accepted") {
-          banner.classList.remove("visible");
-        }
+        if (outcome === "accepted") banner.classList.remove("visible");
         deferredInstallPrompt = null;
       });
 
       document.getElementById("pwaCloseBtn").addEventListener("click", () => {
         banner.classList.remove("visible");
-        try {
-          localStorage.setItem(PWA_DISMISS_KEY, "1");
-        } catch (e) {}
+        try { localStorage.setItem(PWA_DISMISS_KEY, "1"); } catch (e) {}
       });
     }
 
@@ -1171,17 +1158,13 @@
         const parsed = JSON.parse(raw);
         const now = Date.now();
         Object.keys(parsed).forEach(id => {
-          if (parsed[id] && parsed[id].until > now) {
-            pendingStockLocks[id] = parsed[id];
-          }
+          if (parsed[id] && parsed[id].until > now) pendingStockLocks[id] = parsed[id];
         });
       } catch (e) {}
     }
 
     function saveStockLocks() {
-      try {
-        localStorage.setItem(STOCK_LOCKS_KEY, JSON.stringify(pendingStockLocks));
-      } catch (e) {}
+      try { localStorage.setItem(STOCK_LOCKS_KEY, JSON.stringify(pendingStockLocks)); } catch (e) {}
     }
 
     function clearLocksForOrder(orderId) {
@@ -1236,23 +1219,16 @@
           if (state.location) document.getElementById("locationSelect").value = state.location;
           if (state.paymentMethod) {
             paymentMethod = state.paymentMethod;
-            document.querySelectorAll(".seg-btn").forEach(b => {
-              b.classList.toggle("active", b.dataset.payment === paymentMethod);
-            });
+            document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.payment === paymentMethod));
             document.getElementById("bitBox").classList.toggle("visible", paymentMethod === "ביט");
             document.getElementById("cashBox").classList.toggle("visible", paymentMethod === "מזומן");
           }
           if (state.cashChange) {
             cashChange = state.cashChange;
-            document.querySelectorAll(".cash-pill").forEach(b => {
-              b.classList.toggle("active", b.dataset.change === cashChange);
-            });
+            document.querySelectorAll(".cash-pill").forEach(b => b.classList.toggle("active", b.dataset.change === cashChange));
           }
-          if (state.customerName) {
-            document.getElementById("customerName").value = state.customerName;
-          } else if (savedMyRoom) {
-            document.getElementById("customerName").value = savedMyRoom;
-          }
+          if (state.customerName) document.getElementById("customerName").value = state.customerName;
+          else if (savedMyRoom) document.getElementById("customerName").value = savedMyRoom;
           if (state.notes) document.getElementById("notes").value = state.notes;
         } else if (savedMyRoom) {
           document.getElementById("customerName").value = savedMyRoom;
@@ -1265,9 +1241,7 @@
         const rawLast = localStorage.getItem(LAST_ORDER_KEY);
         if (rawLast) {
           const parsed = JSON.parse(rawLast);
-          if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) {
-            lastOrderCart = parsed;
-          }
+          if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) lastOrderCart = parsed;
         }
       } catch (e) {}
     }
@@ -1305,13 +1279,9 @@
       const campusAllowed = deliveryHoursOpen && sheetCampusDeliveryEnabled;
       if (campusOpt) {
         campusOpt.disabled = !campusAllowed;
-        if (!deliveryHoursOpen) {
-          campusOpt.textContent = "מתחם הישיבה עד המכללה (משלוחים סגורים 00:15–09:00)";
-        } else if (!sheetCampusDeliveryEnabled) {
-          campusOpt.textContent = "מתחם הישיבה עד המכללה (מושהה זמנית)";
-        } else {
-          campusOpt.textContent = "מתחם הישיבה עד המכללה (מינימום 20 ₪)";
-        }
+        if (!deliveryHoursOpen) campusOpt.textContent = "מתחם הישיבה עד המכללה (משלוחים סגורים 00:15–09:00)";
+        else if (!sheetCampusDeliveryEnabled) campusOpt.textContent = "מתחם הישיבה עד המכללה (מושהה זמנית)";
+        else campusOpt.textContent = "מתחם הישיבה עד המכללה (מינימום 20 ₪)";
       }
 
       if (!deliveryHoursOpen && locSelect.value !== "pickup") {
@@ -1468,25 +1438,13 @@
       } catch (e) {}
     }
 
-    async function deductInventoryInSheet() {
-      if (!APPS_SCRIPT_URL) return;
-      const { total } = getOrderSummary();
-      const select = document.getElementById("locationSelect");
-      const locationText = select.options[select.selectedIndex].text;
-      const customerName = document.getElementById("customerName").value.trim();
-      const notes = document.getElementById("notes").value.trim();
-
-      const orderedItems = products
-        .filter(p => p.inStock && cart[p.id] > 0)
-        .map(p => ({ id: p.id, name: p.name, qty: cart[p.id] }));
-
-      if (orderedItems.length === 0) return;
+    async function deductInventoryInSheet(orderItemsSnapshot, orderSummarySnapshot, clientOrderId) {
+      if (!APPS_SCRIPT_URL || !orderItemsSnapshot || orderItemsSnapshot.length === 0) return;
 
       clearAlertBanner();
-      const clientOrderId = `Q3-${Date.now().toString(36).toUpperCase()}`;
       const now = Date.now();
 
-      orderedItems.forEach(item => {
+      orderItemsSnapshot.forEach(item => {
         const p = products.find(x => x.id === item.id);
         if (p && p.stockQty !== null) {
           const nextQty = Math.max(0, p.stockQty - item.qty);
@@ -1506,12 +1464,12 @@
 
       const payload = JSON.stringify({
         clientOrderId,
-        items: orderedItems,
-        customerName,
-        location: locationText,
-        paymentMethod: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
-        total,
-        notes
+        items: orderItemsSnapshot,
+        customerName: orderSummarySnapshot.customerName,
+        location: orderSummarySnapshot.locationText,
+        paymentMethod: orderSummarySnapshot.paymentLabel,
+        total: orderSummarySnapshot.total,
+        notes: orderSummarySnapshot.notes
       });
 
       try {
@@ -1606,9 +1564,7 @@
         sheetCampusDeliveryEnabled = true;
         if (idxCampus !== -1 && rows[1]) {
           const cp = String(rows[1][idxCampus] || "TRUE").trim().toUpperCase();
-          if (cp === "FALSE" || cp === "OFF" || cp === "0" || cp === "מושהה") {
-            sheetCampusDeliveryEnabled = false;
-          }
+          if (cp === "FALSE" || cp === "OFF" || cp === "0" || cp === "מושהה") sheetCampusDeliveryEnabled = false;
         }
 
         products = rows.slice(1).map((r, i) => {
@@ -1774,6 +1730,7 @@
       let total = 0;
       let count = 0;
       const lines = [];
+      const items = [];
 
       products.forEach(p => {
         const q = cart[p.id] || 0;
@@ -1782,10 +1739,11 @@
           total += sub;
           count += q;
           lines.push(`• ${p.name} x${q} = ${sub} ₪`);
+          items.push({ id: p.id, name: p.name, qty: q });
         }
       });
 
-      return { total: Math.round(total * 100) / 100, count, lines };
+      return { total: Math.round(total * 100) / 100, count, lines, items };
     }
 
     function updateCartUI() {
@@ -1855,19 +1813,21 @@
       }
     }
 
-    function buildMessage() {
+    function buildMessage(orderId = lastClientOrderId) {
       const { total, lines } = getOrderSummary();
       const select = document.getElementById("locationSelect");
       const locationText = select.options[select.selectedIndex].text;
       const name = document.getElementById("customerName").value.trim() || "לא צוין";
       const notes = document.getElementById("notes").value.trim();
+      const orderRef = orderId ? ` (#${orderId})` : "";
 
-      let msg = `הזמנה חדשה - קנטינה קומה 3:\n${lines.join("\n")}\n\n`;
+      let msg = `הזמנה חדשה${orderRef} - קנטינה קומה 3:\n${lines.join("\n")}\n\n`;
       msg += `סה"כ: ${total} ₪\n`;
       msg += `תשלום: ${paymentMethod}`;
       if (paymentMethod === "מזומן") msg += ` (${cashChange})`;
       msg += `\nמסלול: ${locationText}\n`;
       msg += `שם וחדר: ${name}`;
+      if (orderId) msg += `\nמזהה הזמנה: ${orderId}`;
       if (storeMode === "PREORDER") msg += `\n(שריון מראש - הקנטינה סגורה כרגע)`;
       if (notes) msg += `\nהערות: ${notes}`;
       return msg;
@@ -1899,9 +1859,7 @@
       });
       if (Object.keys(snapshot).length > 0) {
         lastOrderCart = snapshot;
-        try {
-          localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(snapshot));
-        } catch (e) {}
+        try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(snapshot)); } catch (e) {}
         renderReorderBtn();
       }
     }
@@ -1913,7 +1871,6 @@
       updateCartUI();
     }
 
-    // אירועי שיתוף
     document.getElementById("shareBtn").addEventListener("click", async () => {
       const { url, text } = getShareData();
       if (navigator.share) {
@@ -2009,8 +1966,7 @@
     document.querySelectorAll(".seg-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         paymentMethod = btn.dataset.payment;
-        document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
+        document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b === btn));
         document.getElementById("bitBox").classList.toggle("visible", paymentMethod === "ביט");
         document.getElementById("cashBox").classList.toggle("visible", paymentMethod === "מזומן");
         saveState();
@@ -2020,8 +1976,7 @@
     document.querySelectorAll(".cash-pill").forEach(btn => {
       btn.addEventListener("click", () => {
         cashChange = btn.dataset.change;
-        document.querySelectorAll(".cash-pill").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
+        document.querySelectorAll(".cash-pill").forEach(b => b.classList.toggle("active", b === btn));
         saveState();
       });
     });
@@ -2072,28 +2027,51 @@
         document.getElementById("customerName").focus();
         return;
       }
-      const msg = buildMessage();
+
+      const summary = getOrderSummary();
+      if (summary.count === 0) return;
+
+      const select = document.getElementById("locationSelect");
+      const orderId = createClientOrderId();
+      lastClientOrderId = orderId;
+      const msg = buildMessage(orderId);
+      const snapshot = {
+        total: summary.total,
+        locationText: select.options[select.selectedIndex].text,
+        customerName: roomVal,
+        paymentLabel: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
+        notes: document.getElementById("notes").value.trim()
+      };
+
       saveLastOrder();
-      deductInventoryInSheet();
+      deductInventoryInSheet(summary.items, snapshot, orderId);
       const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
       clearCart();
-      if (paymentMethod === "ביט") {
-        await copyBitPhone();
-      }
+      if (paymentMethod === "ביט") await copyBitPhone();
       openConfirmModal(msg, waUrl, "ההזמנה נשלחה לוואטסאפ ✓");
       window.open(waUrl, "_blank");
     });
 
     document.getElementById("copyBtn").addEventListener("click", async () => {
-      const { count } = getOrderSummary();
-      if (count === 0) return;
-      const msg = buildMessage();
+      const summary = getOrderSummary();
+      if (summary.count === 0) return;
+
+      const select = document.getElementById("locationSelect");
+      const orderId = createClientOrderId();
+      lastClientOrderId = orderId;
+      const msg = buildMessage(orderId);
+      const snapshot = {
+        total: summary.total,
+        locationText: select.options[select.selectedIndex].text,
+        customerName: document.getElementById("customerName").value.trim(),
+        paymentLabel: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
+        notes: document.getElementById("notes").value.trim()
+      };
       const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
+
       saveLastOrder();
-      deductInventoryInSheet();
-      try {
-        await navigator.clipboard.writeText(msg);
-      } catch (e) {}
+      deductInventoryInSheet(summary.items, snapshot, orderId);
+      try { await navigator.clipboard.writeText(msg); } catch (e) {}
       clearCart();
       openConfirmModal(msg, waUrl, "ההזמנה הועתקה ללוח ✓");
     });
@@ -2116,9 +2094,7 @@
     document.getElementById("themeBtn").addEventListener("click", () => {
       const nextDark = !document.body.classList.contains("dark");
       applyTheme(nextDark);
-      try {
-        localStorage.setItem(THEME_KEY, nextDark ? "dark" : "light");
-      } catch (e) {}
+      try { localStorage.setItem(THEME_KEY, nextDark ? "dark" : "light"); } catch (e) {}
     });
 
     setupInlineManifest();
