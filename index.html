@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="theme-color" content="#0b1120" />
-  
+
   <!-- הגדרות PWA, אייקון ולוגו למסך הבית -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <link id="dynamicManifest" rel="manifest" href="" />
-  
+
   <title>קנטינה קומה 3</title>
   <style>
     :root {
@@ -959,8 +959,8 @@
       return { h, m, s, mins: h * 60 + m };
     }
 
-    function formatCountdown(targetMinutesFromNow) {
-      const totalSec = Math.max(0, Math.floor(targetMinutesFromNow));
+    function formatCountdown(targetSecondsFromNow) {
+      const totalSec = Math.max(0, Math.floor(targetSecondsFromNow));
       const h = Math.floor(totalSec / 3600);
       const m = Math.floor((totalSec % 3600) / 60);
       const s = totalSec % 60;
@@ -1016,6 +1016,18 @@
       try {
         localStorage.setItem(STOCK_LOCKS_KEY, JSON.stringify(pendingStockLocks));
       } catch (e) {}
+    }
+
+    function clearLocksForOrder(orderId) {
+      if (!orderId) return;
+      let changed = false;
+      Object.keys(pendingStockLocks).forEach(id => {
+        if (pendingStockLocks[id] && pendingStockLocks[id].orderId === orderId) {
+          delete pendingStockLocks[id];
+          changed = true;
+        }
+      });
+      if (changed) saveStockLocks();
     }
 
     function applyTheme(isDark) {
@@ -1276,17 +1288,20 @@
         const data = await res.json();
         if (!data || !data.ok) return;
 
+        if (data.status === "NEW") {
+          clearLocksForOrder(orderId);
+          await loadMenu();
+          return;
+        }
+
         if (data.status === "REJECTED_STOCK") {
-          Object.keys(pendingStockLocks).forEach(id => {
-            if (pendingStockLocks[id] && pendingStockLocks[id].orderId === orderId) {
-              delete pendingStockLocks[id];
-            }
-          });
-          saveStockLocks();
+          clearLocksForOrder(orderId);
           await loadMenu();
           showAlertBanner("שים לב: חלק מהפריטים אזלו בשרת ברגע האחרון. המלאי עודכן מחדש.");
         }
-      } catch (e) {}
+      } catch (e) {
+        // במקרה של חסימת CORS ב-GET הנעילה תתנקה ב-loadMenu או תפוג אחרי STOCK_LOCK_MS
+      }
     }
 
     async function deductInventoryInSheet() {
@@ -1325,26 +1340,52 @@
       renderMenu();
       updateCartUI();
 
+      const payload = JSON.stringify({
+        clientOrderId,
+        items: orderedItems,
+        customerName,
+        location: locationText,
+        paymentMethod: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
+        total,
+        notes
+      });
+
       try {
-        await fetch(APPS_SCRIPT_URL, {
+        const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
-          mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            clientOrderId,
-            items: orderedItems,
-            customerName,
-            location: locationText,
-            paymentMethod: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
-            total,
-            notes
-          })
+          body: payload
         });
-        setTimeout(() => verifyOrderAgainstSheet(clientOrderId), 4000);
-        setTimeout(loadMenu, 7000);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok) {
+            clearLocksForOrder(clientOrderId);
+            await loadMenu();
+            return;
+          }
+          if (data && data.error === "insufficient_stock") {
+            clearLocksForOrder(clientOrderId);
+            await loadMenu();
+            const names = Array.isArray(data.shortages) ? data.shortages.map(s => s.name).join(", ") : "";
+            showAlertBanner(names ? `אזל המלאי בשרת עבור: ${names}. המלאי עודכן מחדש.` : "אזל המלאי בשרת ברגע האחרון.");
+            return;
+          }
+        }
       } catch (err) {
-        console.error("Inventory update failed:", err);
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: payload
+          });
+        } catch (e2) {
+          console.error("Inventory update failed:", e2);
+        }
       }
+
+      setTimeout(() => verifyOrderAgainstSheet(clientOrderId), 4000);
+      setTimeout(loadMenu, 7000);
     }
 
     async function loadMenu() {
