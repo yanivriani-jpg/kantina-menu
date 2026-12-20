@@ -28,7 +28,6 @@
       --danger: #b91c1c;
       --border: rgba(15, 23, 42, 0.14);
       --shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-      --snack-opacity: 0.075;
     }
 
     body.dark {
@@ -44,7 +43,21 @@
       --danger: #f87171;
       --border: rgba(248, 250, 252, 0.14);
       --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-      --snack-opacity: 0.07;
+    }
+
+    body.snacks {
+      --bg: #12151f;
+      --surface: rgba(24, 30, 46, 0.94);
+      --surface-2: rgba(36, 45, 68, 0.95);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --primary: #38bdf8;
+      --accent: #22c55e;
+      --bit: #7dd3fc;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --border: rgba(251, 191, 36, 0.22);
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
 
     * {
@@ -63,30 +76,26 @@
       overflow-x: hidden;
     }
 
-    /* קישוטים עדינים של חטיפים ושתייה ברקע */
-    .snack-decor {
+    /* רקע קישוטים נפרד - פעיל רק במצב snacks */
+    .snack-bg {
+      display: none;
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      overflow: hidden;
-      opacity: var(--snack-opacity);
       user-select: none;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(245, 158, 11, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 72%, rgba(56, 189, 248, 0.12), transparent 40%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill-opacity='0.14' font-size='28' font-family='Apple Color Emoji,Segoe UI Emoji,sans-serif'%3E%3Ctext x='18' y='46' transform='rotate(-14 18 46)'%3E%F0%9F%A5%A4%3C/text%3E%3Ctext x='128' y='58' transform='rotate(12 128 58)'%3E%F0%9F%8D%AB%3C/text%3E%3Ctext x='64' y='124' transform='rotate(8 64 124)'%3E%F0%9F%8D%9F%3C/text%3E%3Ctext x='166' y='142' transform='rotate(-16 166 142)'%3E%F0%9F%8D%AA%3C/text%3E%3Ctext x='26' y='196' transform='rotate(15 26 196)'%3E%F0%9F%8D%AC%3C/text%3E%3Ctext x='132' y='204' transform='rotate(-9 132 204)'%3E%F0%9F%A7%83%3C/text%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: auto, auto, 220px 220px;
     }
 
-    .snack-decor span {
-      position: absolute;
-      font-size: clamp(1.8rem, 4.5vw, 3rem);
-      filter: saturate(0.85);
-      transform: rotate(var(--rot, 0deg));
+    body.snacks .snack-bg {
+      display: block;
     }
-
-    .snack-decor .s1 { top: 14%; right: 4%; --rot: -14deg; }
-    .snack-decor .s2 { top: 26%; left: 5%; --rot: 18deg; }
-    .snack-decor .s3 { top: 44%; right: 7%; --rot: 12deg; }
-    .snack-decor .s4 { top: 58%; left: 4%; --rot: -20deg; }
-    .snack-decor .s5 { top: 74%; right: 5%; --rot: -10deg; }
-    .snack-decor .s6 { top: 82%; left: 8%; --rot: 15deg; }
 
     header,
     main.container,
@@ -169,7 +178,8 @@
       border: 1px solid #86efac;
     }
 
-    body.dark .store-pill {
+    body.dark .store-pill,
+    body.snacks .store-pill {
       background: rgba(34, 197, 94, 0.2);
       color: #86efac;
       border-color: rgba(34, 197, 94, 0.35);
@@ -181,7 +191,8 @@
       border-color: #fca5a5;
     }
 
-    body.dark .store-pill.closed {
+    body.dark .store-pill.closed,
+    body.snacks .store-pill.closed {
       background: rgba(248, 113, 113, 0.2);
       color: #fca5a5;
       border-color: rgba(248, 113, 113, 0.35);
@@ -193,7 +204,8 @@
       border-color: #fcd34d;
     }
 
-    body.dark .store-pill.preorder {
+    body.dark .store-pill.preorder,
+    body.snacks .store-pill.preorder {
       background: rgba(251, 191, 36, 0.2);
       color: #fde68a;
       border-color: rgba(251, 191, 36, 0.35);
@@ -243,7 +255,8 @@
       gap: 10px;
     }
 
-    body.dark .pwa-banner {
+    body.dark .pwa-banner,
+    body.snacks .pwa-banner {
       background: #172554;
       border-color: #3b82f6;
       color: #eff6ff;
@@ -304,7 +317,8 @@
       gap: 10px;
     }
 
-    body.dark .update-banner {
+    body.dark .update-banner,
+    body.snacks .update-banner {
       background: #14532d;
       border-color: #22c55e;
       color: #f0fdf4;
@@ -341,7 +355,8 @@
       color: #451a03;
     }
 
-    body.dark .closed-banner {
+    body.dark .closed-banner,
+    body.snacks .closed-banner {
       background: rgba(251, 191, 36, 0.16);
       border-color: rgba(251, 191, 36, 0.4);
       color: #fef3c7;
@@ -353,7 +368,8 @@
       color: #7f1d1d;
     }
 
-    body.dark .alert-banner {
+    body.dark .alert-banner,
+    body.snacks .alert-banner {
       background: rgba(248, 113, 113, 0.18);
       border-color: rgba(248, 113, 113, 0.45);
       color: #fecaca;
@@ -453,7 +469,7 @@
 
     .chip.active {
       background: var(--text);
-      color: var(--surface);
+      color: var(--bg);
       border-color: var(--text);
     }
 
@@ -463,7 +479,8 @@
       color: #14532d;
     }
 
-    body.dark .chip.avail {
+    body.dark .chip.avail,
+    body.snacks .chip.avail {
       background: rgba(34, 197, 94, 0.16);
       color: #86efac;
     }
@@ -481,7 +498,8 @@
       color: #78350f;
     }
 
-    body.dark .chip.tagged {
+    body.dark .chip.tagged,
+    body.snacks .chip.tagged {
       background: rgba(251, 191, 36, 0.16);
       color: #fde68a;
     }
@@ -510,7 +528,8 @@
       white-space: nowrap;
     }
 
-    body.dark .reorder-pill {
+    body.dark .reorder-pill,
+    body.snacks .reorder-pill {
       background: rgba(59, 130, 246, 0.2);
       color: #93c5fd;
     }
@@ -601,19 +620,22 @@
       border: 1px solid #86efac;
     }
 
-    body.dark .tag-pill.hot {
+    body.dark .tag-pill.hot,
+    body.snacks .tag-pill.hot {
       background: rgba(249, 115, 22, 0.22);
       color: #fdba74;
       border-color: rgba(249, 115, 22, 0.35);
     }
 
-    body.dark .tag-pill.new {
+    body.dark .tag-pill.new,
+    body.snacks .tag-pill.new {
       background: rgba(59, 130, 246, 0.22);
       color: #93c5fd;
       border-color: rgba(59, 130, 246, 0.35);
     }
 
-    body.dark .tag-pill.sale {
+    body.dark .tag-pill.sale,
+    body.snacks .tag-pill.sale {
       background: rgba(34, 197, 94, 0.22);
       color: #86efac;
       border-color: rgba(34, 197, 94, 0.35);
@@ -636,7 +658,8 @@
       font-weight: 800;
     }
 
-    body.dark .badge-out { color: #fca5a5; }
+    body.dark .badge-out,
+    body.snacks .badge-out { color: #fca5a5; }
 
     .badge-low {
       color: #b45309;
@@ -644,7 +667,8 @@
       font-weight: 800;
     }
 
-    body.dark .badge-low { color: #fde68a; }
+    body.dark .badge-low,
+    body.snacks .badge-low { color: #fde68a; }
 
     .badge-exact-btn {
       border: 1px solid #15803d;
@@ -657,7 +681,8 @@
       cursor: pointer;
     }
 
-    body.dark .badge-exact-btn {
+    body.dark .badge-exact-btn,
+    body.snacks .badge-exact-btn {
       background: rgba(34, 197, 94, 0.2);
       color: #86efac;
     }
@@ -750,7 +775,8 @@
       color: #451a03;
     }
 
-    body.dark .zone-hint.warn {
+    body.dark .zone-hint.warn,
+    body.snacks .zone-hint.warn {
       background: rgba(251, 191, 36, 0.16);
       color: #fef3c7;
     }
@@ -761,7 +787,8 @@
       color: #7f1d1d;
     }
 
-    body.dark .zone-hint.danger {
+    body.dark .zone-hint.danger,
+    body.snacks .zone-hint.danger {
       background: rgba(248, 113, 113, 0.18);
       color: #fecaca;
     }
@@ -791,7 +818,8 @@
       color: #14532d;
     }
 
-    body.dark .room-btn.saved {
+    body.dark .room-btn.saved,
+    body.snacks .room-btn.saved {
       background: rgba(34, 197, 94, 0.2);
       color: #86efac;
     }
@@ -826,12 +854,12 @@
       color: #1e3a8a;
     }
 
-    body.dark .seg-btn.active {
+    body.dark .seg-btn.active,
+    body.snacks .seg-btn.active {
       background: rgba(59, 130, 246, 0.22);
       color: #93c5fd;
     }
 
-    /* תיקון קריאות מלא לתיבת הביט בשני המצבים */
     .bit-line {
       display: none;
       align-items: center;
@@ -856,7 +884,8 @@
       text-decoration: none;
     }
 
-    body.dark .bit-line {
+    body.dark .bit-line,
+    body.snacks .bit-line {
       background: rgba(14, 165, 233, 0.2);
       border-color: rgba(125, 211, 252, 0.45);
       color: #f0f9ff;
@@ -864,7 +893,10 @@
 
     body.dark .bit-line,
     body.dark .bit-line strong,
-    body.dark .bit-line a {
+    body.dark .bit-line a,
+    body.snacks .bit-line,
+    body.snacks .bit-line strong,
+    body.snacks .bit-line a {
       color: #f0f9ff;
     }
 
@@ -905,7 +937,8 @@
       color: #1e3a8a;
     }
 
-    body.dark .cash-pill.active {
+    body.dark .cash-pill.active,
+    body.snacks .cash-pill.active {
       background: rgba(59, 130, 246, 0.22);
       color: #93c5fd;
     }
@@ -937,7 +970,8 @@
       border: 1px solid #94a3b8;
     }
 
-    body.dark .mini-btn.ghost {
+    body.dark .mini-btn.ghost,
+    body.snacks .mini-btn.ghost {
       background: #273549;
       color: #f8fafc;
       border-color: rgba(248, 250, 252, 0.22);
@@ -1005,10 +1039,12 @@
       color: #b91c1c;
     }
 
-    body.dark .min-label { color: #fca5a5; }
+    body.dark .min-label,
+    body.snacks .min-label { color: #fca5a5; }
 
     .min-label.ok { color: #15803d; }
-    body.dark .min-label.ok { color: #86efac; }
+    body.dark .min-label.ok,
+    body.snacks .min-label.ok { color: #86efac; }
 
     .cart-actions {
       display: flex;
@@ -1097,14 +1133,7 @@
   </style>
 </head>
 <body class="dark">
-  <div class="snack-decor" aria-hidden="true">
-    <span class="s1">🥤</span>
-    <span class="s2">🍫</span>
-    <span class="s3">🍟</span>
-    <span class="s4">🍪</span>
-    <span class="s5">🍬</span>
-    <span class="s6">🧃</span>
-  </div>
+  <div class="snack-bg" aria-hidden="true"></div>
 
   <header>
     <div class="header-inner">
@@ -1122,7 +1151,7 @@
       <div style="display:flex; gap:6px;">
         <button class="icon-btn" id="shareBtn" title="שתף קישור לקבוצות">📤</button>
         <button class="icon-btn" id="refreshBtn" title="רענן">↻</button>
-        <button class="icon-btn" id="themeBtn" title="מצב תצוגה">☀️</button>
+        <button class="icon-btn" id="themeBtn" title="החלף מצב תצוגה (כהה / בהיר / קנטינה)">☀️</button>
       </div>
     </div>
   </header>
@@ -1248,7 +1277,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v11";
+    const APP_VERSION = "v12";
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY1UHLfw3bhrr-WEqDAbKrr_0zPbU66ZBy13rUnf0svZQLEp2ywmC7eifiA4wbQ01GL3hvBz3NRwZR/pub?gid=0&single=true&output=csv";
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKt5ES69uwoy2IVbqiYg3Lk3CKqEEBvnXXFkprbhEovUE2Q_aNAMqoiu-erhXpJF0i/exec";
     const WHATSAPP_PHONE = "972545869993";
@@ -1270,6 +1299,7 @@
     const OPEN_MINUTES = 9 * 60;
     const DELIVERY_CLOSE_MINUTES = 0 * 60 + 15;
     const PICKUP_CLOSE_MINUTES = 1 * 60 + 0;
+    const THEMES = ["dark", "light", "snacks"];
 
     let activeCombos = [
       { id: "cola_kinder", label: "קולה + קינדר", matchers: ["קולה", "קינדר"], bundlePrice: null },
@@ -1463,11 +1493,21 @@
       if (changed) saveStockLocks();
     }
 
-    function applyTheme(isDark) {
-      document.body.classList.toggle("dark", isDark);
-      document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
+    function applyTheme(mode) {
+      const theme = THEMES.includes(mode) ? mode : "dark";
+      document.body.classList.remove("dark", "snacks");
+      if (theme === "dark") document.body.classList.add("dark");
+      if (theme === "snacks") document.body.classList.add("snacks");
+
+      const btn = document.getElementById("themeBtn");
+      if (theme === "dark") btn.textContent = "☀️";
+      else if (theme === "light") btn.textContent = "🍿";
+      else btn.textContent = "🌙";
+
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute("content", isDark ? "#0b1120" : "#ffffff");
+      if (metaTheme) {
+        metaTheme.setAttribute("content", theme === "light" ? "#ffffff" : theme === "snacks" ? "#12151f" : "#0b1120");
+      }
     }
 
     function getCurrentZone() {
@@ -1514,9 +1554,9 @@
     function loadSavedState() {
       try {
         const savedTheme = localStorage.getItem(THEME_KEY);
-        applyTheme(savedTheme === null ? true : savedTheme === "dark");
+        applyTheme(THEMES.includes(savedTheme) ? savedTheme : "dark");
       } catch (e) {
-        applyTheme(true);
+        applyTheme("dark");
       }
 
       try {
@@ -2891,9 +2931,14 @@
     }, AUTO_REFRESH_MS);
 
     document.getElementById("themeBtn").addEventListener("click", () => {
-      const nextDark = !document.body.classList.contains("dark");
-      applyTheme(nextDark);
-      try { localStorage.setItem(THEME_KEY, nextDark ? "dark" : "light"); } catch (e) {}
+      const current = document.body.classList.contains("snacks")
+        ? "snacks"
+        : document.body.classList.contains("dark")
+          ? "dark"
+          : "light";
+      const next = THEMES[(THEMES.indexOf(current) + 1) % THEMES.length];
+      applyTheme(next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
     });
 
     if ("serviceWorker" in navigator) {
