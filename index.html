@@ -302,12 +302,52 @@
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       scrollbar-width: none;
     }
 
     .strip-row::-webkit-scrollbar {
       display: none;
+    }
+
+    .combos-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .combos-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .combo-btn {
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      border-radius: 12px;
+      padding: 7px 12px;
+      background: color-mix(in srgb, var(--primary) 11%, var(--surface));
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .combo-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .combo-price {
+      font-size: 0.76rem;
+      color: var(--accent);
+      font-weight: 800;
     }
 
     .chip {
@@ -433,6 +473,25 @@
       font-weight: 700;
     }
 
+    .badge-exact {
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .badge-left {
+      color: #93c5fd;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    body:not(.dark) .badge-left {
+      color: var(--primary);
+    }
+
     .qty-controls {
       display: flex;
       align-items: center;
@@ -491,6 +550,28 @@
       color: var(--text);
       font-size: 0.9rem;
       outline: none;
+    }
+
+    .zone-hint {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .zone-hint.warn {
+      background: color-mix(in srgb, var(--warn) 16%, transparent);
+      border: 1px solid color-mix(in srgb, var(--warn) 38%, transparent);
+      color: var(--text);
+    }
+
+    .zone-hint.danger {
+      background: color-mix(in srgb, var(--danger) 15%, transparent);
+      border: 1px solid color-mix(in srgb, var(--danger) 38%, transparent);
+      color: var(--text);
     }
 
     .room-row {
@@ -647,6 +728,7 @@
     .bit-actions {
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .mini-btn {
@@ -878,6 +960,8 @@
       <div id="categoriesBar" style="display:contents;"></div>
     </div>
 
+    <div class="combos-row" id="combosBar" aria-label="שילובים מהירים"></div>
+
     <div id="menuContainer" class="status-box">טוען תפריט...</div>
 
     <section class="checkout">
@@ -886,6 +970,7 @@
         <option value="dorm" data-min="10">פנימייה / קומה 3 (מינימום 10 ₪)</option>
         <option value="campus" data-min="20">מתחם הישיבה עד המכללה (מינימום 20 ₪)</option>
       </select>
+      <div class="zone-hint" id="zoneHint">בודק שעות פעילות לפי מסלול...</div>
 
       <div class="row-2">
         <button type="button" class="seg-btn active" data-payment="ביט">ביט</button>
@@ -896,6 +981,7 @@
         <span>ביט: <strong dir="ltr">054-5869993</strong> · <strong id="bitAmount">0</strong> ₪</span>
         <div class="bit-actions">
           <button type="button" class="mini-btn bit" id="bitCopyPhone">העתק מספר ביט</button>
+          <button type="button" class="mini-btn ghost" id="bitCopyLine">העתק שורת ביט</button>
         </div>
       </div>
 
@@ -943,6 +1029,7 @@
       <div class="confirm-actions">
         <a class="btn-wa" id="confirmWaLink" href="#" target="_top" rel="noopener" style="text-align:center;text-decoration:none;">פתח וואטסאפ</a>
         <button type="button" class="mini-btn bit" id="confirmBitCopyBtn" style="padding:11px 14px;">העתק מספר ביט</button>
+        <button type="button" class="ghost mini-btn" id="confirmBitLineBtn" style="padding:11px 14px;">העתק שורת ביט</button>
         <button type="button" class="btn-sec" id="confirmCloseBtn">סגור</button>
       </div>
     </div>
@@ -980,6 +1067,13 @@
     const OPEN_MINUTES = 9 * 60;
     const DELIVERY_CLOSE_MINUTES = 0 * 60 + 15;
     const PICKUP_CLOSE_MINUTES = 1 * 60 + 0;
+
+    // שילובים מהירים — התאמה לפי שם המוצר בגיליון (נבדק מול המלאי החי לפני הוספה)
+    const QUICK_COMBOS = [
+      { id: "cola_kinder", label: "קולה + קינדר", matchers: ["קולה", "קינדר"] },
+      { id: "bamba_cola", label: "במבה + קולה", matchers: ["במבה", "קולה"] },
+      { id: "oreo_cake", label: "אוראו + מגולגלת", matchers: ["אוראו", "מגולגלת"] }
+    ];
 
     let products = [];
     let cart = {};
@@ -1065,7 +1159,12 @@
 
     function getShareData() {
       const url = window.location.href.split("#")[0];
-      const text = `הזמנה מהירה מקנטינה קומה 3 🍫🥤\nמלאי מתעדכן בזמן אמת · תשלום בביט או במזומן\n${url}\n\n(מומלץ לפתוח ב-Safari / Chrome ולהוסיף למסך הבית)`;
+      const modeText = storeMode === "CLOSED" || !pickupHoursOpen
+        ? "סגור כרגע (נפתח ב-09:00)"
+        : deliveryHoursOpen
+          ? "פתוח למשלוחים עד 00:15 ואיסוף עד 01:00"
+          : "איסוף עצמי פתוח עד 01:00 (ללא מינימום)";
+      const text = `הזמנה מהירה מקנטינה קומה 3 🍫🥤\n${modeText}\n${url}`;
       return { url, text };
     }
 
@@ -1239,6 +1338,44 @@
       } catch (e) {}
     }
 
+    function updateZoneHint() {
+      const hint = document.getElementById("zoneHint");
+      const locVal = document.getElementById("locationSelect").value;
+      hint.classList.remove("warn", "danger");
+
+      if (storeMode === "CLOSED" || !pickupHoursOpen) {
+        const toOpen = formatCountdown(secondsUntilTarget(OPEN_MINUTES));
+        hint.classList.add("danger");
+        hint.textContent = `הקנטינה סגורה כרגע · נפתח ב-09:00 (בעוד ${toOpen}).`;
+        return;
+      }
+
+      if (locVal === "pickup") {
+        hint.textContent = "איסוף עצמי זמין עד 01:00 ללא מינימום הזמנה.";
+        return;
+      }
+
+      if (!deliveryHoursOpen) {
+        const toOpen = formatCountdown(secondsUntilTarget(OPEN_MINUTES));
+        hint.classList.add("warn");
+        hint.textContent = `משלוחים סגורים (00:15–09:00). אפשר לעבור לאיסוף עצמי עד 01:00 או לחכות ל-09:00 (בעוד ${toOpen}).`;
+        return;
+      }
+
+      const secToClose = secondsUntilTarget(DELIVERY_CLOSE_MINUTES);
+      if (secToClose <= 15 * 60) {
+        hint.classList.add("warn");
+        hint.textContent = `שים לב: המשלוחים נסגרים בעוד ${formatCountdown(secToClose)} (ב-00:15). אחרי זה נשאר איסוף עד 01:00.`;
+      } else if (locVal === "campus" && !sheetCampusDeliveryEnabled) {
+        hint.classList.add("warn");
+        hint.textContent = "משלוחים למתחם הישיבה מושהים זמנית. זמינים איסוף ופנימייה.";
+      } else {
+        hint.textContent = locVal === "campus"
+          ? "משלוח למתחם הישיבה עד המכללה פתוח עד 00:15 (מינימום 20 ₪)."
+          : "משלוח לפנימייה / קומה 3 פתוח עד 00:15 (מינימום 10 ₪).";
+      }
+    }
+
     function applyStoreStatusUI() {
       deliveryHoursOpen = isWithinDeliveryHours();
       pickupHoursOpen = isWithinPickupHours();
@@ -1274,6 +1411,7 @@
 
       if (!isMenuLoaded) {
         pill.textContent = "טוען...";
+        updateZoneHint();
         return;
       }
 
@@ -1307,6 +1445,7 @@
         banner.textContent = notes.join(" · ");
         banner.classList.add("visible");
       }
+      updateZoneHint();
     }
 
     function parseCSV(text) {
@@ -1379,6 +1518,56 @@
       btn.classList.add("visible");
     }
 
+    function resolveComboProducts(combo) {
+      const matched = [];
+      for (const term of combo.matchers) {
+        const found = products.find(p =>
+          p.inStock &&
+          p.name.toLowerCase().includes(term.toLowerCase()) &&
+          !matched.some(m => m.id === p.id)
+        );
+        if (!found) return null;
+        const currentQty = cart[found.id] || 0;
+        if (found.stockQty !== null && currentQty + 1 > found.stockQty) return null;
+        matched.push(found);
+      }
+      return matched;
+    }
+
+    function renderCombos() {
+      const bar = document.getElementById("combosBar");
+      if (!isMenuLoaded || products.length === 0) {
+        bar.innerHTML = "";
+        return;
+      }
+      bar.innerHTML = "";
+      QUICK_COMBOS.forEach(combo => {
+        const matched = resolveComboProducts(combo);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "combo-btn";
+        btn.disabled = !matched || storeMode === "CLOSED" || !pickupHoursOpen;
+        const sum = matched ? matched.reduce((s, p) => s + p.price, 0) : null;
+        btn.innerHTML = `<span>⚡ ${combo.label}</span>${sum !== null ? `<span class="combo-price">${sum} ₪</span>` : `<span class="badge-out">אזל</span>`}`;
+        btn.addEventListener("click", () => {
+          const items = resolveComboProducts(combo);
+          if (!items) {
+            showAlertBanner(`אחד הפריטים בשילוב "${combo.label}" אזל במלאי.`);
+            return;
+          }
+          clearAlertBanner();
+          items.forEach(p => {
+            cart[p.id] = (cart[p.id] || 0) + 1;
+          });
+          saveState();
+          renderCombos();
+          renderMenu();
+          updateCartUI();
+        });
+        bar.appendChild(btn);
+      });
+    }
+
     function formatTimeNow() {
       return new Date().toLocaleTimeString("he-IL", {
         timeZone: TIME_ZONE,
@@ -1386,6 +1575,11 @@
         minute: "2-digit",
         second: "2-digit"
       });
+    }
+
+    function getBitLineText(amount, orderNum) {
+      const numPart = orderNum ? ` · הזמנה #${orderNum}` : "";
+      return `קנטינה קומה 3 · ${amount} ₪${numPart} · ${BIT_PHONE_RAW}`;
     }
 
     function refreshOpenConfirmModalIfNeeded() {
@@ -1448,6 +1642,7 @@
       });
 
       saveStockLocks();
+      renderCombos();
       renderMenu();
       updateCartUI();
 
@@ -1614,6 +1809,7 @@
 
         syncCartWithProducts();
         renderCategories();
+        renderCombos();
         renderMenu();
         updateCartUI();
         syncTag.textContent = `עודכן ${formatTimeNow()}`;
@@ -1652,9 +1848,25 @@
       return `נשארו ${p.stockQty} אחרונים`;
     }
 
+    function getMinimumCompletionBadge(p, currentTotal, minRequired) {
+      if (!p.inStock || minRequired <= 0 || currentTotal <= 0 || currentTotal >= minRequired) return "";
+      const remaining = Math.round((minRequired - currentTotal) * 100) / 100;
+      const diffAfterAdding = Math.round((remaining - p.price) * 100) / 100;
+      if (Math.abs(diffAfterAdding) < 0.01) {
+        return '<span class="badge-exact">משלים בול למינימום</span>';
+      }
+      if (diffAfterAdding > 0) {
+        return `<span class="badge-left">חסר ${diffAfterAdding} ₪ למינימום</span>`;
+      }
+      return "";
+    }
+
     function renderMenu() {
       const container = document.getElementById("menuContainer");
       const q = searchQuery.trim().toLowerCase();
+      const { total: currentTotal } = getOrderSummary();
+      const select = document.getElementById("locationSelect");
+      const minRequired = parseFloat(select.options[select.selectedIndex].dataset.min);
 
       const filtered = products
         .filter(p => !availableOnly || p.inStock)
@@ -1674,6 +1886,7 @@
       filtered.forEach(p => {
         const qty = cart[p.id] || 0;
         const lowLabel = getLowStockLabel(p);
+        const completionBadge = getMinimumCompletionBadge(p, currentTotal, minRequired);
         const atMax = p.stockQty !== null && qty >= p.stockQty;
         const card = document.createElement("div");
         card.className = "item-card" + (!p.inStock ? " out-of-stock" : "");
@@ -1687,6 +1900,7 @@
                 <span>${p.price} ₪</span>
                 ${!p.inStock ? '<span class="badge-out">אזל</span>' : ""}
                 ${lowLabel ? `<span class="badge-low">${lowLabel}</span>` : ""}
+                ${completionBadge}
               </div>
             </div>
           </div>
@@ -1713,6 +1927,7 @@
           if (action === "minus" && cart[id] > 0) cart[id] -= 1;
           if (cart[id] === 0) delete cart[id];
           saveState();
+          renderCombos();
           renderMenu();
           updateCartUI();
         });
@@ -1833,7 +2048,9 @@
       waLink.href = waUrl;
       waLink.setAttribute("target", "_top");
       waLink.setAttribute("rel", "noopener");
-      document.getElementById("confirmBitCopyBtn").style.display = paymentMethod === "ביט" ? "inline-flex" : "none";
+      const showBit = paymentMethod === "ביט";
+      document.getElementById("confirmBitCopyBtn").style.display = showBit ? "inline-flex" : "none";
+      document.getElementById("confirmBitLineBtn").style.display = showBit ? "inline-flex" : "none";
       document.getElementById("confirmModal").classList.add("visible");
     }
 
@@ -1846,6 +2063,20 @@
         setTimeout(() => (targetBtn.textContent = origText), 1500);
       } catch (e) {
         alert(`מספר הביט: ${BIT_PHONE_DISPLAY}`);
+      }
+    }
+
+    async function copyBitLine(btnEl) {
+      const targetBtn = btnEl || document.getElementById("bitCopyLine");
+      const origText = targetBtn.textContent;
+      const amount = lastOrderSnapshot ? lastOrderSnapshot.total : getOrderSummary().total;
+      const line = getBitLineText(amount, lastOrderNumber);
+      try {
+        await navigator.clipboard.writeText(line);
+        targetBtn.textContent = "הועתק ✓";
+        setTimeout(() => (targetBtn.textContent = origText), 1500);
+      } catch (e) {
+        alert(line);
       }
     }
 
@@ -1864,6 +2095,7 @@
     function clearCart() {
       cart = {};
       saveState();
+      renderCombos();
       renderMenu();
       updateCartUI();
     }
@@ -1940,6 +2172,7 @@
       });
       cart = nextCart;
       saveState();
+      renderCombos();
       renderMenu();
       updateCartUI();
     });
@@ -1979,7 +2212,9 @@
     });
 
     document.getElementById("bitCopyPhone").addEventListener("click", (e) => copyBitPhone(e.currentTarget));
+    document.getElementById("bitCopyLine").addEventListener("click", (e) => copyBitLine(e.currentTarget));
     document.getElementById("confirmBitCopyBtn").addEventListener("click", (e) => copyBitPhone(e.currentTarget));
+    document.getElementById("confirmBitLineBtn").addEventListener("click", (e) => copyBitLine(e.currentTarget));
 
     document.getElementById("confirmCloseBtn").addEventListener("click", () => {
       document.getElementById("confirmModal").classList.remove("visible");
@@ -1987,6 +2222,8 @@
 
     document.getElementById("locationSelect").addEventListener("change", () => {
       saveState();
+      updateZoneHint();
+      renderMenu();
       updateCartUI();
     });
 
