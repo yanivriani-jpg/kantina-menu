@@ -1147,6 +1147,7 @@
     const WHATSAPP_PHONE = "972545869993";
     const BIT_PHONE_DISPLAY = "054-5869993";
     const BIT_PHONE_RAW = "0545869993";
+    const CACHE_NAME_ACTIVE = "kantina-q3-v5";
     const STORAGE_KEY = "kantina_q3_state_v3";
     const LAST_ORDER_KEY = "kantina_q3_last_order_v1";
     const STOCK_LOCKS_KEY = "kantina_q3_stock_locks_v1";
@@ -1862,7 +1863,7 @@
 
       try {
         const sep = SHEET_CSV_URL.includes("?") ? "&" : "?";
-        const url = `${SHEET_CSV_URL}${sep}_cb=${Date.now()}&rand=${Math.random().toString(36).slice(2)}`;
+        const url = `${SHEET_CSV_URL}${sep}_cb=${Date.now()}&ts=${performance.now().toString().replace(".", "")}&rand=${Math.random().toString(36).slice(2)}`;
         const res = await fetch(url, {
           cache: "no-store",
           headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
@@ -2529,16 +2530,42 @@
       const syncTag = document.getElementById("syncTag");
 
       refreshBtn.classList.add("spinning");
-      if (syncTag) syncTag.textContent = "בודק עדכונים ומרענן מלאי...";
+      if (syncTag) syncTag.textContent = "בודק סטטוס חנות ועדכונים...";
+
+      let triggeredReload = false;
 
       if ("serviceWorker" in navigator) {
         try {
           const reg = await navigator.serviceWorker.getRegistration();
           if (reg) {
-            await reg.update();
             if (reg.waiting) {
+              triggeredReload = true;
               reg.waiting.postMessage({ type: "SKIP_WAITING" });
               return;
+            }
+            await reg.update();
+            if (reg.waiting) {
+              triggeredReload = true;
+              reg.waiting.postMessage({ type: "SKIP_WAITING" });
+              return;
+            }
+            if (reg.installing) {
+              const installing = reg.installing;
+              await new Promise((resolve) => {
+                const onState = () => {
+                  if (installing.state === "installed") {
+                    installing.removeEventListener("statechange", onState);
+                    resolve();
+                  }
+                };
+                installing.addEventListener("statechange", onState);
+                setTimeout(resolve, 4000);
+              });
+              if (reg.waiting) {
+                triggeredReload = true;
+                reg.waiting.postMessage({ type: "SKIP_WAITING" });
+                return;
+              }
             }
           }
         } catch (e) {}
@@ -2549,17 +2576,21 @@
           const keys = await caches.keys();
           await Promise.all(
             keys
-              .filter((k) => k !== "kantina-q3-v4")
+              .filter((k) => k !== CACHE_NAME_ACTIVE)
               .map((k) => caches.delete(k))
           );
         } catch (e) {}
       }
 
-      await loadMenu();
-
-      refreshBtn.classList.remove("spinning");
-      if (syncTag && !syncTag.textContent.includes("שגיאת")) {
-        syncTag.textContent = `רוענן עכשיו · ${formatTimeNow()}`;
+      if (!triggeredReload) {
+        await loadMenu();
+        applyStoreStatusUI();
+        updateCartUI();
+        refreshBtn.classList.remove("spinning");
+        if (syncTag && !syncTag.textContent.includes("שגיאת")) {
+          const modeLabel = storeMode === "CLOSED" ? "סגור" : storeMode === "PREORDER" ? "שריון מראש" : "פתוח";
+          syncTag.textContent = `סטטוס: ${modeLabel} · ${formatTimeNow()}`;
+        }
       }
     });
 
