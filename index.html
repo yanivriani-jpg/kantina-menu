@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="קנטינה קומה 3" />
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
-  <link id="dynamicManifest" rel="manifest" href="" />
+  <link rel="manifest" href="manifest.webmanifest" />
 
   <title>קנטינה קומה 3</title>
   <style>
@@ -1005,28 +1005,6 @@
 
     function createClientOrderId() {
       return `Q3-${Date.now().toString(36).toUpperCase()}`;
-    }
-
-    function setupInlineManifest() {
-      try {
-        const manifest = {
-          name: "קנטינה קומה 3",
-          short_name: "קנטינה ק3",
-          start_url: "./",
-          display: "standalone",
-          background_color: "#0b1120",
-          theme_color: "#0b1120",
-          dir: "rtl",
-          lang: "he",
-          icons: [
-            { src: "icon.png", sizes: "192x192", type: "image/png" },
-            { src: "icon.png", sizes: "512x512", type: "image/png" }
-          ]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-        const link = document.getElementById("dynamicManifest");
-        if (link) link.href = URL.createObjectURL(blob);
-      } catch (e) {}
     }
 
     function isAppInstalled() {
@@ -2125,7 +2103,12 @@
       try { localStorage.setItem(THEME_KEY, nextDark ? "dark" : "light"); } catch (e) {}
     });
 
-    setupInlineManifest();
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
     initPwaBanner();
     loadSavedState();
     loadStockLocks();
