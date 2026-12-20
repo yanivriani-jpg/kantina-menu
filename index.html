@@ -1312,13 +1312,11 @@
         pill.classList.add("preorder");
         notes.push("הקנטינה סגורה כרגע · אפשר לשריין הזמנה מראש בוואטסאפ");
       } else if (deliveryHoursOpen) {
-        const toDeliveryClose = formatCountdown(secondsUntilTarget(DELIVERY_CLOSE_MINUTES));
         pill.textContent = "פתוח";
-        notes.push(`משלוחים פתוחים עוד ${toDeliveryClose}`);
+        notes.push("משלוחים פתוחים עד 00:15");
       } else {
-        const toPickupClose = formatCountdown(secondsUntilTarget(PICKUP_CLOSE_MINUTES));
         pill.textContent = "איסוף עד 01:00";
-        notes.push(`משלוחים סגורים ב-00:15 · הגעה לקנטינה עוד ${toPickupClose} (ללא מינימום)`);
+        notes.push("משלוחים סגורים (09:00–00:15) · הגעה לקנטינה עד 01:00 (ללא מינימום)");
       }
 
       if (pickupHoursOpen && deliveryHoursOpen && !sheetCampusDeliveryEnabled) {
@@ -2016,7 +2014,7 @@
       const locVal = document.getElementById("locationSelect").value;
       const roomVal = document.getElementById("customerName").value.trim();
       if (locVal !== "pickup" && !deliveryHoursOpen) {
-        showAlertBanner("משלוחים סגורים בין 00:15 ל-09:00. הגעה לקנטינה זמינה עד 01:00.");
+        showAlertBanner("משלוחים סגורים (09:00–00:15). הגעה לקנטינה זמינה עד 01:00.");
         return;
       }
       if (locVal !== "pickup" && !roomVal) {
