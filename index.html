@@ -6,7 +6,6 @@
   <meta name="format-detection" content="telephone=no" />
   <meta name="theme-color" content="#0b1120" />
 
-  <!-- הגדרות PWA, אייקון ולוגו למסך הבית -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="קנטינה קומה 3" />
@@ -184,9 +183,7 @@
       gap: 10px;
     }
 
-    .pwa-banner.visible {
-      display: flex;
-    }
+    .pwa-banner.visible { display: flex; }
 
     .pwa-text strong {
       display: block;
@@ -214,9 +211,7 @@
       white-space: nowrap;
     }
 
-    .pwa-install-btn.visible {
-      display: inline-flex;
-    }
+    .pwa-install-btn.visible { display: inline-flex; }
 
     .pwa-close {
       border: none;
@@ -242,9 +237,7 @@
       gap: 10px;
     }
 
-    .update-banner.visible {
-      display: flex;
-    }
+    .update-banner.visible { display: flex; }
 
     .update-btn {
       border: none;
@@ -283,9 +276,7 @@
     }
 
     .closed-banner.visible,
-    .alert-banner.visible {
-      display: block;
-    }
+    .alert-banner.visible { display: block; }
 
     .search-wrap {
       position: relative;
@@ -304,9 +295,7 @@
       outline: none;
     }
 
-    .search-input:focus {
-      border-color: var(--primary);
-    }
+    .search-input:focus { border-color: var(--primary); }
 
     .search-clear {
       position: absolute;
@@ -322,11 +311,10 @@
       padding: 2px 6px;
     }
 
-    .search-clear.visible {
-      display: block;
-    }
+    .search-clear.visible { display: block; }
 
-    .strip-row {
+    .strip-row,
+    .combos-row {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -336,23 +324,8 @@
       scrollbar-width: none;
     }
 
-    .strip-row::-webkit-scrollbar {
-      display: none;
-    }
-
-    .combos-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 12px;
-      scrollbar-width: none;
-    }
-
-    .combos-row::-webkit-scrollbar {
-      display: none;
-    }
+    .strip-row::-webkit-scrollbar,
+    .combos-row::-webkit-scrollbar { display: none; }
 
     .combo-btn {
       border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
@@ -440,10 +413,7 @@
       white-space: nowrap;
     }
 
-    body:not(.dark) .reorder-pill {
-      color: var(--primary);
-    }
-
+    body:not(.dark) .reorder-pill { color: var(--primary); }
     .reorder-pill.visible {
       display: inline-flex;
       align-items: center;
@@ -457,9 +427,7 @@
     }
 
     @media (min-width: 540px) {
-      .menu-grid {
-        grid-template-columns: 1fr 1fr;
-      }
+      .menu-grid { grid-template-columns: 1fr 1fr; }
     }
 
     .item-card {
@@ -474,9 +442,7 @@
       box-shadow: var(--shadow);
     }
 
-    .item-card.out-of-stock {
-      opacity: 0.5;
-    }
+    .item-card.out-of-stock { opacity: 0.5; }
 
     .item-info {
       display: flex;
@@ -566,19 +532,13 @@
       cursor: pointer;
     }
 
-    .badge-exact-btn:active {
-      transform: scale(0.96);
-    }
-
     .badge-left {
       color: #93c5fd;
       font-size: 0.72rem;
       font-weight: 700;
     }
 
-    body:not(.dark) .badge-left {
-      color: var(--primary);
-    }
+    body:not(.dark) .badge-left { color: var(--primary); }
 
     .qty-controls {
       display: flex;
@@ -669,7 +629,8 @@
       align-items: center;
     }
 
-    .room-btn {
+    .room-btn,
+    .room-clear-btn {
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
@@ -687,19 +648,7 @@
       color: var(--accent);
     }
 
-    .room-clear-btn {
-      display: none;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
-      border-radius: 11px;
-      padding: 10px 10px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
+    .room-clear-btn { display: none; color: var(--muted); }
     .room-clear-btn.visible {
       display: inline-flex;
       align-items: center;
@@ -729,9 +678,7 @@
       color: #93c5fd;
     }
 
-    body:not(.dark) .seg-btn.active {
-      color: var(--primary);
-    }
+    body:not(.dark) .seg-btn.active { color: var(--primary); }
 
     .bit-line {
       display: none;
@@ -746,9 +693,7 @@
       font-size: 0.86rem;
     }
 
-    .bit-line.visible {
-      display: flex;
-    }
+    .bit-line.visible { display: flex; }
 
     body.dark .bit-line {
       background: rgba(56, 189, 248, 0.16);
@@ -767,12 +712,6 @@
       text-decoration: none !important;
     }
 
-    .bit-line strong[dir="ltr"],
-    body.dark .bit-line strong[dir="ltr"] {
-      color: #7dd3fc !important;
-      -webkit-text-fill-color: #7dd3fc !important;
-    }
-
     .cash-line {
       display: none;
       flex-direction: column;
@@ -783,9 +722,7 @@
       font-size: 0.84rem;
     }
 
-    .cash-line.visible {
-      display: flex;
-    }
+    .cash-line.visible { display: flex; }
 
     .cash-pills {
       display: flex;
@@ -810,9 +747,7 @@
       color: #93c5fd;
     }
 
-    body:not(.dark) .cash-pill.active {
-      color: var(--primary);
-    }
+    body:not(.dark) .cash-pill.active { color: var(--primary); }
 
     .bit-actions {
       display: flex;
@@ -890,9 +825,7 @@
       transition: width 0.2s, background 0.2s;
     }
 
-    .progress-fill.ok {
-      background: var(--accent);
-    }
+    .progress-fill.ok { background: var(--accent); }
 
     .cart-meta {
       display: flex;
@@ -910,9 +843,7 @@
       color: var(--danger);
     }
 
-    .min-label.ok {
-      color: var(--accent);
-    }
+    .min-label.ok { color: var(--accent); }
 
     .cart-actions {
       display: flex;
@@ -959,9 +890,7 @@
       padding: 16px;
     }
 
-    .confirm-backdrop.visible {
-      display: flex;
-    }
+    .confirm-backdrop.visible { display: flex; }
 
     .confirm-card {
       width: 100%;
@@ -1144,7 +1073,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v8";
+    const APP_VERSION = "v10";
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY1UHLfw3bhrr-WEqDAbKrr_0zPbU66ZBy13rUnf0svZQLEp2ywmC7eifiA4wbQ01GL3hvBz3NRwZR/pub?gid=0&single=true&output=csv";
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKt5ES69uwoy2IVbqiYg3Lk3CKqEEBvnXXFkprbhEovUE2Q_aNAMqoiu-erhXpJF0i/exec";
     const WHATSAPP_PHONE = "972545869993";
@@ -1167,10 +1096,10 @@
     const DELIVERY_CLOSE_MINUTES = 0 * 60 + 15;
     const PICKUP_CLOSE_MINUTES = 1 * 60 + 0;
 
-    const QUICK_COMBOS = [
-      { id: "cola_kinder", label: "קולה + קינדר", matchers: ["קולה", "קינדר"] },
-      { id: "bamba_cola", label: "במבה + קולה", matchers: ["במבה", "קולה"] },
-      { id: "oreo_cake", label: "אוראו + מגולגלת", matchers: ["אוראו", "מגולגלת"] }
+    let activeCombos = [
+      { id: "cola_kinder", label: "קולה + קינדר", matchers: ["קולה", "קינדר"], bundlePrice: null },
+      { id: "bamba_cola", label: "במבה + קולה", matchers: ["במבה", "קולה"], bundlePrice: null },
+      { id: "two_kinder", label: "2 קינדר ב-12 ₪", matchers: ["קינדר", "קינדר"], bundlePrice: 12 }
     ];
 
     let products = [];
@@ -1381,9 +1310,7 @@
     }
 
     function persistSavedAddresses() {
-      try {
-        localStorage.setItem(SAVED_ADDRESSES_KEY, JSON.stringify(savedAddresses));
-      } catch (e) {}
+      try { localStorage.setItem(SAVED_ADDRESSES_KEY, JSON.stringify(savedAddresses)); } catch (e) {}
     }
 
     function syncRoomButton() {
@@ -1694,6 +1621,22 @@
       return matched;
     }
 
+    async function fetchCombosFromSheet() {
+      if (!APPS_SCRIPT_URL) return;
+      try {
+        const sep = APPS_SCRIPT_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${APPS_SCRIPT_URL}${sep}mode=combos&_cb=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.combos) && data.combos.length > 0) {
+          activeCombos = data.combos;
+          renderCombos();
+          renderMenu();
+          updateCartUI();
+        }
+      } catch (e) {}
+    }
+
     function renderCombos() {
       const bar = document.getElementById("combosBar");
       if (!isMenuLoaded || products.length === 0) {
@@ -1701,13 +1644,17 @@
         return;
       }
       bar.innerHTML = "";
-      QUICK_COMBOS.forEach(combo => {
+      activeCombos.forEach(combo => {
         const matched = resolveComboProducts(combo);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "combo-btn";
         btn.disabled = !matched || storeMode === "CLOSED" || !pickupHoursOpen;
-        const sum = matched ? matched.reduce((s, p) => s + p.price, 0) : null;
+        const sum = matched
+          ? (combo.bundlePrice !== null && combo.bundlePrice !== undefined
+              ? combo.bundlePrice
+              : matched.reduce((s, p) => s + p.price, 0))
+          : null;
         btn.innerHTML = `<span>⚡ ${combo.label}</span>${sum !== null ? `<span class="combo-price">${sum} ₪</span>` : `<span class="badge-out">אזל</span>`}`;
         btn.addEventListener("click", () => {
           const items = resolveComboProducts(combo);
@@ -2179,28 +2126,86 @@
       });
     }
 
+    function computeAutoComboDiscount(unitPool) {
+      const remaining = unitPool.slice();
+      let totalDiscount = 0;
+      const appliedLabels = [];
+
+      activeCombos.forEach(combo => {
+        if (combo.bundlePrice === null || combo.bundlePrice === undefined) return;
+        if (!Array.isArray(combo.matchers) || combo.matchers.length === 0) return;
+
+        while (true) {
+          const pickedIndices = [];
+          for (const term of combo.matchers) {
+            const t = String(term || "").trim().toLowerCase();
+            if (!t) continue;
+            const foundIdx = remaining.findIndex((u, idx) =>
+              !pickedIndices.includes(idx) && u.name.toLowerCase().includes(t)
+            );
+            if (foundIdx === -1) {
+              pickedIndices.length = 0;
+              break;
+            }
+            pickedIndices.push(foundIdx);
+          }
+
+          if (pickedIndices.length !== combo.matchers.length) break;
+
+          const regularSum = pickedIndices.reduce((s, idx) => s + remaining[idx].price, 0);
+          const discount = Math.round((regularSum - combo.bundlePrice) * 100) / 100;
+          if (discount <= 0) break;
+
+          totalDiscount += discount;
+          appliedLabels.push(combo.label);
+
+          pickedIndices.sort((a, b) => b - a).forEach(idx => remaining.splice(idx, 1));
+        }
+      });
+
+      return {
+        totalDiscount: Math.round(totalDiscount * 100) / 100,
+        appliedLabels
+      };
+    }
+
     function getOrderSummary() {
-      let total = 0;
+      let subtotal = 0;
       let count = 0;
       const lines = [];
       const items = [];
+      const unitPool = [];
 
       products.forEach(p => {
         const q = cart[p.id] || 0;
         if (q > 0 && p.inStock) {
           const sub = p.price * q;
-          total += sub;
+          subtotal += sub;
           count += q;
           lines.push(`• ${p.name} x${q} = ${sub} ₪`);
           items.push({ id: p.id, name: p.name, qty: q });
+          for (let k = 0; k < q; k++) {
+            unitPool.push({ name: p.name, price: p.price });
+          }
         }
       });
 
-      return { total: Math.round(total * 100) / 100, count, lines, items };
+      const comboRes = computeAutoComboDiscount(unitPool);
+      const total = Math.max(0, Math.round((subtotal - comboRes.totalDiscount) * 100) / 100);
+
+      return {
+        total,
+        subtotal: Math.round(subtotal * 100) / 100,
+        discount: comboRes.totalDiscount,
+        appliedCombos: comboRes.appliedLabels,
+        count,
+        lines,
+        items
+      };
     }
 
     function updateCartUI() {
-      const { total, count } = getOrderSummary();
+      const { total, discount, appliedCombos, count } = getOrderSummary();
       const select = document.getElementById("locationSelect");
       const min = parseFloat(select.options[select.selectedIndex].dataset.min);
       const locVal = getCurrentZone();
@@ -2210,7 +2215,7 @@
 
       roomInput.placeholder = getZonePlaceholder(locVal);
 
-      document.getElementById("totalPrice").textContent = total;
+      document.getElementById("totalPrice").textContent = discount > 0 ? `${total} (חסכת ${discount} ₪)` : total;
       document.getElementById("totalCount").textContent = count;
       document.getElementById("bitAmount").textContent = total;
 
@@ -2250,7 +2255,8 @@
           fill.style.width = "100%";
           fill.classList.add("ok");
           status.className = "min-label ok";
-          status.textContent = storeMode === "PREORDER" ? "שריון מראש ✓" : (min === 0 ? "מוכן לאיסוף ✓" : "עומד במינימום ✓");
+          const comboNote = appliedCombos.length > 0 ? ` · ${appliedCombos[0]}` : "";
+          status.textContent = (storeMode === "PREORDER" ? "שריון מראש ✓" : (min === 0 ? "מוכן לאיסוף ✓" : "עומד במינימום ✓")) + comboNote;
           waBtn.disabled = false;
           roomInput.style.borderColor = "";
         }
@@ -2276,6 +2282,10 @@
       const orderRef = numStr ? ` #${numStr}` : "";
 
       let msg = `הזמנה חדשה${orderRef} - קנטינה קומה 3:\n${lines.join("\n")}\n\n`;
+      if (snapshot.discount && snapshot.discount > 0) {
+        const labels = (snapshot.appliedCombos || []).join(", ");
+        msg += `הנחת מבצע${labels ? ` (${labels})` : ""}: -${snapshot.discount} ₪\n`;
+      }
       msg += `סה"כ: ${snapshot.total} ₪\n`;
       msg += `תשלום: ${snapshot.paymentLabel}\n`;
       msg += `מסלול: ${snapshot.locationText}\n`;
@@ -2543,6 +2553,8 @@
 
       const snapshot = {
         total: summary.total,
+        discount: summary.discount,
+        appliedCombos: summary.appliedCombos,
         locationText: select.options[select.selectedIndex].text,
         customerName: roomVal,
         paymentLabel: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
@@ -2581,6 +2593,8 @@
 
       const snapshot = {
         total: summary.total,
+        discount: summary.discount,
+        appliedCombos: summary.appliedCombos,
         locationText: select.options[select.selectedIndex].text,
         customerName: roomVal,
         paymentLabel: paymentMethod === "מזומן" ? `${paymentMethod} (${cashChange})` : paymentMethod,
@@ -2608,6 +2622,7 @@
       if (syncTag) syncTag.textContent = "בודק סטטוס חנות ועדכונים...";
 
       const statusOk = await fetchQuickStatus();
+      await fetchCombosFromSheet();
 
       let triggeredReload = false;
 
@@ -2675,6 +2690,7 @@
       if (document.visibilityState === "visible") {
         applyStoreStatusUI();
         loadMenu();
+        fetchCombosFromSheet();
       }
     });
 
@@ -2682,6 +2698,7 @@
       applyStoreStatusUI();
       updateCartUI();
       loadMenu();
+      fetchCombosFromSheet();
     });
 
     setInterval(() => {
@@ -2750,6 +2767,7 @@
     loadStockLocks();
     applyStoreStatusUI();
     loadMenu();
+    fetchCombosFromSheet();
   </script>
 </body>
 </html>
