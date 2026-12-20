@@ -159,6 +159,23 @@
       display: block;
     }
 
+    .alert-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--danger) 15%, transparent);
+      border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .alert-banner.visible {
+      display: block;
+    }
+
     .search-wrap {
       position: relative;
       margin-bottom: 10px;
@@ -751,6 +768,7 @@
   </header>
 
   <main class="container">
+    <div class="alert-banner" id="alertBanner"></div>
     <div class="closed-banner" id="closedBanner"></div>
 
     <div class="search-wrap">
@@ -847,7 +865,7 @@
     const THEME_KEY = "kantina_q3_theme_v1";
     const MY_ROOM_KEY = "kantina_q3_my_room_v1";
     const AUTO_REFRESH_MS = 60000;
-    const STOCK_LOCK_MS = 3 * 60 * 1000;
+    const STOCK_LOCK_MS = 60 * 1000;
 
     // שעות פעילות: 09:00–01:00 (משלוחים עד 00:15, הגעה לקנטינה עד 01:00)
     const OPEN_MINUTES = 9 * 60;                // 09:00
@@ -870,6 +888,18 @@
     let isLoading = false;
     let pendingStockLocks = {};
     let savedMyRoom = "";
+
+    function showAlertBanner(text) {
+      const el = document.getElementById("alertBanner");
+      el.textContent = text;
+      el.classList.add("visible");
+    }
+
+    function clearAlertBanner() {
+      const el = document.getElementById("alertBanner");
+      el.textContent = "";
+      el.classList.remove("visible");
+    }
 
     function isWithinDeliveryHours() {
       const now = new Date();
@@ -1144,6 +1174,32 @@
       });
     }
 
+    async function verifyOrderAgainstSheet(orderId) {
+      if (!APPS_SCRIPT_URL || !orderId) return;
+      try {
+        const sep = APPS_SCRIPT_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${APPS_SCRIPT_URL}${sep}orderId=${encodeURIComponent(orderId)}&_cb=${Date.now()}`, {
+          cache: "no-store"
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok) return;
+
+        if (data.status === "REJECTED_STOCK") {
+          Object.keys(pendingStockLocks).forEach(id => {
+            if (pendingStockLocks[id] && pendingStockLocks[id].orderId === orderId) {
+              delete pendingStockLocks[id];
+            }
+          });
+          saveStockLocks();
+          await loadMenu();
+          showAlertBanner("שים לב: חלק מהפריטים אזלו בשרת ברגע האחרון. המלאי עודכן מחדש.");
+        }
+      } catch (e) {
+        // במקרה של חסימת CORS ב-GET הנעילה תפוג או תתנקה ב-loadMenu
+      }
+    }
+
     async function deductInventoryInSheet() {
       if (!APPS_SCRIPT_URL) return;
       const { total } = getOrderSummary();
@@ -1158,14 +1214,21 @@
 
       if (orderedItems.length === 0) return;
 
+      clearAlertBanner();
+      const clientOrderId = `Q3-${Date.now().toString(36).toUpperCase()}`;
       const now = Date.now();
+
       orderedItems.forEach(item => {
         const p = products.find(x => x.id === item.id);
         if (p && p.stockQty !== null) {
           const nextQty = Math.max(0, p.stockQty - item.qty);
           p.stockQty = nextQty;
           if (nextQty === 0) p.inStock = false;
-          pendingStockLocks[item.id] = { qty: nextQty, until: now + STOCK_LOCK_MS };
+          pendingStockLocks[item.id] = {
+            qty: nextQty,
+            orderId: clientOrderId,
+            until: now + STOCK_LOCK_MS
+          };
         }
       });
 
@@ -1179,6 +1242,7 @@
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
+            clientOrderId,
             items: orderedItems,
             customerName,
             location: locationText,
@@ -1187,7 +1251,8 @@
             notes
           })
         });
-        setTimeout(loadMenu, 5000);
+        setTimeout(() => verifyOrderAgainstSheet(clientOrderId), 4000);
+        setTimeout(loadMenu, 7000);
       } catch (err) {
         console.error("Inventory update failed:", err);
       }
@@ -1669,17 +1734,17 @@
 
     document.getElementById("whatsappBtn").addEventListener("click", async () => {
       if (storeMode === "CLOSED" || !isWithinPickupHours()) {
-        alert("הקנטינה סגורה אחרי 01:00. ההזמנות נפתחות ב-09:00.");
+        showAlertBanner("הקנטינה סגורה אחרי 01:00. ההזמנות נפתחות ב-09:00.");
         return;
       }
       const locVal = document.getElementById("locationSelect").value;
       const roomVal = document.getElementById("customerName").value.trim();
       if (locVal !== "pickup" && !deliveryHoursOpen) {
-        alert("משלוחים סגורים בין 00:15 ל-09:00. הגעה לקנטינה זמינה עד 01:00.");
+        showAlertBanner("משלוחים סגורים בין 00:15 ל-09:00. הגעה לקנטינה זמינה עד 01:00.");
         return;
       }
       if (locVal !== "pickup" && !roomVal) {
-        alert("נא למלא שם וחדר למשלוח");
+        showAlertBanner("נא למלא שם וחדר למשלוח.");
         document.getElementById("customerName").focus();
         return;
       }
