@@ -1,4 +1,4 @@
-const CACHE_NAME = "kantina-q3-v4";
+const CACHE_NAME = "kantina-q3-v5";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
