@@ -1002,8 +1002,9 @@
       </div>
 
       <div class="bit-line visible" id="bitBox">
-        <span>תשלום בביט · <strong id="bitAmount">0</strong> ₪</span>
+        <span>ביט: <strong id="bitPhoneDisplay" dir="ltr">0545869993</strong></span>
         <div class="bit-actions">
+          <button type="button" class="mini-btn ghost" id="copyBitBtn">העתק מספר</button>
           <a class="mini-btn bit" href="https://www.bitpay.co.il/" target="_blank" rel="noopener noreferrer">פתח Bit</a>
         </div>
       </div>
@@ -1071,10 +1072,11 @@
   </div>
 
   <script>
-    const APP_VERSION = "v15";
+    const APP_VERSION = "v16";
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY1UHLfw3bhrr-WEqDAbKrr_0zPbU66ZBy13rUnf0svZQLEp2ywmC7eifiA4wbQ01GL3hvBz3NRwZR/pub?gid=0&single=true&output=csv";
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKt5ES69uwoy2IVbqiYg3Lk3CKqEEBvnXXFkprbhEovUE2Q_aNAMqoiu-erhXpJF0i/exec";
     const WHATSAPP_PHONE = "972545869993";
+    const BIT_PHONE = "0545869993";
     const BIT_URL = "https://www.bitpay.co.il/";
     const CACHE_NAME_ACTIVE = `kantina-q3-${APP_VERSION}`;
     const STORAGE_KEY = "kantina_q3_state_v3";
@@ -2212,7 +2214,6 @@
 
       document.getElementById("totalPrice").textContent = discount > 0 ? `${total} (חסכת ${discount} ₪)` : total;
       document.getElementById("totalCount").textContent = count;
-      document.getElementById("bitAmount").textContent = total;
 
       const status = document.getElementById("minStatus");
       const waBtn = document.getElementById("whatsappBtn");
@@ -2346,6 +2347,17 @@
       renderMenu();
       updateCartUI();
     }
+
+    document.getElementById("copyBitBtn")?.addEventListener("click", async () => {
+      const btn = document.getElementById("copyBitBtn");
+      try {
+        await navigator.clipboard.writeText(BIT_PHONE);
+        btn.textContent = "הועתק ✓";
+        setTimeout(() => (btn.textContent = "העתק מספר"), 1800);
+      } catch (e) {
+        alert(BIT_PHONE);
+      }
+    });
 
     document.getElementById("shareBtn").addEventListener("click", async () => {
       const { url, text } = getShareData();
