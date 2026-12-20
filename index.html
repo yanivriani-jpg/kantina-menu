@@ -656,7 +656,7 @@
         <p class="subtitle">איסוף ללא מינימום (עד 01:00) · משלוחים עד 00:15: פנימייה 10 ₪ · מתחם 20 ₪</p>
         <div class="sync-row">
           <span class="sync-tag" id="syncTag">מסנכרן מלאי...</span>
-          <span class="store-pill" id="storePill">פתוח</span>
+          <span class="store-pill" id="storePill">טוען...</span>
         </div>
       </div>
       <div style="display:flex; gap:6px;">
@@ -751,10 +751,10 @@
     const AUTO_REFRESH_MS = 60000;
     const STOCK_LOCK_MS = 3 * 60 * 1000;
 
-    // שעות משלוחים: פתוח 09:00–00:15 (הגעה לקנטינה עד 01:00)
-    const DELIVERY_OPEN_MINUTES = 9 * 60;          // 09:00
-    const DELIVERY_CLOSE_MINUTES = 0 * 60 + 15;    // 00:15
-    const PICKUP_CLOSE_MINUTES = 1 * 60 + 0;       // 01:00
+    // שעות פעילות: 09:00–01:00 (משלוחים עד 00:15, הגעה לקנטינה עד 01:00)
+    const OPEN_MINUTES = 9 * 60;                // 09:00
+    const DELIVERY_CLOSE_MINUTES = 0 * 60 + 15; // 00:15
+    const PICKUP_CLOSE_MINUTES = 1 * 60 + 0;    // 01:00
 
     let products = [];
     let cart = {};
@@ -766,6 +766,7 @@
     let sheetCampusDeliveryEnabled = true;
     let deliveryHoursOpen = true;
     let pickupHoursOpen = true;
+    let isMenuLoaded = false;
     let lastOrderCart = null;
     let isLoading = false;
     let pendingStockLocks = {};
@@ -774,13 +775,13 @@
     function isWithinDeliveryHours() {
       const now = new Date();
       const mins = now.getHours() * 60 + now.getMinutes();
-      return mins >= DELIVERY_OPEN_MINUTES || mins <= DELIVERY_CLOSE_MINUTES;
+      return mins >= OPEN_MINUTES || mins <= DELIVERY_CLOSE_MINUTES;
     }
 
     function isWithinPickupHours() {
       const now = new Date();
       const mins = now.getHours() * 60 + now.getMinutes();
-      return mins >= DELIVERY_OPEN_MINUTES || mins <= PICKUP_CLOSE_MINUTES;
+      return mins >= OPEN_MINUTES || mins <= PICKUP_CLOSE_MINUTES;
     }
 
     function loadStockLocks() {
@@ -929,26 +930,31 @@
       pill.classList.remove("closed", "preorder");
       banner.classList.remove("visible");
 
+      if (!isMenuLoaded) {
+        pill.textContent = "טוען...";
+        return;
+      }
+
       const notes = [];
       if (storeMode === "CLOSED") {
         pill.textContent = "סגור";
         pill.classList.add("closed");
         notes.push("הקנטינה סגורה כרגע · ההזמנות מושעות");
+      } else if (!pickupHoursOpen) {
+        pill.textContent = "סגור";
+        pill.classList.add("closed");
+        notes.push("הקנטינה סגורה אחרי 01:00 · נפתח ב-09:00");
       } else if (storeMode === "PREORDER") {
         pill.textContent = "שריון מראש";
         pill.classList.add("preorder");
         notes.push("הקנטינה סגורה כרגע · אפשר לשריין הזמנה מראש בוואטסאפ");
       } else {
-        pill.textContent = deliveryHoursOpen ? "פתוח" : (pickupHoursOpen ? "איסוף עד 01:00" : "פתוח · ללא משלוחים");
+        pill.textContent = deliveryHoursOpen ? "פתוח" : "איסוף עד 01:00";
       }
 
-      if (!deliveryHoursOpen) {
-        if (pickupHoursOpen) {
-          notes.push("משלוחים סגורים ב-00:15 · הגעה לקנטינה עד 01:00 (ללא מינימום)");
-        } else {
-          notes.push("משלוחים סגורים בין 00:15 ל-09:00 · הגעה לקנטינה פתוחה עד 01:00");
-        }
-      } else if (!sheetCampusDeliveryEnabled) {
+      if (pickupHoursOpen && !deliveryHoursOpen) {
+        notes.push("משלוחים סגורים ב-00:15 · הגעה לקנטינה עד 01:00 (ללא מינימום)");
+      } else if (pickupHoursOpen && deliveryHoursOpen && !sheetCampusDeliveryEnabled) {
         notes.push("משלוחים למתחם הישיבה מושעים זמנית · זמינים איסוף ופנימייה");
       }
 
@@ -1130,7 +1136,6 @@
             sheetCampusDeliveryEnabled = false;
           }
         }
-        applyStoreStatusUI();
 
         products = rows.slice(1).map((r, i) => {
           const name = (r[idxName] || "").trim();
@@ -1160,6 +1165,9 @@
             emoji: (r[idxEmoji] || "🛒").trim()
           };
         }).filter(p => p.name !== "");
+
+        isMenuLoaded = true;
+        applyStoreStatusUI();
 
         const now = Date.now();
         let locksChanged = false;
@@ -1324,12 +1332,12 @@
       const waBtn = document.getElementById("whatsappBtn");
       const fill = document.getElementById("progressFill");
 
-      if (storeMode === "CLOSED") {
+      if (storeMode === "CLOSED" || !pickupHoursOpen) {
         roomInput.style.borderColor = "";
         fill.style.width = "0%";
         fill.classList.remove("ok");
         status.className = "min-label";
-        status.textContent = "הקנטינה סגורה";
+        status.textContent = storeMode === "CLOSED" ? "הקנטינה סגורה" : "סגור אחרי 01:00 (נפתח ב-09:00)";
         waBtn.disabled = true;
         return;
       }
@@ -1511,7 +1519,10 @@
     document.getElementById("notes").addEventListener("input", saveState);
 
     document.getElementById("whatsappBtn").addEventListener("click", async () => {
-      if (storeMode === "CLOSED") return;
+      if (storeMode === "CLOSED" || !isWithinPickupHours()) {
+        alert("הקנטינה סגורה אחרי 01:00. ההזמנות נפתחות ב-09:00.");
+        return;
+      }
       const locVal = document.getElementById("locationSelect").value;
       const roomVal = document.getElementById("customerName").value.trim();
       if (locVal !== "pickup" && !deliveryHoursOpen) {
