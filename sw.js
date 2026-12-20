@@ -1,4 +1,4 @@
-const CACHE_NAME = "kantina-q3-v3";
+const CACHE_NAME = "kantina-q3-v4";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
   );
+  self.skipWaiting();
 });
 
 self.addEventListener("message", (event) => {
@@ -26,9 +27,8 @@ self.addEventListener("activate", (event) => {
           .filter((key) => key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       )
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -44,9 +44,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (req.mode === "navigate" || url.endsWith(".html")) {
+  if (req.mode === "navigate" || url.endsWith(".html") || url.endsWith("sw.js")) {
     event.respondWith(
-      fetch(req)
+      fetch(new Request(req, { cache: "no-store" }))
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();
