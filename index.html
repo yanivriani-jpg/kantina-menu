@@ -763,6 +763,9 @@
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .mini-btn.bit {
@@ -1004,7 +1007,8 @@
       <div class="bit-line visible" id="bitBox">
         <span>ביט: <strong dir="ltr">054-5869993</strong> · <strong id="bitAmount">0</strong> ₪</span>
         <div class="bit-actions">
-          <button type="button" class="mini-btn bit" id="bitCopyPhone">העתק מספר ביט</button>
+          <a class="mini-btn bit" href="https://www.bitpay.co.il/" target="_top" rel="noopener">פתח bit</a>
+          <button type="button" class="mini-btn ghost" id="bitCopyPhone">העתק מספר ביט</button>
           <button type="button" class="mini-btn ghost" id="bitCopyLine">העתק שורת ביט</button>
         </div>
       </div>
@@ -1053,7 +1057,8 @@
       <div class="zone-hint warn" id="confirmStockNote" style="display:none;"></div>
       <div class="confirm-actions">
         <a class="btn-wa" id="confirmWaLink" href="#" target="_top" rel="noopener" style="text-align:center;text-decoration:none;">פתח וואטסאפ</a>
-        <button type="button" class="mini-btn bit" id="confirmBitCopyBtn" style="padding:11px 14px;">העתק מספר ביט</button>
+        <a class="mini-btn bit" id="confirmBitOpenBtn" href="https://www.bitpay.co.il/" target="_top" rel="noopener" style="padding:11px 14px;">פתח bit</a>
+        <button type="button" class="ghost mini-btn" id="confirmBitCopyBtn" style="padding:11px 14px;">העתק מספר ביט</button>
         <button type="button" class="ghost mini-btn" id="confirmBitLineBtn" style="padding:11px 14px;">העתק שורת ביט</button>
         <button type="button" class="btn-sec" id="confirmCloseBtn">סגור</button>
       </div>
@@ -1073,7 +1078,8 @@
   </div>
 
   <script>
-    const APP_VERSION = "v11";
+    const APP_VERSION = "v12";
+    const BIT_URL = "https://www.bitpay.co.il/";
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTY1UHLfw3bhrr-WEqDAbKrr_0zPbU66ZBy13rUnf0svZQLEp2ywmC7eifiA4wbQ01GL3hvBz3NRwZR/pub?gid=0&single=true&output=csv";
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKt5ES69uwoy2IVbqiYg3Lk3CKqEEBvnXXFkprbhEovUE2Q_aNAMqoiu-erhXpJF0i/exec";
     const WHATSAPP_PHONE = "972545869993";
@@ -2321,6 +2327,7 @@
       waLink.setAttribute("target", "_top");
       waLink.setAttribute("rel", "noopener");
       const showBit = paymentMethod === "ביט";
+      document.getElementById("confirmBitOpenBtn").style.display = showBit ? "inline-flex" : "none";
       document.getElementById("confirmBitCopyBtn").style.display = showBit ? "inline-flex" : "none";
       document.getElementById("confirmBitLineBtn").style.display = showBit ? "inline-flex" : "none";
       document.getElementById("confirmModal").classList.add("visible");
