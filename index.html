@@ -82,10 +82,36 @@
       color: var(--muted);
     }
 
+    .sync-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
     .sync-tag {
       font-size: 0.72rem;
       color: var(--muted);
-      margin-top: 2px;
+    }
+
+    .store-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      color: var(--accent);
+    }
+
+    .store-pill.closed {
+      background: color-mix(in srgb, var(--danger) 18%, transparent);
+      color: var(--danger);
+    }
+
+    .store-pill.preorder {
+      background: color-mix(in srgb, var(--warn) 18%, transparent);
+      color: var(--warn);
     }
 
     .icon-btn {
@@ -357,6 +383,30 @@
       outline: none;
     }
 
+    .room-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .room-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .room-btn.saved {
+      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: var(--accent);
+    }
+
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -405,10 +455,6 @@
       background: rgba(56, 189, 248, 0.16);
       border: 1px solid rgba(125, 211, 252, 0.35);
       color: #e0f2fe;
-    }
-
-    body.dark .bit-line strong {
-      color: #ffffff;
     }
 
     .bit-line,
@@ -608,7 +654,10 @@
       <div>
         <h1>קנטינה קומה 3</h1>
         <p class="subtitle">איסוף ללא מינימום · פנימייה 10 ₪ · מתחם 20 ₪</p>
-        <div class="sync-tag" id="syncTag">מסנכרן מלאי...</div>
+        <div class="sync-row">
+          <span class="sync-tag" id="syncTag">מסנכרן מלאי...</span>
+          <span class="store-pill" id="storePill">פתוח</span>
+        </div>
       </div>
       <div style="display:flex; gap:6px;">
         <button class="icon-btn" id="refreshBtn" title="רענן">↻</button>
@@ -618,9 +667,7 @@
   </header>
 
   <main class="container">
-    <div class="closed-banner" id="closedBanner">
-      הקנטינה סגורה כרגע · אפשר לשריין הזמנה מראש בוואטסאפ
-    </div>
+    <div class="closed-banner" id="closedBanner"></div>
 
     <div class="search-wrap">
       <input type="search" id="searchInput" class="search-input" placeholder="חיפוש מוצר..." />
@@ -664,10 +711,12 @@
         </div>
       </div>
 
-      <div class="row-2">
+      <div class="room-row">
         <input type="text" id="customerName" placeholder="שם וחדר" />
-        <input type="text" id="notes" placeholder="הערות (אופציונלי)" />
+        <button type="button" class="room-btn" id="myRoomBtn">החדר שלי</button>
       </div>
+
+      <input type="text" id="notes" placeholder="הערות (אופציונלי)" />
     </section>
   </main>
 
@@ -698,6 +747,7 @@
     const LAST_ORDER_KEY = "kantina_q3_last_order_v1";
     const STOCK_LOCKS_KEY = "kantina_q3_stock_locks_v1";
     const THEME_KEY = "kantina_q3_theme_v1";
+    const MY_ROOM_KEY = "kantina_q3_my_room_v1";
     const AUTO_REFRESH_MS = 60000;
     const STOCK_LOCK_MS = 3 * 60 * 1000;
 
@@ -707,10 +757,12 @@
     let searchQuery = "";
     let paymentMethod = "ביט";
     let cashChange = "מדויק";
-    let isStoreClosed = false;
+    let storeMode = "OPEN"; // OPEN | PREORDER | CLOSED
+    let campusDeliveryEnabled = true;
     let lastOrderCart = null;
     let isLoading = false;
     let pendingStockLocks = {};
+    let savedMyRoom = "";
 
     function loadStockLocks() {
       try {
@@ -737,6 +789,18 @@
       document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
     }
 
+    function syncRoomButton() {
+      const btn = document.getElementById("myRoomBtn");
+      const current = document.getElementById("customerName").value.trim();
+      if (savedMyRoom) {
+        btn.classList.add("saved");
+        btn.textContent = current === savedMyRoom ? "שמור ✓" : `החדר שלי (${savedMyRoom})`;
+      } else {
+        btn.classList.remove("saved");
+        btn.textContent = "שמור חדר";
+      }
+    }
+
     function loadSavedState() {
       try {
         const savedTheme = localStorage.getItem(THEME_KEY);
@@ -744,6 +808,10 @@
       } catch (e) {
         applyTheme(true);
       }
+
+      try {
+        savedMyRoom = (localStorage.getItem(MY_ROOM_KEY) || "").trim();
+      } catch (e) {}
 
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -765,10 +833,18 @@
               b.classList.toggle("active", b.dataset.change === cashChange);
             });
           }
-          if (state.customerName) document.getElementById("customerName").value = state.customerName;
+          if (state.customerName) {
+            document.getElementById("customerName").value = state.customerName;
+          } else if (savedMyRoom) {
+            document.getElementById("customerName").value = savedMyRoom;
+          }
           if (state.notes) document.getElementById("notes").value = state.notes;
+        } else if (savedMyRoom) {
+          document.getElementById("customerName").value = savedMyRoom;
         }
       } catch (e) {}
+
+      syncRoomButton();
 
       try {
         const rawLast = localStorage.getItem(LAST_ORDER_KEY);
@@ -792,6 +868,45 @@
           notes: document.getElementById("notes").value
         }));
       } catch (e) {}
+    }
+
+    function applyStoreStatusUI() {
+      const pill = document.getElementById("storePill");
+      const banner = document.getElementById("closedBanner");
+      const campusOpt = document.querySelector('#locationSelect option[value="campus"]');
+      const locSelect = document.getElementById("locationSelect");
+
+      if (campusOpt) {
+        campusOpt.disabled = !campusDeliveryEnabled;
+        campusOpt.textContent = campusDeliveryEnabled
+          ? "מתחם הישיבה עד המכללה (מינימום 20 ₪)"
+          : "מתחם הישיבה עד המכללה (מושהה זמנית)";
+        if (!campusDeliveryEnabled && locSelect.value === "campus") {
+          locSelect.value = "pickup";
+          saveState();
+        }
+      }
+
+      pill.classList.remove("closed", "preorder");
+      banner.classList.remove("visible");
+
+      if (storeMode === "CLOSED") {
+        pill.textContent = "סגור";
+        pill.classList.add("closed");
+        banner.textContent = "הקנטינה סגורה כרגע · ההזמנות מושעות";
+        banner.classList.add("visible");
+      } else if (storeMode === "PREORDER") {
+        pill.textContent = "שריון מראש";
+        pill.classList.add("preorder");
+        banner.textContent = "הקנטינה סגורה כרגע · אפשר לשריין הזמנה מראש בוואטסאפ";
+        banner.classList.add("visible");
+      } else {
+        pill.textContent = campusDeliveryEnabled ? "פתוח" : "פתוח (ללא מתחם)";
+        if (!campusDeliveryEnabled) {
+          banner.textContent = "משלוחים למתחם הישיבה מושעים זמנית · זמינים איסוף ופנימייה";
+          banner.classList.add("visible");
+        }
+      }
     }
 
     function parseCSV(text) {
@@ -948,13 +1063,25 @@
         const idxEmoji = headers.indexOf("emoji");
         const idxQty = headers.indexOf("stock_qty");
         const idxStatus = headers.indexOf("status");
+        const idxCampus = headers.indexOf("campus_delivery") !== -1
+          ? headers.indexOf("campus_delivery")
+          : headers.indexOf("delivery_campus");
 
-        isStoreClosed = false;
+        storeMode = "OPEN";
         if (idxStatus !== -1 && rows[1]) {
           const st = String(rows[1][idxStatus] || "").trim().toUpperCase();
-          isStoreClosed = st === "CLOSED" || st === "FALSE" || st === "סגור";
+          if (st === "CLOSED" || st === "סגור") storeMode = "CLOSED";
+          else if (st === "PREORDER" || st === "FALSE" || st === "שריון") storeMode = "PREORDER";
         }
-        document.getElementById("closedBanner").classList.toggle("visible", isStoreClosed);
+
+        campusDeliveryEnabled = true;
+        if (idxCampus !== -1 && rows[1]) {
+          const cp = String(rows[1][idxCampus] || "TRUE").trim().toUpperCase();
+          if (cp === "FALSE" || cp === "OFF" || cp === "0" || cp === "מושהה") {
+            campusDeliveryEnabled = false;
+          }
+        }
+        applyStoreStatusUI();
 
         products = rows.slice(1).map((r, i) => {
           const name = (r[idxName] || "").trim();
@@ -1142,6 +1269,15 @@
       const waBtn = document.getElementById("whatsappBtn");
       const fill = document.getElementById("progressFill");
 
+      if (storeMode === "CLOSED") {
+        fill.style.width = "0%";
+        fill.classList.remove("ok");
+        status.className = "min-label";
+        status.textContent = "הקנטינה סגורה";
+        waBtn.disabled = true;
+        return;
+      }
+
       if (count === 0) {
         fill.style.width = "0%";
         fill.classList.remove("ok");
@@ -1155,7 +1291,7 @@
         fill.style.width = "100%";
         fill.classList.add("ok");
         status.className = "min-label ok";
-        status.textContent = min === 0 ? "מוכן לאיסוף ✓" : "עומד במינימום ✓";
+        status.textContent = storeMode === "PREORDER" ? "שריון מראש ✓" : (min === 0 ? "מוכן לאיסוף ✓" : "עומד במינימום ✓");
         waBtn.disabled = false;
       } else {
         const pct = Math.max(8, Math.min(100, (total / min) * 100));
@@ -1181,7 +1317,7 @@
       if (paymentMethod === "מזומן") msg += ` (${cashChange})`;
       msg += `\nמסלול: ${locationText}\n`;
       msg += `שם וחדר: ${name}`;
-      if (isStoreClosed) msg += `\n(שריון מראש - הקנטינה סגורה כרגע)`;
+      if (storeMode === "PREORDER") msg += `\n(שריון מראש - הקנטינה סגורה כרגע)`;
       if (notes) msg += `\nהערות: ${notes}`;
       return msg;
     }
@@ -1217,6 +1353,19 @@
       renderMenu();
       updateCartUI();
     }
+
+    document.getElementById("myRoomBtn").addEventListener("click", () => {
+      const input = document.getElementById("customerName");
+      const val = input.value.trim();
+      if (val) {
+        savedMyRoom = val;
+        try { localStorage.setItem(MY_ROOM_KEY, val); } catch (e) {}
+      } else if (savedMyRoom) {
+        input.value = savedMyRoom;
+        saveState();
+      }
+      syncRoomButton();
+    });
 
     document.getElementById("clearBtn").addEventListener("click", clearCart);
 
@@ -1285,10 +1434,14 @@
       updateCartUI();
     });
 
-    document.getElementById("customerName").addEventListener("input", saveState);
+    document.getElementById("customerName").addEventListener("input", () => {
+      saveState();
+      syncRoomButton();
+    });
     document.getElementById("notes").addEventListener("input", saveState);
 
     document.getElementById("whatsappBtn").addEventListener("click", async () => {
+      if (storeMode === "CLOSED") return;
       const msg = buildMessage();
       saveLastOrder();
       deductInventoryInSheet();
