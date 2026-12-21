@@ -1487,6 +1487,8 @@
     let lastOrderItems = [];
     let savedAddresses = { pickup: "", dorm: "", campus: "" };
     let deferredInstallPrompt = null;
+    let pendingOrderPayload = null;
+    let pendingOrderDeducted = false;
 
     function createClientOrderId() {
       return `Q3-${Date.now().toString(36).toUpperCase()}`;
@@ -2939,6 +2941,14 @@
       document.getElementById("confirmModal").classList.remove("visible");
     });
 
+    document.getElementById("confirmWaLink").addEventListener("click", () => {
+      if (!pendingOrderPayload || pendingOrderDeducted) return;
+      pendingOrderDeducted = true;
+      const { items, snapshot, orderId } = pendingOrderPayload;
+      pendingOrderPayload = null;
+      deductInventoryInSheet(items, snapshot, orderId);
+    });
+
     document.getElementById("locationSelect").addEventListener("change", () => {
       const zone = getCurrentZone();
       document.getElementById("customerName").value = savedAddresses[zone] || "";
@@ -3006,11 +3016,17 @@
       const msg = buildMessageFromSnapshot(snapshot, lastOrderItems, "");
       const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
 
+      pendingOrderPayload = {
+        items: summary.items.slice(),
+        snapshot,
+        orderId
+      };
+      pendingOrderDeducted = false;
+
       saveLastOrder();
       clearCart();
       if (paymentMethod === "ביט") await copyBitPhone(document.getElementById("bitCopyPhone"));
       openConfirmModal(msg, waUrl, "ההזמנה מוכנה לשליחה בוואטסאפ ✓");
-      deductInventoryInSheet(summary.items, snapshot, orderId);
     });
 
     document.getElementById("copyBtn").addEventListener("click", async () => {
@@ -3036,11 +3052,17 @@
       const msg = buildMessageFromSnapshot(snapshot, lastOrderItems, "");
       const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
 
+      pendingOrderPayload = {
+        items: summary.items.slice(),
+        snapshot,
+        orderId
+      };
+      pendingOrderDeducted = false;
+
       saveLastOrder();
       try { await navigator.clipboard.writeText(msg); } catch (e) {}
       clearCart();
       openConfirmModal(msg, waUrl, "ההזמנה הועתקה ללוח ✓");
-      deductInventoryInSheet(summary.items, snapshot, orderId);
     });
 
     document.getElementById("refreshBtn").addEventListener("click", async () => {
